@@ -243,36 +243,6 @@ export const roleLensOptions: Array<{ value: RoleLens; label: string }> = [
   { value: "teamDevelopment", label: "Team development" },
 ];
 
-export type RoleLens = "leadership" | "careerTransition" | "teamDevelopment";
-
-export type RoleLensReadout = {
-  label: string;
-  context: string;
-  priorities: string[];
-  reflectionPoints: string[];
-};
-
-export const roleLensOptions: Array<{ value: RoleLens; label: string }> = [
-  { value: "leadership", label: "Leadership" },
-  { value: "careerTransition", label: "Career transition" },
-  { value: "teamDevelopment", label: "Team development" },
-];
-
-export type RoleLens = "leadership" | "careerTransition" | "teamDevelopment";
-
-export type RoleLensReadout = {
-  label: string;
-  context: string;
-  priorities: string[];
-  reflectionPoints: string[];
-};
-
-export const roleLensOptions: Array<{ value: RoleLens; label: string }> = [
-  { value: "leadership", label: "Leadership" },
-  { value: "careerTransition", label: "Career transition" },
-  { value: "teamDevelopment", label: "Team development" },
-];
-
 export function buildReport(answers: AssessmentAnswer[]): AssessmentReport {
   const scoreByDimension = new Map<string, number[]>();
   for (const question of assessmentQuestions) {
