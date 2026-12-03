@@ -301,7 +301,3 @@ export function buildReport(answers: AssessmentAnswer[]): AssessmentReport {
     importantContext,
   };
 }
-
-export function getDimensionReflectionPoints(dimension: string): string[] { return []; }
-export function buildRoleLens(...args: any[]): any { return {}; }
-export function compareReports(...args: any[]): any { return {}; }
