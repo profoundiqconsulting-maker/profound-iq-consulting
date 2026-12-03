@@ -228,10 +228,21 @@ export type AssessmentReport = {
   reflectionPoints: string[];
   importantContext: string[];
 };
-<<<<<<< ours
-=======
+export type RoleLens = "leadership" | "careerTransition" | "teamDevelopment";
 
->>>>>>> theirs
+export type RoleLensReadout = {
+  label: string;
+  context: string;
+  priorities: string[];
+  reflectionPoints: string[];
+};
+
+export const roleLensOptions: Array<{ value: RoleLens; label: string }> = [
+  { value: "leadership", label: "Leadership" },
+  { value: "careerTransition", label: "Career transition" },
+  { value: "teamDevelopment", label: "Team development" },
+];
+
 export type RoleLens = "leadership" | "careerTransition" | "teamDevelopment";
 
 export type RoleLensReadout = {

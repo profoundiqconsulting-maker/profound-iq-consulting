@@ -133,10 +133,7 @@ export function LikertScale({
                         name={id}
                         value={option.value}
                         checked={isSelected}
-<<<<<<< ours
 
-=======
->>>>>>> theirs
                         className="sr-only"
                         aria-label={`${option.label}${option.description ? `, ${option.description}` : ""}`}
                       />
