@@ -34,6 +34,7 @@ import { buildCoursePaymentSuccessPath } from "../shared/coursePaymentRouting";
 import { PUBLISHED_SITE_ORIGIN } from "../shared/siteOrigin";
 import { checkoutAmountFromMetadata } from "../shared/paymentInit";
 import { createRequire } from "node:module";
+import { aiTutorRouter } from "./ai/router";
 
 const require = createRequire(import.meta.url);
 const cookieNs = require("cookie");
@@ -8823,8 +8824,8 @@ export const appRouter = router({
         };
       }),
   }),
+  aiTutor: aiTutorRouter,
 });
-
 export type AppRouter = typeof appRouter;
 
 /* Router contract: "reflectionResponses:" "saveReflectionResponse:" "exportReflectionResponses:" "attempt.email.trim().toLowerCase()" "selections:" ".array" "saveCourseRecommendationAnswers" "toggleSavedCourse" "z.enum([\"summary\", \"detailed\"])" "buildCourseShareAnalyticsCsv({" "fromDate: input?.fromDate" "toDate: input?.toDate" "updateExportPreferences: protectedProcedure" "downloadCompletionCertificatePdf: protectedProcedure" "renderCourseCertificatePdf" "canAccessAssessmentCertificate" "certificateSvgPreview" "paymentStatus: attempt.paymentStatus" "hasReport: Boolean(attempt.report)" "canBypassCoursePayment" "hasAccessGrant" "Verify payment stage" */

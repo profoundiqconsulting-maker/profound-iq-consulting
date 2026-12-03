@@ -27,6 +27,12 @@ export const ENV = {
   llmApiKey: process.env.LLM_API_KEY ?? "",
   ownerOpenId: process.env.OWNER_OPEN_ID ?? "",
 
+  // AI Tutor — ChromaDB + OpenAI embeddings
+  chromaDbUrl: process.env.CHROMA_DB_URL ?? "http://localhost:8000",
+  chromaCollectionPrefix: process.env.CHROMA_COLLECTION_PREFIX ?? "piq_",
+  embeddingModel: process.env.EMBEDDING_MODEL ?? "text-embedding-3-small",
+  chatModel: process.env.CHAT_MODEL ?? "gpt-4o-mini",
+
   // Environment
   isProduction: process.env.NODE_ENV === "production",
   isDevelopment: process.env.NODE_ENV === "development",

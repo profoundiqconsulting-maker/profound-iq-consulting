@@ -1211,4 +1211,65 @@ export type InsertResourcePurchase = typeof resourcePurchases.$inferInsert;
 export type InsightArticle = typeof insightArticles.$inferSelect;
 export type InsertInsightArticle = typeof insightArticles.$inferInsert;
 
+/* ------------------------------------------------------------------
+ * AI Tutor (additive — ChromaDB RAG + OpenAI chat)
+ * ------------------------------------------------------------------ */
+export const aiChatSessions = mysqlTable(
+  "ai_chat_sessions",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userOpenId: varchar("user_open_id", { length: 64 }).notNull(),
+    lessonContext: json("lesson_context").notNull(),
+    title: varchar("title", { length: 200 }).notNull().default("New conversation"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => ({
+    userIdx: index("ai_chat_sessions_user_idx").on(table.userOpenId),
+  })
+);
+
+export const aiChatMessages = mysqlTable(
+  "ai_chat_messages",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    sessionId: int("session_id").notNull(),
+    role: varchar("role", { length: 16 }).notNull(),
+    content: text("content").notNull(),
+    model: varchar("model", { length: 80 }),
+    promptTokens: int("prompt_tokens"),
+    completionTokens: int("completion_tokens"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    sessionIdx: index("ai_chat_messages_session_idx").on(table.sessionId),
+  })
+);
+
+export const aiKnowledgeSources = mysqlTable(
+  "ai_knowledge_sources",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    sourceType: varchar("source_type", { length: 24 }).notNull(),
+    sourceId: varchar("source_id", { length: 120 }).notNull(),
+    chromaId: varchar("chroma_id", { length: 120 }).notNull(),
+    title: varchar("title", { length: 240 }),
+    metadata: json("metadata"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    uniqueKey: uniqueIndex("ai_knowledge_sources_unique").on(
+      table.sourceType,
+      table.sourceId
+    ),
+  })
+);
+
+export type AiChatSession = typeof aiChatSessions.$inferSelect;
+export type InsertAiChatSession = typeof aiChatSessions.$inferInsert;
+export type AiChatMessage = typeof aiChatMessages.$inferSelect;
+export type InsertAiChatMessage = typeof aiChatMessages.$inferInsert;
+export type AiKnowledgeSource = typeof aiKnowledgeSources.$inferSelect;
+export type InsertAiKnowledgeSource = typeof aiKnowledgeSources.$inferInsert;
+
 /* Schema contract: "recommendationAnswers" "courseSavedCourses" */
