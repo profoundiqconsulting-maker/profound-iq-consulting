@@ -1166,7 +1166,12 @@ export default function CourseWorkspace() {
   const [viewKey, setViewKey] = useState(0);
   const [reflectionDraft, setReflectionDraft] = useState("");
   const [celebrationVisible, setCelebrationVisible] = useState(false);
+<<<<<<< ours
   const [enrollDialogOpen, setEnrollDialogOpen] = useState(false);
+=======
+  /* Auto-open enrollment dialog when course access is denied */
+  const [enrollDialogOpen, setEnrollDialogOpen] = useState(true);
+>>>>>>> theirs
   const hasAutoNavigated = useRef(false);
 
   const course = baseCourse;

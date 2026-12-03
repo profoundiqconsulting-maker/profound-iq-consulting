@@ -173,6 +173,10 @@ export default function Settings() {
   const cropCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [preferences, setPreferences] = useState(defaults);
   const [learningGoals, setLearningGoals] = useState<string[]>([]);
+<<<<<<< ours
+=======
+
+>>>>>>> theirs
   /* Enrollment application fields — pre-populated from profile + existing application */
   const [enrollmentApplication, setEnrollmentApplication] =
     useState<CourseEnrollmentApplication>({
@@ -231,6 +235,10 @@ export default function Settings() {
       return { ...current, credentials: next };
     });
   };
+<<<<<<< ours
+=======
+
+>>>>>>> theirs
   const [qaFixtureEnabled, setQaFixtureEnabled] = useState(
     () =>
       import.meta.env.DEV &&

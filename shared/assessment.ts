@@ -228,6 +228,10 @@ export type AssessmentReport = {
   reflectionPoints: string[];
   importantContext: string[];
 };
+<<<<<<< ours
+=======
+
+>>>>>>> theirs
 export type RoleLens = "leadership" | "careerTransition" | "teamDevelopment";
 
 export type RoleLensReadout = {
