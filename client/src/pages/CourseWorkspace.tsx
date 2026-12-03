@@ -1137,7 +1137,7 @@ function EnrollButton({
   onOpenChange?: (open: boolean) => void;
   className?: string;
 }) {
-  const [internalOpen, setInternalOpen] = useState(true);
+  const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = openProp ?? internalOpen;
   const setIsOpen = (next: boolean) => {
     if (openProp === undefined) setInternalOpen(next);
@@ -1479,7 +1479,7 @@ export default function CourseWorkspace() {
     );
     const canAccess = modStatus.isPaid && prevModComplete && prevLessonDone;
     const isComplete = lessonFullyComplete(progress, selectedLesson);
-    const reflectionText = progress.reflections?.[selectedLesson.id] ?? "";
+    const reflectionText = (reflectionDraft || progress.reflections?.[selectedLesson.id]) ?? "";
 
     return (
       <div className="min-h-screen bg-[#f7f3e8] text-[#16243d]">

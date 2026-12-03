@@ -573,11 +573,22 @@ function AssessmentPage({
   const handleAnswer = (questionId: string, value: number) => {
     const next = { ...answers, [questionId]: value };
     setAnswers(next);
+    // Auto-advance to the next question immediately after an answer is selected.
+    // No extra click or delay required.
+    if (isLastQuestion) {
+      const payload: Array<{ questionId: string; value: number }> =
+        allQuestions.map(q => ({
+          questionId: q.id,
+          value: next[q.id],
+        }));
+      onComplete({ name: name.trim(), email: email.trim(), answers: payload });
+    } else {
+      setCurrentIndex(i => Math.min(i + 1, allQuestions.length - 1));
+    }
   };
 
   const goNext = () => {
     if (isLastQuestion) {
-      // All questions complete - go to checkout
       const payload: Array<{ questionId: string; value: number }> =
         allQuestions.map(q => ({
           questionId: q.id,

@@ -41,7 +41,7 @@ describe("Likert response isolation", () => {
     expect(likertComponent).toContain("name={id}");
     expect(likertComponent).toMatch(/checked=\{\s*isSelected\s*\}/);
     expect(likertComponent).toContain(
-      "onChange={() => onChange(option.value)}"
+      "onClick={() => handleClick(optionIndex, option.value)}"
     );
   });
 });

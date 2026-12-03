@@ -229,6 +229,7 @@ export type AssessmentReport = {
   importantContext: string[];
 };
 
+
 export type RoleLens = "leadership" | "careerTransition" | "teamDevelopment";
 
 export type RoleLensReadout = {

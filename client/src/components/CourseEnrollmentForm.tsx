@@ -284,9 +284,11 @@ export function CourseEnrollmentForm({
       if ("paid" in payment && payment.paid) {
         void utils.course.state.invalidate();
         void utils.profile.get.invalidate();
+        void utils.roadmap.list.invalidate();
         toast.success("Enrolled", { description: "Your course access is active." });
         setIsOpen(false);
         setSubmitting(false);
+        navigate(`/courses/${courseSlug}?workspace=1`);
         return;
       }
       setInlineProduct({
@@ -997,10 +999,12 @@ export function CourseEnrollmentForm({
               onSuccess: () => {
                 void utils.course.state.invalidate();
                 void utils.profile.get.invalidate();
+                void utils.roadmap.list.invalidate();
                 setInlineModalOpen(false);
                 toast.success("Payment verified", {
                   description: "Your course access is updated.",
                 });
+                navigate(`/courses/${courseSlug}?workspace=1`);
               },
               onError: error => {
                 toast.error("Payment verification needs attention", {

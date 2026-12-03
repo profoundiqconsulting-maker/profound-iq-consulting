@@ -1726,6 +1726,7 @@ export async function updateUserProfile(
     .update(users)
     .set({
       name: input.name,
+      ...(input.email ? { email: input.email } : {}),
       phone: input.phone,
       timezone: input.timezone,
       learningGoals: input.learningGoals ?? [],
@@ -5222,15 +5223,22 @@ export async function saveCourseEnrollmentApplication(input: {
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
-  await db
-    .insert(courseEnrollmentApplications)
-    .values(input)
-    .onDuplicateKeyUpdate({
-      set: {
+  const existing = await db
+    .select()
+    .from(courseEnrollmentApplications)
+    .where(eq(courseEnrollmentApplications.enrollmentId, input.enrollmentId))
+    .limit(1);
+  if (existing.length > 0) {
+    await db
+      .update(courseEnrollmentApplications)
+      .set({
         application: input.application,
         updatedAt: new Date(),
-      },
-    });
+      })
+      .where(eq(courseEnrollmentApplications.enrollmentId, input.enrollmentId));
+  } else {
+    await db.insert(courseEnrollmentApplications).values(input);
+  }
 }
 
 export async function getCourseEnrollmentApplication(
