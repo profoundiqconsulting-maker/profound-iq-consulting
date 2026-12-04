@@ -64,7 +64,9 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { CourseEnrollmentForm } from "@/components/CourseEnrollmentForm";
 import { CourseShareActions } from "@/components/CourseShareActions";
-import PaystackInlineModal from "@/components/PaystackInlineModal";
+import PaystackInlineModal, {
+  type PaystackInlineProduct,
+} from "@/components/PaystackInlineModal";
 import { courseEnrollmentCopy } from "@shared/courseEnrollmentLocalization";
 import { AITutorWidget } from "@/components/AITutorWidget";
 
@@ -1168,7 +1170,10 @@ export default function CourseWorkspace() {
   const [reflectionDraft, setReflectionDraft] = useState("");
   const [celebrationVisible, setCelebrationVisible] = useState(false);
   const [enrollDialogOpen, setEnrollDialogOpen] = useState(false);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [paymentProduct, setPaymentProduct] = useState<PaystackInlineProduct | null>(null);
   const hasAutoNavigated = useRef(false);
+  const paidModulePaymentInitiated = useRef<string | null>(null);
 
   const course = baseCourse;
   const { user, isAuthenticated, loading: authLoading } = useAuth();
@@ -1177,6 +1182,10 @@ export default function CourseWorkspace() {
     { courseSlug: course?.slug ?? "" },
     { enabled: isAuthenticated && !!course }
   );
+
+  const initializeModulePayment =
+    trpc.course.initializeStageInlinePayment.useMutation();
+  const verifyModulePayment = trpc.course.verifyStagePayment.useMutation();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -1279,6 +1288,56 @@ export default function CourseWorkspace() {
       : null;
 
   const modulePageId = urlParams.get("module") || openModuleId;
+
+  /* Auto-initiate staged checkout when navigating to a paid/locked module. */
+  useEffect(() => {
+    if (!course || !modulePageId || !isAuthenticated || !user?.email) return;
+    const modIdx = course.modules.findIndex(m => m.id === modulePageId);
+    if (modIdx < 0) return;
+    const enrollment = courseState.data?.find(
+      item => item.enrollment.courseSlug === course.slug
+    )?.enrollment;
+    if (!enrollment) return;
+    const stage = modIdx + 1;
+    const prevModComplete =
+      modIdx === 0 ||
+      moduleComplete(progress, course.modules[modIdx - 1]);
+    const alreadyPaid = courseState.data?.some(
+      item =>
+        item.enrollment.courseSlug === course.slug &&
+        item.stages.some(s => s.stage === stage && s.paymentStatus === "paid")
+    );
+    if (alreadyPaid || prevModComplete === false) return;
+    if (paidModulePaymentInitiated.current === modulePageId) return;
+
+    initializeModulePayment
+      .mutateAsync({ enrollmentId: enrollment.id, stage })
+      .then(payment => {
+        paidModulePaymentInitiated.current = modulePageId;
+        setPaymentProduct({
+          accessCode: payment.accessCode ?? "",
+          reference: payment.reference ?? "",
+          amountKes: payment.amountKes ?? 0,
+          productName: payment.productName ?? "Course",
+          productType: payment.productType as PaystackInlineProduct["productType"],
+          enrollmentId: payment.enrollmentId,
+          courseSlug: payment.courseSlug,
+          stage: payment.stage,
+        });
+        setPaymentModalOpen(true);
+      })
+      .catch(() => {
+        // Payment initiation failures are surfaced by the mutation's own error handling.
+      });
+  }, [
+    course,
+    modulePageId,
+    courseState.data,
+    isAuthenticated,
+    user,
+    progress,
+    initializeModulePayment,
+  ]);
 
   const handleMarkComplete = useCallback(() => {
     if (!selectedLessonId || !selectedModule) return;
@@ -1760,14 +1819,22 @@ export default function CourseWorkspace() {
                         Previous module
                       </Link>
                     )}
-                    {nextModule && (
+                    {nextModule && isModComplete ? (
                       <Link
                         href={moduleUrl(course.slug, nextModule.id)}
                         className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand)] bg-[var(--brand)] px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] shadow-lg transition-all hover:shadow-xl hover:bg-[#b38e3f] active:scale-95"
                       >
                         Next module <ArrowRight size={12} />
                       </Link>
-                    )}
+                    ) : nextModule ? (
+                      <button
+                        disabled
+                        className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/20 bg-[#16243d]/5 px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#4a566a] cursor-not-allowed opacity-60"
+                      >
+                        Next module
+                        <span className="text-[9px] ml-1">· Complete this module first</span>
+                      </button>
+                    ) : null}
                     {!prevModule && !nextModule && (
                       <span className="text-[10px] font-black uppercase tracking-[.12em] text-[#4a566a]">
                         This is the only module
@@ -1776,12 +1843,41 @@ export default function CourseWorkspace() {
                   </div>
                 </>
               )}
-            </div>
-          </main>
-        </div>
-      );
+              </div>
+            </main>
+            <PaystackInlineModal
+              open={paymentModalOpen}
+              product={paymentProduct}
+              customerEmail={user?.email ?? ""}
+              onClose={() => setPaymentModalOpen(false)}
+              onSuccess={reference => {
+                verifyModulePayment.mutate(
+                  { reference },
+                  {
+                    onSuccess: () => {
+                      void courseState.refetch();
+                      setPaymentModalOpen(false);
+                      setPaymentProduct(null);
+                      paidModulePaymentInitiated.current = null;
+                    },
+                    onError: error => {
+                      setPaymentModalOpen(false);
+                      setPaymentProduct(null);
+                      paidModulePaymentInitiated.current = null;
+                    },
+                  }
+                );
+              }}
+              onError={message => {
+                setPaymentModalOpen(false);
+                setPaymentProduct(null);
+                paidModulePaymentInitiated.current = null;
+              }}
+            />
+          </div>
+        );
+      }
     }
-  }
 
   return (
     <div className="min-h-screen bg-[#f7f3e8] text-[#16243d]">

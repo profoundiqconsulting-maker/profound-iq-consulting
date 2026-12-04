@@ -5,8 +5,10 @@ from sqlalchemy.orm import sessionmaker, DeclarativeBase, Session
 from sqlalchemy.pool import NullPool
 
 from app.config import get_settings
+from app.logging import get_logger
 
 settings = get_settings()
+logger = get_logger("app.database")
 
 # SQLAlchemy engine with connection pooling tuned for MySQL
 engine_kwargs = {
@@ -60,10 +62,10 @@ async def lifespan_db():
     try:
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
-        print("[Database] Connection verified")
+        logger.info("database.connection_verified")
     except Exception as e:
-        print(f"[Database] Connection failed: {e}")
+        logger.exception("database.connection_failed")
         raise
     yield
     engine.dispose()
-    print("[Database] Connection pool disposed")
+    logger.info("database.connection_pool_disposed")

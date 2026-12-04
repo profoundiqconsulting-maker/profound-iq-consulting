@@ -263,17 +263,22 @@ async function startServer() {
     target: "http://127.0.0.1:8002",
     changeOrigin: true,
     pathRewrite: { "^/": "/api/v1/" },
-    onProxyReq: (proxyReq, req, _res) => {
-      console.log("[Proxy] Forwarding:", req.method, req.originalUrl, "->", proxyReq.path);
-    },
-    onError: (err, _req, res) => {
-      console.error("[Proxy] Error:", err.message);
-      if (!res.headersSent) {
-        res.status(502).json({ error: "Proxy error" });
-      }
-    },
-    onProxyRes: (proxyRes, req, _res) => {
-      console.log("[Proxy] Response:", req.method, req.originalUrl, "->", proxyRes.statusCode);
+    on: {
+      proxyReq: (proxyReq, req, _res, _options) => {
+        const request = req as { originalUrl?: string };
+        console.log("[Proxy] Forwarding:", req.method, request.originalUrl, "->", proxyReq.path);
+      },
+      error: (err, _req, res) => {
+        console.error("[Proxy] Error:", err.message);
+        const response = res as { headersSent?: boolean; status?: (code: number) => { json: (body: unknown) => void } };
+        if (!response.headersSent && response.status) {
+          response.status(502).json({ error: "Proxy error" });
+        }
+      },
+      proxyRes: (proxyRes, req, _res) => {
+        const request = req as { originalUrl?: string };
+        console.log("[Proxy] Response:", req.method, request.originalUrl, "->", (proxyRes as { statusCode?: number }).statusCode);
+      },
     },
   });
   app.use("/api/v1", fastApiProxy);

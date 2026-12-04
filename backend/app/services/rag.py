@@ -1,15 +1,17 @@
-from typing import List, Dict, Any
+from typing import List
+
 from app.services.chroma_client import chroma_query
 from app.services.embedding import generate_single_embedding
 from app.config import get_settings
 from app.services.openai_client import get_openai_client
+from app.types import LessonContext, TutorResponse
 
 settings = get_settings()
 
 
 async def retrieve_context(
     query: str,
-    lesson_context: Dict[str, Any],
+    lesson_context: LessonContext,
     n_results: int = 4,
 ) -> List[str]:
     """Retrieve relevant course context from ChromaDB."""
@@ -32,9 +34,9 @@ async def retrieve_context(
 
 async def build_tutor_response(
     user_message: str,
-    lesson_context: Dict[str, Any],
-    history: List[Dict[str, str]],
-) -> Dict[str, Any]:
+    lesson_context: LessonContext,
+    history: List[dict[str, str]],
+) -> TutorResponse:
     """Build AI tutor response using RAG + OpenAI chat completion."""
     # Retrieve relevant context
     context_chunks = await retrieve_context(user_message, lesson_context)

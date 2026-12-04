@@ -9,7 +9,7 @@
 
 /* Enrollment contract: enrollmentId: result.enrollmentId,
         stage: 1 */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,13 @@ export function CourseEnrollmentForm({
     date: string;
     id: string;
   }>>([{ title: "", issuer: "", date: "", id: "" }]);
+
+  const applicationQuery = trpc.course.enrollmentApplication.useQuery(
+    { courseSlug },
+    { enabled: Boolean(isAuthenticated) }
+  );
+
+  const savedApplication = applicationQuery.data?.application ?? null;
 
   const [inlineModalOpen, setInlineModalOpen] = useState(false);
   const [inlineProduct, setInlineProduct] = useState<{
@@ -138,6 +145,68 @@ export function CourseEnrollmentForm({
       phone: current.phone || user.phone || "",
     }));
   }, [user]);
+
+  const seededFromSaved = useRef(false);
+
+  /* Populate form fields from the saved enrollment application,
+   * only filling in fields the user hasn't already entered. */
+  useEffect(() => {
+    if (!savedApplication || seededFromSaved.current) return;
+    const app = savedApplication;
+    const isEmpty = (value: string | boolean | undefined | null) =>
+      value === undefined || value === null || value === "";
+    setForm(current => ({
+      ...current,
+      fullName: isEmpty(current.fullName) ? app.fullName : current.fullName,
+      preferredName: isEmpty(current.preferredName)
+        ? app.preferredName
+        : current.preferredName,
+      dob: isEmpty(current.dob) ? app.dob : current.dob,
+      nationality: isEmpty(current.nationality)
+        ? app.nationality
+        : current.nationality,
+      idNumber: isEmpty(current.idNumber) ? app.idNumber : current.idNumber,
+      email: isEmpty(current.email) ? app.email : current.email,
+      phone: isEmpty(current.phone) ? app.phone : current.phone,
+      altPhone: isEmpty(current.altPhone) ? app.altPhone : current.altPhone,
+      city: isEmpty(current.city) ? app.city : current.city,
+      address: isEmpty(current.address) ? app.address : current.address,
+      country: isEmpty(current.country) ? app.country : current.country,
+      postal: isEmpty(current.postal) ? app.postal : current.postal,
+      qualification: isEmpty(current.qualification)
+        ? app.qualification
+        : current.qualification,
+      fieldOfStudy: isEmpty(current.fieldOfStudy)
+        ? app.fieldOfStudy
+        : current.fieldOfStudy,
+      institution: isEmpty(current.institution) ? app.institution : current.institution,
+      gradYear: isEmpty(current.gradYear) ? app.gradYear : current.gradYear,
+      ecName: isEmpty(current.ecName) ? app.ecName : current.ecName,
+      ecRelation: isEmpty(current.ecRelation) ? app.ecRelation : current.ecRelation,
+      ecPhone: isEmpty(current.ecPhone) ? app.ecPhone : current.ecPhone,
+      ecEmail: isEmpty(current.ecEmail) ? app.ecEmail : current.ecEmail,
+      signature: isEmpty(current.signature) ? app.signature : current.signature,
+      signDate: isEmpty(current.signDate) ? app.signDate : current.signDate,
+    }));
+    if (
+      app.credentials &&
+      app.credentials.length > 0 &&
+      currentFormIsEmptyCredentials()
+    ) {
+      setCredentials(app.credentials);
+    }
+    seededFromSaved.current = true;
+  }, [savedApplication]);
+
+  function currentFormIsEmptyCredentials(): boolean {
+    return (
+      credentials.length === 1 &&
+      !credentials[0].title &&
+      !credentials[0].issuer &&
+      !credentials[0].date &&
+      !credentials[0].id
+    );
+  }
 
   const register = trpc.auth.register.useMutation();
   const enroll = trpc.course.enroll.useMutation();

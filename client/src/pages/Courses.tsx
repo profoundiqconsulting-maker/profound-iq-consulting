@@ -27,6 +27,7 @@ import { CourseEnrollmentForm } from "@/components/CourseEnrollmentForm";
 import { TransformationNav } from "@/components/TransformationNav";
 import { CourseCoverImage } from "@/components/CourseCoverImage";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 type ModulePreview = { id: string; title: string; promise: string };
 type CourseCard = {
@@ -76,6 +77,8 @@ export default function Courses() {
   );
   const [showRecommended, setShowRecommended] = useState(false);
 
+  const { user, isAuthenticated } = useAuth();
+
   const catalogList = trpc.course.catalogList.useQuery(undefined, {
     retry: false,
     refetchOnWindowFocus: true,
@@ -84,6 +87,18 @@ export default function Courses() {
     retry: false,
     refetchOnWindowFocus: true,
   });
+
+  const courseState = trpc.course.state.useQuery(
+    { courseSlug: "" },
+    { enabled: Boolean(isAuthenticated) }
+  );
+
+  const enrolledSlugs = useMemo(() => {
+    if (!courseState.data) return new Set<string>();
+    return new Set(
+      courseState.data.map(item => item.enrollment.courseSlug)
+    );
+  }, [courseState.data]);
 
   const courses = useMemo<CourseCard[]>(() => {
     const baseCourses = (catalogList.data ?? []).map((course, index) => ({
@@ -549,12 +564,18 @@ export default function Courses() {
 
                       <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <Badge
-                            variant="subtle"
-                            className="rounded-full text-[10px]"
-                          >
-                            {course.skillLevel}
-                          </Badge>
+                          {isAuthenticated && enrolledSlugs.has(course.slug) ? (
+                            <Badge variant="secondary" className="rounded-full text-[10px]">
+                              <CheckCircle2 size={10} className="mr-1" /> Enrolled
+                            </Badge>
+                          ) : (
+                            <Badge
+                              variant="subtle"
+                              className="rounded-full text-[10px]"
+                            >
+                              {course.skillLevel}
+                            </Badge>
+                          )}
                           <span className="text-xs text-[var(--fg-muted)]">
                             {course.format}
                           </span>
@@ -598,26 +619,39 @@ export default function Courses() {
                             )}
                           </div>
                           <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-                            <CourseEnrollmentForm
-                              courseSlug={course.slug}
-                              className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none !tracking-normal"
-                            />
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="default"
-                              onClick={() => handleCompareToggle(course.slug)}
-                              aria-pressed={comparisonSlugs.includes(course.slug)}
-                              aria-label={`${comparisonSlugs.includes(course.slug) ? "Remove from" : "Add to"} course comparison: ${course.title}`}
-                              className={cn(
-                                "h-10 w-full justify-center border-[#16243d]/15 px-3 !whitespace-nowrap !text-xs !leading-none hover:border-[var(--brand)] hover:text-[#80621f] sm:w-auto",
-                                comparisonSlugs.includes(course.slug) &&
-                                  "border-[var(--brand)] bg-[#f3eedf] text-[#80621f]"
-                              )}
-                            >
-                              <ChevronRight size={15} />
-                              Compare
-                            </Button>
+                            {isAuthenticated && enrolledSlugs.has(course.slug) ? (
+                              <Button
+                                variant="outline"
+                                size="default"
+                                disabled
+                                className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none border-[#16243d]/15 bg-[#ead9ae]/40 text-[#8b5e14]"
+                              >
+                                Enrolled
+                              </Button>
+                            ) : (
+                              <>
+                                <CourseEnrollmentForm
+                                  courseSlug={course.slug}
+                                  className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none !tracking-normal"
+                                />
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="default"
+                                  onClick={() => handleCompareToggle(course.slug)}
+                                  aria-pressed={comparisonSlugs.includes(course.slug)}
+                                  aria-label={`${comparisonSlugs.includes(course.slug) ? "Remove from" : "Add to"} course comparison: ${course.title}`}
+                                  className={cn(
+                                    "h-10 w-full justify-center border-[#16243d]/15 px-3 !whitespace-nowrap !text-xs !leading-none hover:border-[var(--brand)] hover:text-[#80621f] sm:w-auto",
+                                    comparisonSlugs.includes(course.slug) &&
+                                      "border-[var(--brand)] bg-[#f3eedf] text-[#80621f]"
+                                  )}
+                                >
+                                  <ChevronRight size={15} />
+                                  Compare
+                                </Button>
+                              </>
+                            )}
                           </div>
                           <a
                             href={`/courses/${course.slug}`}
@@ -802,11 +836,18 @@ export default function Courses() {
                           <p className="text-sm text-[var(--fg-muted)]">
                             {course.skillLevel} &middot; {course.format}
                           </p>
+                          {isAuthenticated && enrolledSlugs.has(course.slug) ? (
+                            <p className="mt-1 text-xs text-[#8b5e14] font-medium">
+                              Enrolled
+                            </p>
+                          ) : null}
                         </div>
-                        <CourseEnrollmentForm
-                          courseSlug={course.slug}
-                          className="mt-0 shrink-0 !whitespace-nowrap !text-xs !leading-none !tracking-normal"
-                        />
+                        {!isAuthenticated || !enrolledSlugs.has(course.slug) ? (
+                          <CourseEnrollmentForm
+                            courseSlug={course.slug}
+                            className="mt-0 shrink-0 !whitespace-nowrap !text-xs !leading-none !tracking-normal"
+                          />
+                        ) : null}
                       </div>
                     ))}
                   </div>
@@ -890,10 +931,21 @@ export default function Courses() {
                             <span className="text-xl font-bold text-[var(--brand)]">
                               {course.price}
                             </span>
-                            <CourseEnrollmentForm
-                              courseSlug={course.slug}
-                              className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none !tracking-normal"
-                            />
+                            {isAuthenticated && enrolledSlugs.has(course.slug) ? (
+                              <Button
+                                variant="outline"
+                                size="default"
+                                disabled
+                                className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none border-[#16243d]/15 bg-[#ead9ae]/40 text-[#8b5e14]"
+                              >
+                                Enrolled
+                              </Button>
+                            ) : (
+                              <CourseEnrollmentForm
+                                courseSlug={course.slug}
+                                className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none !tracking-normal"
+                              />
+                            )}
                           </div>
                         </CardContent>
                       </Card>

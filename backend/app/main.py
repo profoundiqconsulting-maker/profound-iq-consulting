@@ -5,7 +5,11 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.database import lifespan_db
+from app.logging import configure_logging, get_logger
 from app.api.v1.router import api_router
+
+configure_logging()
+logger = get_logger("app.main")
 
 settings = get_settings()
 
@@ -14,10 +18,15 @@ settings = get_settings()
 async def lifespan(app: FastAPI):
     # Startup
     async with lifespan_db():
-        print(f"[FastAPI] Starting {settings.environment} server on {settings.fastapi_host}:{settings.fastapi_port}")
+        logger.info(
+            "fastapi.starting",
+            environment=settings.environment,
+            host=settings.fastapi_host,
+            port=settings.fastapi_port,
+        )
         yield
     # Shutdown
-    print("[FastAPI] Server shutting down")
+    logger.info("fastapi.shutting_down")
 
 
 app = FastAPI(
@@ -41,11 +50,17 @@ app.add_middleware(
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    import traceback
-    traceback.print_exc()
+    logger.exception(
+        "unhandled_exception",
+        path=request.url.path,
+        method=request.method,
+    )
+    detail = "Internal server error"
+    if settings.is_development:
+        detail = f"{detail}: {type(exc).__name__}"
     return JSONResponse(
         status_code=500,
-        content={"detail": "Internal server error", "error": str(exc)},
+        content={"detail": detail},
     )
 
 
