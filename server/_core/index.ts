@@ -254,9 +254,39 @@ async function startServer() {
   registerDeliveryLogExportWorker(app);
   registerWeeklyPsychometricAnalytics(app);
   registerWeeklyCourseLessonReviewAnalytics(app);
+
+  // Proxy /api/v1/* to FastAI backend.
+  // Mounted BEFORE body parsers so POST/PUT bodies can be forwarded intact.
+  // Mounting at /api/v1 naturally excludes /api/trpc, /api/checkout, /api/_debug.
+  const { createProxyMiddleware } = await import("http-proxy-middleware");
+  const fastApiProxy = createProxyMiddleware({
+    target: "http://127.0.0.1:8002",
+    changeOrigin: true,
+    pathRewrite: { "^/": "/api/v1/" },
+    onProxyReq: (proxyReq, req, _res) => {
+      console.log("[Proxy] Forwarding:", req.method, req.originalUrl, "->", proxyReq.path);
+    },
+    onError: (err, _req, res) => {
+      console.error("[Proxy] Error:", err.message);
+      if (!res.headersSent) {
+        res.status(502).json({ error: "Proxy error" });
+      }
+    },
+    onProxyRes: (proxyRes, req, _res) => {
+      console.log("[Proxy] Response:", req.method, req.originalUrl, "->", proxyRes.statusCode);
+    },
+  });
+  app.use("/api/v1", fastApiProxy);
+
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
+
+  // DEBUG: Test route to verify middleware order
+  app.get("/api/_debug/test", (_req, res) => {
+    res.json({ ok: true, message: "Express middleware reached" });
+  });
+
   registerStorageProxy(app);
   // Unified checkout initialization endpoint for CheckoutForm component
   app.post("/api/checkout/initialize", express.json(), async (req, res) => {
@@ -510,6 +540,7 @@ async function startServer() {
     res.status(404).json({ error: { message: "API procedure not found" } });
   });
   registerSeoRoutes(app);
+
   // Development uses Vite; production serves the pre-built static files.
   if (process.env.NODE_ENV === "development") {
     const { setupVite } = await import("./vite");

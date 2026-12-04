@@ -1,15 +1,85 @@
-version: "3.8"
+version: '3.8'
 
 services:
+  mysql:
+    image: mysql:8.0
+    container_name: profound-iq-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: profound_iq
+      MYSQL_USER: profound_iq
+      MYSQL_PASSWORD: profound_iq_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   chromadb:
-    image: chromadb/chromadb:latest
+    image: chromadb/chroma:latest
+    container_name: profound-iq-chromadb
     ports:
       - "8000:8000"
     volumes:
       - chroma_data:/chroma/chroma
     environment:
-      - IS_PERSISTENT=TRUE
-    restart: unless-stopped
+      - ALLOW_RESET=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  fastapi:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: profound-iq-fastapi
+    ports:
+      - "8001:8000"
+    environment:
+      - DATABASE_URL=mysql+pymysql://profound_iq:profound_iq_password@mysql:3306/profound_iq
+      - CHROMA_DB_URL=http://chromadb:8000
+      - LLM_API_KEY=${LLM_API_KEY}
+      - LLM_API_URL=https://api.openai.com
+      - CHAT_MODEL=gpt-4o-mini
+      - EMBEDDING_MODEL=text-embedding-3-small
+      - FRONTEND_ORIGIN=http://localhost:3000
+      - ENVIRONMENT=development
+    depends_on:
+      mysql:
+        condition: service_healthy
+      chromadb:
+        condition: service_healthy
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/alembic:/app/alembic
+
+  # Frontend (existing Vite dev server)
+  frontend:
+    image: node:20-alpine
+    container_name: profound-iq-frontend
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:8001/api
+    depends_on:
+      - fastapi
 
 volumes:
+  mysql_data:
   chroma_data:
+
+networks:
+  default:
+    name: profound-iq-network

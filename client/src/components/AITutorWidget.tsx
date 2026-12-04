@@ -1,32 +1,38 @@
 import { useState, useRef, useEffect } from "react";
 import { MessageCircle, X, Send, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { trpc } from "@/lib/trpc";
 import type { LessonContext } from "@/lib/ai";
+import {
+  createChatSession,
+  sendChatMessage,
+  getChatHistory,
+  type ChatMessage,
+  type ChatSession,
+} from "@/lib/ai";
 
 interface AITutorWidgetProps {
   lessonContext: LessonContext;
   userId?: string;
 }
 
-type Msg = { id: number; role: "user" | "assistant"; content: string };
+type Msg = ChatMessage;
 
 export function AITutorWidget({ lessonContext }: AITutorWidgetProps) {
   const [open, setOpen] = useState(false);
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [optimistic, setOptimistic] = useState<Msg[]>([]);
+  const [messages, setMessages] = useState<Msg[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
 
-  const createSession = trpc.aiTutor.createSession.useMutation();
-  const sendMessage = trpc.aiTutor.sendMessage.useMutation();
-  const messagesQuery = trpc.aiTutor.listMessages.useQuery(
-    { sessionId: sessionId ?? 0 },
-    { enabled: sessionId !== null }
-  );
-
-  const messages = messagesQuery.data ?? optimistic;
+  const loadMessages = async (sid: number) => {
+    try {
+      const history = await getChatHistory(sid);
+      setMessages(history.messages);
+    } catch {
+      setMessages([]);
+    }
+  };
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -34,9 +40,14 @@ export function AITutorWidget({ lessonContext }: AITutorWidgetProps) {
 
   const ensureSession = async () => {
     if (sessionId) return sessionId;
-    const res = await createSession.mutateAsync({ lessonContext });
-    setSessionId(res.sessionId);
-    return res.sessionId;
+    try {
+      const res = await createChatSession(lessonContext);
+      setSessionId(res.id);
+      await loadMessages(res.id);
+      return res.id;
+    } catch {
+      throw new Error("Failed to create chat session");
+    }
   };
 
   const handleSend = async () => {
@@ -44,17 +55,20 @@ export function AITutorWidget({ lessonContext }: AITutorWidgetProps) {
     if (!text) return;
     setInput("");
     setLoading(true);
-    const tempId = Date.now();
-    setOptimistic((prev) => [...prev, { id: tempId, role: "user", content: text }]);
     try {
       const sid = await ensureSession();
-      await sendMessage.mutateAsync({ sessionId: sid, message: text });
-      await messagesQuery.refetch();
-      setOptimistic([]);
+      const msg = await sendChatMessage(sid, text);
+      setMessages((prev) => [...prev, msg]);
     } catch {
-      setOptimistic((prev) => [
+      setMessages((prev) => [
         ...prev,
-        { id: Date.now() + 1, role: "assistant", content: "Sorry, something went wrong. Please try again." },
+        {
+          id: Date.now(),
+          sessionId: sessionId || 0,
+          role: "assistant",
+          content: "Sorry, something went wrong. Please try again.",
+          createdAt: new Date().toISOString(),
+        },
       ]);
     } finally {
       setLoading(false);

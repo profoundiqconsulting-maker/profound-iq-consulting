@@ -66,6 +66,7 @@ import { CourseEnrollmentForm } from "@/components/CourseEnrollmentForm";
 import { CourseShareActions } from "@/components/CourseShareActions";
 import PaystackInlineModal from "@/components/PaystackInlineModal";
 import { courseEnrollmentCopy } from "@shared/courseEnrollmentLocalization";
+import { AITutorWidget } from "@/components/AITutorWidget";
 
 type LessonTimerState = { startedAt: number; completedAt?: number };
 type SavedProgress = {
@@ -1527,24 +1528,34 @@ export default function CourseWorkspace() {
             )}
 
             {canAccess && (
-              <LessonContent
-                lesson={selectedLesson}
-                courseSlug={course.slug}
-                moduleIndex={modIndex}
-                lessonIndex={position.lessonIndex}
-                totalModules={course.modules.length}
-                totalLessons={course.modules.reduce(
-                  (acc, m) => acc + m.lessons.length,
-                  0
-                )}
-                onComplete={handleMarkComplete}
-                isComplete={isComplete}
-                reflectionText={reflectionText}
-                setReflectionText={setReflectionDraft}
-                xp={progress.xp}
-                streak={progress.streak}
-                visualAssets={selectedLesson.visualAssets}
-              />
+              <>
+                <LessonContent
+                  lesson={selectedLesson}
+                  courseSlug={course.slug}
+                  moduleIndex={modIndex}
+                  lessonIndex={position.lessonIndex}
+                  totalModules={course.modules.length}
+                  totalLessons={course.modules.reduce(
+                    (acc, m) => acc + m.lessons.length,
+                    0
+                  )}
+                  onComplete={handleMarkComplete}
+                  isComplete={isComplete}
+                  reflectionText={reflectionText}
+                  setReflectionText={setReflectionDraft}
+                  xp={progress.xp}
+                  streak={progress.streak}
+                  visualAssets={selectedLesson.visualAssets}
+                />
+                <AITutorWidget
+                  lessonContext={{
+                    courseSlug: course.slug,
+                    lessonId: selectedLesson.id,
+                    lessonTitle: selectedLesson.title,
+                    courseTitle: course.title,
+                  }}
+                />
+              </>
             )}
           </div>
         </main>

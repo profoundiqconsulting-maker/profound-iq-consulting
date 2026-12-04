@@ -67,11 +67,21 @@ export async function setupVite(app: Express, server: Server) {
 
   // Install no-cache headers for HTML before any other middleware
   app.use(noCacheHtmlMiddleware);
-  app.use(vite.middlewares);
+  // Don't use vite.middlewares for API routes - let Express proxy handle them
+  app.use((req, res, next) => {
+    if (req.originalUrl.startsWith("/api/")) {
+      return next();
+    }
+    return vite.middlewares(req, res, next);
+  });
   // Astro owns the statically rendered routes that sit outside the client
   // router, so they must resolve before the SPA shell claims them.
   serveAstroRoutes(app);
   app.use(async (req, res, next) => {
+    // Skip API routes - let Vite proxy handle them
+    if (req.originalUrl.startsWith("/api/")) {
+      return next();
+    }
     const url = req.originalUrl;
 
     try {
