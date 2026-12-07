@@ -564,7 +564,13 @@ export default function AssessmentResults({
               <Button
                 variant="brand"
                 size="sm"
-                  onClick={() => setLocation("/assessment")}
+                  onClick={() => {
+                    window.localStorage.removeItem("piq-assessment-draft");
+                    window.localStorage.removeItem("piq-assessment-skip-resume-prompt");
+                    window.sessionStorage.removeItem("piq-assessment-reference");
+                    window.localStorage.removeItem("piq-assessment-paid-reference");
+                    setLocation("/assessment");
+                  }}
               >
                 <ArrowRight size={14} className="ml-2" /> Retake Assessment
               </Button>
