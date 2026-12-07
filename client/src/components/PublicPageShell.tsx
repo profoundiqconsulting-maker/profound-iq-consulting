@@ -2,6 +2,7 @@
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 import { SiteNavigation } from "@/components/SiteNavigation";
+import { MarketingBanner } from "@/components/MarketingBanner";
 
 type Breadcrumb = { label: string; href?: string };
 
@@ -13,6 +14,12 @@ type PublicPageShellProps = {
   children: React.ReactNode;
   cta?: { label: string; href: string };
   darkHero?: boolean;
+  banner?: {
+    headline: string;
+    offer: string;
+    ctaLabel: string;
+    ctaHref: string;
+  };
 };
 
 export function PublicPageShell({
@@ -23,6 +30,7 @@ export function PublicPageShell({
   children,
   cta,
   darkHero = true,
+  banner,
 }: PublicPageShellProps) {
   /* Primary public journey links include href="/contact" */
   return (
@@ -31,6 +39,19 @@ export function PublicPageShell({
         Skip to main content
       </a>
       <SiteNavigation variant="public" />
+
+      <MarketingBanner
+        headline={
+          banner?.headline ??
+          "Enrollment is open for the next cohort"
+        }
+        offer={
+          banner?.offer ??
+          "Secure your place in CareerPath and Psychometrics before pricing updates next month."
+        }
+        ctaLabel={banner?.ctaLabel ?? "View courses"}
+        ctaHref={banner?.ctaHref ?? "/courses"}
+      />
 
       <main id="main-content" className="scroll-mt-24">
         <section

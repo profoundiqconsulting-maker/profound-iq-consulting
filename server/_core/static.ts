@@ -21,86 +21,6 @@ function noCacheHtmlMiddleware(
   next();
 }
 
-function resolveAstroDist() {
-  const candidates = [
-    path.resolve(import.meta.dirname, "astro"),
-    path.resolve(import.meta.dirname, "../..", "dist", "astro"),
-  ];
-
-  return candidates.find(candidate => fs.existsSync(candidate)) ?? null;
-}
-
-function serveAstroRoutes(app: Express) {
-  const astroPath = resolveAstroDist();
-
-  if (!astroPath) {
-    return;
-  }
-
-  // Serve Astro HTML through Express so CSP nonces can be injected.
-  app.use(async (req, res, next) => {
-    if (req.method !== "GET" && req.method !== "HEAD") {
-      return next();
-    }
-
-    const acceptsHtml =
-      typeof req.headers.accept === "string" &&
-      req.headers.accept.includes("text/html");
-
-    if (!acceptsHtml) {
-      return next();
-    }
-
-    try {
-      const pathname = decodeURIComponent(req.path);
-      const relativePath = pathname.replace(/^\/+/, "");
-      const candidates = [
-        path.resolve(astroPath, relativePath, "index.html"),
-        path.resolve(astroPath, `${relativePath}.html`),
-      ];
-
-      const htmlPath = candidates.find(
-        candidate =>
-          candidate.startsWith(`${astroPath}${path.sep}`) &&
-          fs.existsSync(candidate) &&
-          fs.statSync(candidate).isFile()
-      );
-
-      if (!htmlPath) {
-        return next();
-      }
-
-      const html = await fs.promises.readFile(htmlPath, "utf-8");
-      const nonce = res.locals.cspNonce;
-
-      let output = nonce
-        ? html.replace(
-            /<script\b(?![^>]*\bnonce\s*=)/gi,
-            `<script nonce="${nonce}"`
-          )
-        : html;
-
-      output = injectCriticalAssets(output);
-
-      res.type("html");
-      res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-      res.setHeader("Pragma", "no-cache");
-      res.setHeader("Expires", "0");
-
-      if (req.method === "HEAD") {
-        return res.status(200).end();
-      }
-
-      return res.send(output);
-    } catch (error) {
-      return next(error);
-    }
-  });
-
-  // Continue serving Astro assets normally.
-  app.use(express.static(astroPath, { extensions: ["html"] }));
-}
-
 export function serveStatic(app: Express, distPath?: string) {
   const resolvedDistPath =
     distPath ?? path.resolve(import.meta.dirname, "public");
@@ -131,9 +51,6 @@ export function serveStatic(app: Express, distPath?: string) {
     res.sendFile(path.resolve(resolvedDistPath, "llms.txt"));
   });
 
-  // Astro owns statically rendered routes.
-  serveAstroRoutes(app);
-
   // Serve Vite-built client assets.
   app.use(
     express.static(resolvedDistPath, {
@@ -147,6 +64,7 @@ export function serveStatic(app: Express, distPath?: string) {
             /\.(js|css|woff2?|ttf|eot|svg|png|jpg|jpeg|gif|webp|ico)$/i
           )
         ) {
+          // Long cache for hashed/static assets (1 year)
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
         }
       },

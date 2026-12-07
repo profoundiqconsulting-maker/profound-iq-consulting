@@ -11,6 +11,8 @@ import type { LucideIcon } from "lucide-react";
 import { Link } from "wouter";
 import { PublicPageShell } from "@/components/PublicPageShell";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { TrustBar } from "@/components/TrustBar";
+import { CTABand } from "@/components/CTABand";
 
 type Service = {
   title: string;
@@ -124,6 +126,7 @@ export default function Services() {
       breadcrumbs={[{ label: "Services" }]}
       cta={{ label: "Discuss your context", href: "/contact" }}
     >
+      <TrustBar />
       <section className="section-py bg-[#f7f3e8]">
         <div className="container">
           <div className="max-w-3xl">
@@ -250,6 +253,14 @@ export default function Services() {
           </Link>
         </div>
       </section>
+      <CTABand
+        headline="Ready to move your question forward?"
+        subhead="Book a conversation to discuss your context, audience, and the outcome that matters. We will recommend the right pathway."
+        primaryLabel="Discuss your context"
+        primaryHref="/contact"
+        secondaryLabel="Explore courses"
+        secondaryHref="/courses"
+      />
     </PublicPageShell>
   );
 }

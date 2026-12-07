@@ -7699,13 +7699,81 @@ export async function listPsychometricAttemptsForAdmin(input: {
       reportEmailSentAt: psychometricAttempts.reportEmailSentAt,
       createdAt: psychometricAttempts.createdAt,
       paidAt: psychometricAttempts.paidAt,
+      consentedAt: psychometricAttempts.consentedAt,
+      report: psychometricAttempts.report,
+      answers: psychometricAttempts.answers,
       overallScore: sql<
         number | null
       >`JSON_EXTRACT(${psychometricAttempts.report}, '$.overallScore')`,
     })
     .from(psychometricAttempts)
-    .where(conditions.length ? and(...conditions) : undefined)
+    .where(
+      and(
+        isNotNull(psychometricAttempts.report),
+        conditions.length ? and(...conditions) : undefined
+      )
+    )
     .orderBy(desc(psychometricAttempts.createdAt))
+    .limit(Math.min(100, Math.max(1, input.limit ?? 50)))
+    .offset(Math.max(0, input.offset ?? 0));
+}
+
+export async function listAssessmentAttemptsForAdmin(input: {
+  paymentStatus?: string;
+  from?: Date;
+  to?: Date;
+  limit?: number;
+  offset?: number;
+}) {
+  const db = await getDb();
+  if (!db) return [];
+  const conditions = [
+    input.paymentStatus && input.paymentStatus !== "all"
+      ? eq(assessmentAttempts.paymentStatus, input.paymentStatus)
+      : undefined,
+    input.from ? gte(assessmentAttempts.createdAt, input.from) : undefined,
+    input.to ? lte(assessmentAttempts.createdAt, input.to) : undefined,
+  ].filter(Boolean) as Array<ReturnType<typeof eq>>;
+  return db
+    .select()
+    .from(assessmentAttempts)
+    .where(
+      and(
+        isNotNull(assessmentAttempts.report),
+        conditions.length ? and(...conditions) : undefined
+      )
+    )
+    .orderBy(desc(assessmentAttempts.createdAt))
+    .limit(Math.min(100, Math.max(1, input.limit ?? 50)))
+    .offset(Math.max(0, input.offset ?? 0));
+}
+
+export async function listCareerPathAttemptsForAdmin(input: {
+  paymentStatus?: string;
+  from?: Date;
+  to?: Date;
+  limit?: number;
+  offset?: number;
+}) {
+  const db = await getDb();
+  if (!db) return [];
+  const conditions = [
+    input.paymentStatus && input.paymentStatus !== "all"
+      ? eq(careerPathAttempts.paymentStatus, input.paymentStatus)
+      : undefined,
+    input.from ? gte(careerPathAttempts.createdAt, input.from) : undefined,
+    input.to ? lte(careerPathAttempts.createdAt, input.to) : undefined,
+  ].filter(Boolean) as Array<ReturnType<typeof eq>>;
+  return db
+    .select()
+    .from(careerPathAttempts)
+    .where(
+      and(
+        isNotNull(careerPathAttempts.report),
+        conditions.length ? and(...conditions) : undefined
+      )
+    )
+    .orderBy(desc(careerPathAttempts.createdAt))
     .limit(Math.min(100, Math.max(1, input.limit ?? 50)))
     .offset(Math.max(0, input.offset ?? 0));
 }

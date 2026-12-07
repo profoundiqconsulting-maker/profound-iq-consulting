@@ -86,52 +86,81 @@
      LIGHT MODE COLORS (Default)
      ────────────────────────────────────────────────────────────────────────── */
   /* Surfaces */
+  --bg: #faf8f3;
   --bg: oklch(0.985 0.003 85);
+  --bg-elevated: #ffffff;
   --bg-elevated: oklch(1 0 0);
+  --bg-sunken: #f5f2ea;
   --bg-sunken: oklch(0.96 0.005 85);
 
   /* Foreground */
+  --fg: #1a1a2e;
   --fg: oklch(0.12 0.015 260);
+  --fg-muted: #545466;
   --fg-muted: oklch(0.35 0.01 260);
+  --fg-subtle: #888899;
   --fg-subtle: oklch(0.5 0.008 260);
 
   /* Brand (Antique Gold) */
+  --brand: #c9a34e;
   --brand: oklch(0.55 0.15 75);
+  --brand-hover: #b38e3f;
   --brand-hover: oklch(0.5 0.16 75);
+  --brand-light: #d4a843;
   --brand-light: oklch(0.65 0.13 75);
+  --brand-muted: #c9a34e;
   --brand-muted: oklch(0.55 0.15 75 / 0.12);
+  --brand-fg: #ffffff;
   --brand-fg: oklch(0.98 0 0);
 
   /* Status */
+  --success: #2e8b57;
   --success: oklch(0.48 0.14 155);
+  --success-hover: #2a7a4d;
   --success-hover: oklch(0.43 0.15 155);
+  --success-muted: #2e8b57;
   --success-muted: oklch(0.48 0.14 155 / 0.12);
+  --warning: #d4a843;
   --warning: oklch(0.62 0.18 85);
+  --warning-hover: #b38e3f;
   --warning-hover: oklch(0.57 0.19 85);
+  --warning-muted: #d4a843;
   --warning-muted: oklch(0.62 0.18 85 / 0.12);
+  --danger: #b3542b;
   --danger: oklch(0.52 0.2 25);
+  --danger-hover: #9a4725;
   --danger-hover: oklch(0.47 0.21 25);
+  --danger-muted: #b3542b;
   --danger-muted: oklch(0.52 0.2 25 / 0.12);
 
   /* Borders & Inputs */
+  --border: #c9a34e;
   --border: oklch(0.2 0.015 260 / 0.1);
+  --border-strong: #c9a34e;
   --border-strong: oklch(0.2 0.015 260 / 0.2);
   --border-focus: var(--brand);
+  --input: #c9a34e;
   --input: oklch(0.2 0.015 260 / 0.15);
+  --input-bg: #ffffff;
   --input-bg: oklch(1 0 0);
 
   /* Rings */
   --ring: var(--brand);
+  --ring-offset: #ffffff;
   --ring-offset: oklch(1 0 0);
 
   /* Overlays */
+  --overlay: #1a1a2e;
   --overlay: oklch(0.12 0.015 260 / 0.45);
+  --overlay-strong: #1a1a2e;
   --overlay-strong: oklch(0.12 0.015 260 / 0.65);
 
   /* Cards & Popovers */
+  --card: #ffffff;
   --card: oklch(1 0 0);
   --card-fg: var(--fg);
   --card-border: var(--border);
+  --popover: #ffffff;
   --popover: oklch(1 0 0);
   --popover-fg: var(--fg);
   --popover-border: var(--border-strong);
@@ -277,38 +306,62 @@
    ────────────────────────────────────────────────────────────────────────── */
 .dark {
   /* Surfaces */
+  --bg: #1a1a2e;
   --bg: oklch(0.095 0.025 260);
+  --bg-elevated: #21243a;
   --bg-elevated: oklch(0.13 0.028 260);
+  --bg-sunken: #151826;
   --bg-sunken: oklch(0.07 0.022 260);
 
   /* Foreground */
+  --fg: #f7f3e8;
   --fg: oklch(0.96 0.01 85);
+  --fg-muted: #a8a8b8;
   --fg-muted: oklch(0.7 0.01 260);
+  --fg-subtle: #888899;
   --fg-subtle: oklch(0.55 0.008 260);
 
   /* Brand */
+  --brand: #d4a843;
   --brand: oklch(0.68 0.14 75);
+  --brand-hover: #e8c05a;
   --brand-hover: oklch(0.73 0.15 75);
+  --brand-light: #f0d87a;
   --brand-light: oklch(0.78 0.12 75);
+  --brand-muted: #d4a843;
   --brand-muted: oklch(0.68 0.14 75 / 0.15);
+  --brand-fg: #1a1a2e;
   --brand-fg: oklch(0.1 0.02 260);
 
   /* Status */
+  --success: #4ade80;
   --success: oklch(0.58 0.13 155);
+  --success-hover: #6ee7b7;
   --success-hover: oklch(0.63 0.14 155);
+  --success-muted: #4ade80;
   --success-muted: oklch(0.58 0.13 155 / 0.15);
+  --warning: #f0d87a;
   --warning: oklch(0.72 0.16 85);
+  --warning-hover: #f7e0a5;
   --warning-hover: oklch(0.77 0.17 85);
+  --warning-muted: #f0d87a;
   --warning-muted: oklch(0.72 0.16 85 / 0.15);
+  --danger: #f87171;
   --danger: oklch(0.62 0.18 25);
+  --danger-hover: #fb923c;
   --danger-hover: oklch(0.67 0.19 25);
+  --danger-muted: #f87171;
   --danger-muted: oklch(0.62 0.18 25 / 0.15);
 
   /* Borders & Inputs */
+  --border: #ffffff;
   --border: oklch(1 0 0 / 0.08);
+  --border-strong: #ffffff;
   --border-strong: oklch(1 0 0 / 0.16);
   --border-focus: var(--brand);
+  --input: #ffffff;
   --input: oklch(1 0 0 / 0.12);
+  --input-bg: #1a1a2e;
   --input-bg: oklch(0.11 0.025 260);
 
   /* Rings */
@@ -316,13 +369,17 @@
   --ring-offset: var(--bg);
 
   /* Overlays */
+  --overlay: #000000;
   --overlay: oklch(0 0 0 / 0.55);
+  --overlay-strong: #000000;
   --overlay-strong: oklch(0 0 0 / 0.75);
 
   /* Cards & Popovers */
+  --card: #21243a;
   --card: oklch(0.13 0.028 260);
   --card-fg: var(--fg);
   --card-border: var(--border);
+  --popover: #21243a;
   --popover: oklch(0.13 0.028 260);
   --popover-fg: var(--fg);
   --popover-border: var(--border-strong);

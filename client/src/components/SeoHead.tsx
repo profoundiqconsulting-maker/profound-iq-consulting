@@ -304,7 +304,7 @@ function getSeo(pathname: string): SeoConfig {
         provider: { "@type": "Organization", name: SITE_NAME },
         offers: {
           "@type": "Offer",
-          price: "699",
+          price: "100",
           priceCurrency: "KES",
           url: `${SITE_ORIGIN}${cleanPath}`,
         },

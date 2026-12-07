@@ -1,4 +1,4 @@
-/* Profound IQ Consulting — Executive-grade LMS course workspace. */
+﻿/* Profound IQ Consulting — Executive-grade LMS course workspace. */
 import { useEffect, useState, useCallback, useRef } from "react";
 import {
   ArrowLeft,
@@ -763,7 +763,7 @@ function LessonContent({
                             title="Align left"
                             aria-label="Align left"
                           >
-                            <span className="text-[10px]">≡</span>
+                            <span className="text-[10px]">â‰¡</span>
                           </button>
                           <button
                             onMouseDown={event => {
@@ -774,7 +774,7 @@ function LessonContent({
                             title="Align center"
                             aria-label="Align center"
                           >
-                            <span className="text-[10px]">≡</span>
+                            <span className="text-[10px]">â‰¡</span>
                           </button>
                           <button
                             onMouseDown={event => {
@@ -785,7 +785,7 @@ function LessonContent({
                             title="Align right"
                             aria-label="Align right"
                           >
-                            <span className="text-[10px]">≡</span>
+                            <span className="text-[10px]">â‰¡</span>
                           </button>
                           <button
                             onMouseDown={event => {
@@ -796,7 +796,7 @@ function LessonContent({
                             title="Justify"
                             aria-label="Justify"
                           >
-                            <span className="text-[10px]">≡</span>
+                            <span className="text-[10px]">â‰¡</span>
                           </button>
                         </div>
                         <div className="px-1 h-4 border-[#16243d]/20" />
@@ -811,7 +811,7 @@ function LessonContent({
                             title="Bullet list"
                             aria-label="Bullet list"
                           >
-                            <span className="font-mono text-[10px]">⚫</span>
+                            <span className="font-mono text-[10px]">âš«</span>
                           </button>
                           <button
                             onMouseDown={event => {
@@ -833,7 +833,7 @@ function LessonContent({
                             title="Quote"
                             aria-label="Quote"
                           >
-                            <span className="text-[10px] italic">“</span>
+                            <span className="text-[10px] italic">"</span>
                           </button>
                           <button
                             onMouseDown={event => {
@@ -855,7 +855,7 @@ function LessonContent({
                             title="Horizontal rule"
                             aria-label="Horizontal rule"
                           >
-                            <span className="text-[10px]">─</span>
+                            <span className="text-[10px]">â”€</span>
                           </button>
                         </div>
                         <div className="px-1 h-4 border-[#16243d]/20" />
@@ -869,7 +869,7 @@ function LessonContent({
                           title="Clear formatting"
                           aria-label="Clear formatting"
                         >
-                          <span className="text-[10px]">T̶</span>
+                          <span className="text-[10px]">TÌ¶</span>
                         </button>
                       </div>
                       <div
@@ -1174,6 +1174,7 @@ export default function CourseWorkspace() {
   const [paymentProduct, setPaymentProduct] = useState<PaystackInlineProduct | null>(null);
   const hasAutoNavigated = useRef(false);
   const paidModulePaymentInitiated = useRef<string | null>(null);
+  const paymentInitiationCooldown = useRef(0);
 
   const course = baseCourse;
   const { user, isAuthenticated, loading: authLoading } = useAuth();
@@ -1213,23 +1214,25 @@ export default function CourseWorkspace() {
         .flatMap(m => m.lessons)
         .find(l => l.id === target);
       if (lesson) setReflectionDraft(progress.reflections?.[lesson.id] ?? "");
-    } else if (!hasAutoNavigated.current && progress.lastLessonId) {
+    } else if (!hasAutoNavigated.current) {
       hasAutoNavigated.current = true;
-      const lesson = course?.modules
-        .flatMap(m => m.lessons)
-        .find(l => l.id === progress.lastLessonId);
-      if (lesson) {
+      const allLessons = course?.modules.flatMap(m => m.lessons) ?? [];
+      const nextLesson = allLessons.find(l => !lessonComplete(progress, l.id));
+      const targetLesson = nextLesson ?? (progress.lastLessonId
+        ? allLessons.find(l => l.id === progress.lastLessonId)
+        : null);
+      if (targetLesson) {
         const module = course?.modules.find(m =>
-          m.lessons.some(l => l.id === progress.lastLessonId)
+          m.lessons.some(l => l.id === targetLesson.id)
         );
         if (module) {
           const url = new URL(window.location.href);
           url.searchParams.set("module", module.id);
-          url.searchParams.set("lesson", progress.lastLessonId);
+          url.searchParams.set("lesson", targetLesson.id);
           window.history.pushState({}, "", url.toString());
           setOpenModuleId(module.id);
           setReflectionDraft(
-            progress.reflections?.[progress.lastLessonId] ?? ""
+            progress.reflections?.[targetLesson.id] ?? ""
           );
         }
       }
@@ -1262,6 +1265,11 @@ export default function CourseWorkspace() {
     courseState.data
       ?.find(item => item.enrollment.courseSlug === course.slug)
       ?.stages.filter(stage => stage.paymentStatus === "paid").length ?? 0;
+
+  const enrollmentId =
+    courseState.data
+      ?.find(item => item.enrollment.courseSlug === course.slug)
+      ?.enrollment.id ?? null;
 
   const completedLessons = progress.lessons.length;
   const passedQuizzes = Object.values(progress.quizScores).filter(
@@ -1298,7 +1306,7 @@ export default function CourseWorkspace() {
       item => item.enrollment.courseSlug === course.slug
     )?.enrollment;
     if (!enrollment) return;
-    const stage = modIdx + 1;
+    const stage = requiredPaymentStageForModule(modIdx);
     const prevModComplete =
       modIdx === 0 ||
       moduleComplete(progress, course.modules[modIdx - 1]);
@@ -1309,6 +1317,7 @@ export default function CourseWorkspace() {
     );
     if (alreadyPaid || prevModComplete === false) return;
     if (paidModulePaymentInitiated.current === modulePageId) return;
+    if (paymentInitiationCooldown.current > Date.now()) return;
 
     initializeModulePayment
       .mutateAsync({ enrollmentId: enrollment.id, stage })
@@ -1326,8 +1335,16 @@ export default function CourseWorkspace() {
         });
         setPaymentModalOpen(true);
       })
-      .catch(() => {
-        // Payment initiation failures are surfaced by the mutation's own error handling.
+      .catch(error => {
+        const msg = (error as { message?: string })?.message ?? "";
+        if (msg.includes("Rate limit") || msg.includes("rate limit")) {
+          paymentInitiationCooldown.current = Date.now() + 30000;
+          toast.error("Too many payment requests", {
+            description: "Please wait 30 seconds before trying again.",
+          });
+        } else {
+          toast.error("Payment could not be started", { description: msg });
+        }
       });
   }, [
     course,
@@ -1338,6 +1355,38 @@ export default function CourseWorkspace() {
     progress,
     initializeModulePayment,
   ]);
+
+  const handlePayModuleStage = useCallback(
+    async (stage: number) => {
+      if (!enrollmentId || !user?.email) {
+        toast.error("Enrollment not found", {
+          description: "Please enroll in the course first.",
+        });
+        return;
+      }
+      try {
+        const payment = await initializeModulePayment.mutateAsync({
+          enrollmentId,
+          stage,
+        });
+        setPaymentProduct({
+          accessCode: payment.accessCode ?? "",
+          reference: payment.reference ?? "",
+          amountKes: payment.amountKes ?? 0,
+          productName: payment.productName ?? "Course",
+          productType: payment.productType as PaystackInlineProduct["productType"],
+          enrollmentId: payment.enrollmentId,
+          courseSlug: payment.courseSlug,
+          stage: payment.stage,
+        });
+        setPaymentModalOpen(true);
+      } catch (error) {
+        const msg = (error as { message?: string })?.message ?? "";
+        toast.error("Payment could not be started", { description: msg });
+      }
+    },
+    [enrollmentId, user, initializeModulePayment]
+  );
 
   const handleMarkComplete = useCallback(() => {
     if (!selectedLessonId || !selectedModule) return;
@@ -1411,6 +1460,26 @@ export default function CourseWorkspace() {
     toast.success("Lesson complete", {
       description: `+${xpGain} XP earned. Keep going!`,
     });
+    if (!wasComplete && selectedModule) {
+      const modIdx = course.modules.findIndex(m => m.id === selectedModule.id);
+      if (
+        modIdx >= 0 &&
+        modIdx < course.modules.length - 1 &&
+        moduleComplete({ ...progress, lessons: nextLessons }, selectedModule)
+      ) {
+        const nextMod = course.modules[modIdx + 1];
+        const nextLesson = nextMod.lessons[0];
+        if (nextLesson) {
+          setTimeout(() => {
+            const nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set("module", nextMod.id);
+            nextUrl.searchParams.set("lesson", nextLesson.id);
+            window.history.pushState({}, "", nextUrl.toString());
+            window.location.reload();
+          }, 1500);
+        }
+      }
+    }
   }, [progress, selectedLessonId, selectedModule, course, reflectionDraft]);
 
   if (authLoading) {
@@ -1541,6 +1610,62 @@ export default function CourseWorkspace() {
     const isComplete = lessonFullyComplete(progress, selectedLesson);
     const reflectionText = (reflectionDraft || progress.reflections?.[selectedLesson.id]) ?? "";
 
+    const totalInModule = selectedModule.lessons.length;
+    const prevLesson =
+      position.lessonIndex > 0
+        ? selectedModule.lessons[position.lessonIndex - 1]
+        : modIndex > 0
+          ? course.modules[modIndex - 1].lessons[
+              course.modules[modIndex - 1].lessons.length - 1
+            ]
+          : null;
+    const nextLesson =
+      position.lessonIndex < totalInModule - 1
+        ? selectedModule.lessons[position.lessonIndex + 1]
+        : modIndex < course.modules.length - 1
+          ? course.modules[modIndex + 1].lessons[0]
+          : null;
+    const prevModuleId = prevLesson
+      ? position.lessonIndex > 0
+        ? selectedModule.id
+        : course.modules[modIndex - 1].id
+      : null;
+    const nextModuleId = nextLesson
+      ? position.lessonIndex < totalInModule - 1
+        ? selectedModule.id
+        : course.modules[modIndex + 1].id
+      : null;
+    const prevLessonLink = prevLesson && prevModuleId
+      ? `/courses/${course.slug}?module=${prevModuleId}&lesson=${prevLesson.id}`
+      : null;
+    const nextLessonLink = nextLesson && nextModuleId
+      ? `/courses/${course.slug}?module=${nextModuleId}&lesson=${nextLesson.id}`
+      : null;
+
+    const totalLessons = course.modules.reduce(
+      (acc, m) => acc + m.lessons.length,
+      0
+    );
+    const completedCount = progress.lessons.length;
+    const courseProgress =
+      totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
+    const lessonsInCurrentModule = selectedModule.lessons.length;
+    const moduleProgress =
+      lessonsInCurrentModule > 0
+        ? Math.round(
+            (progress.lessons.filter(l =>
+              selectedModule.lessons.some(ml => ml.id === l)
+            ).length /
+              lessonsInCurrentModule) *
+              100
+          )
+        : 0;
+    const remainingLessons = Math.max(0, totalLessons - completedCount);
+    const nextMilestone =
+      remainingLessons > 0
+        ? `${remainingLessons} lesson${remainingLessons !== 1 ? "s" : ""} to go`
+        : "Course complete";
+
     return (
       <div className="min-h-screen bg-[#f7f3e8] text-[#16243d]">
         <TransformationNav active="courses" />
@@ -1566,6 +1691,75 @@ export default function CourseWorkspace() {
               </div>
             </div>
 
+            {/* Course progress header */}
+            <div className="mb-8 flex items-center justify-between gap-4">
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613] mb-1">
+                  Course progress
+                </p>
+                <div className="flex items-center gap-3">
+                  <div className="relative w-16 h-16 shrink-0">
+                    <svg
+                      className="w-full h-full transform -rotate-90"
+                      viewBox="0 0 100 100"
+                    >
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="42"
+                        stroke="rgba(22,36,61,0.10)"
+                        strokeWidth="8"
+                        fill="none"
+                        className="text-[#16243d]"
+                      />
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="42"
+                        stroke="var(--brand)"
+                        strokeWidth="8"
+                        fill="none"
+                        strokeDasharray={`${(courseProgress / 100) * 264},264`}
+                        strokeLinecap="round"
+                        className="text-[#8b5e14] transition-all duration-500 ease-out"
+                      />
+                    </svg>
+                    <span className="absolute inset-0 flex items-center justify-center text-[10px] font-black text-[#16243d]">
+                      {courseProgress}%
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold tracking-tight text-[#16243d] leading-none">
+                      Module {modIndex + 1} of {course.modules.length}
+                    </p>
+                    <p className="mt-1 text-[10px] text-[var(--fg-muted)] leading-none">
+                      Lesson {position.lessonIndex + 1} of {lessonsInCurrentModule} · {nextMilestone}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-2 h-1.5 w-full rounded-full bg-[#16243d]/10 overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-[#8b5e14] to-[#16243d] transition-all duration-500 ease-out"
+                    style={{ width: `${Math.min(courseProgress, 100)}%` }}
+                  />
+                </div>
+              </div>
+              <div className="text-right hidden sm:block">
+                <p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#5d4613] mb-1">
+                  Module progress
+                </p>
+                <p className="text-lg font-black text-[#16243d] leading-none">
+                  {moduleProgress}%
+                </p>
+                <div className="mt-1 h-1 w-full rounded-full bg-[#16243d]/10 overflow-hidden">
+                  <div
+                    className="h-full bg-[#ead9ae]/60 transition-all duration-500 ease-out"
+                    style={{ width: `${Math.min(moduleProgress, 100)}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
             {!canAccess && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -1583,6 +1777,26 @@ export default function CourseWorkspace() {
                       ? "Complete the previous module first."
                       : "Complete the previous lesson first."}
                 </p>
+                {!modStatus.isPaid && enrollmentId && (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="default"
+                    disabled={initializeModulePayment.isPending}
+                    onClick={() => handlePayModuleStage(modStatus.requiredStage)}
+                    className="mt-6 w-full flex items-center justify-center gap-2"
+                  >
+                    {initializeModulePayment.isPending ? (
+                      <Loader2 size={13} className="animate-spin mr-1" />
+                    ) : null}
+                    Pay to unlock Stage {modStatus.requiredStage}
+                  </Button>
+                )}
+                {!modStatus.isPaid && !enrollmentId && (
+                  <p className="mt-6 text-xs text-[#4a566a]">
+                    Enroll to unlock this lesson.
+                  </p>
+                )}
               </motion.div>
             )}
 
@@ -1614,6 +1828,71 @@ export default function CourseWorkspace() {
                     courseTitle: course.title,
                   }}
                 />
+                <div className="mt-10 flex items-center justify-between gap-4 border-t border-[#16243d]/15 pt-6">
+                  {prevLessonLink ? (
+                    <Link
+                      href={prevLessonLink}
+                      className="inline-flex items-center gap-2 rounded-lg border border-[#16243d]/20 bg-white px-4 py-3 text-xs font-black uppercase tracking-[.10em] text-[#16243d] hover:border-[var(--brand)] hover:bg-[#fffaf0] transition-all"
+                    >
+                      <ArrowLeft size={13} />
+                      <span>Previous lesson</span>
+                    </Link>
+                  ) : (
+                    <button
+                      disabled
+                      className="inline-flex items-center gap-2 rounded-lg border border-[#16243d]/10 bg-[#16243d]/5 opacity-50 cursor-not-allowed px-4 py-3 text-xs font-black uppercase tracking-[.10em] text-[#4a566a]"
+                    >
+                      <ArrowLeft size={13} />
+                      <span>Previous lesson</span>
+                    </button>
+                  )}
+                  {nextLessonLink ? (
+                    <Link
+                      href={nextLessonLink}
+                      className="inline-flex items-center gap-2 rounded-lg border border-[#16243d]/20 bg-white px-4 py-3 text-xs font-black uppercase tracking-[.10em] text-[#16243d] hover:border-[var(--brand)] hover:bg-[#fffaf0] transition-all"
+                    >
+                      <span>Next lesson</span>
+                      <ArrowRight size={13} />
+                    </Link>
+                  ) : (
+                    <button
+                      disabled
+                      className="inline-flex items-center gap-2 rounded-lg border border-[#16243d]/10 bg-[#16243d]/5 opacity-50 cursor-not-allowed px-4 py-3 text-xs font-black uppercase tracking-[.10em] text-[#4a566a]"
+                    >
+                      <span>Next lesson</span>
+                      <ArrowRight size={13} />
+                    </button>
+                  )}
+                </div>
+
+                {/* Coming up teaser */}
+                {nextLesson && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    className="mt-8 flex items-center gap-4 rounded-xl border border-[#16243d]/15 bg-[#fffaf0]/60 px-4 py-4 shadow-sm"
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#16243d]/20 bg-white text-[#8b5e14]">
+                      <Sparkles size={14} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] font-black uppercase tracking-[.11em] text-[#5d4613] mb-1">
+                        Coming up next
+                      </p>
+                      <p className="text-sm font-semibold text-[#16243d] leading-tight">
+                        {nextLesson.title}
+                      </p>
+                    </div>
+                    <Link
+                      href={nextLessonLink!}
+                      className="inline-flex items-center gap-2 rounded-lg border border-[#16243d]/20 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-[.10em] text-[#16243d] hover:border-[var(--brand)] hover:bg-[#ead9ae]/40 transition-all"
+                    >
+                      Start <ArrowRight size={11} />
+                    </Link>
+                  </motion.div>
+                )}
+
               </>
             )}
           </div>
@@ -1661,25 +1940,47 @@ export default function CourseWorkspace() {
                 </div>
               </div>
 
-              {!canAccess && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="rounded-3xl border border-[#16243d]/15 bg-white/60 p-10 shadow-sm text-center"
-                >
-                  <Lock size={32} className="mx-auto mb-4 text-[var(--brand-light)]" />
-                  <h2 className="display mt-2 text-2xl text-[#16243d]">
-                    Module locked
-                  </h2>
-                  <p className="mt-3 text-sm leading-7 text-[#4a566a]">
-                    {!modStatus.isPaid
-                      ? `Pay Stage ${modStatus.requiredStage} to unlock this module.`
-                      : !prevModComplete
-                        ? "Complete the previous module first."
-                        : ""}
-                  </p>
-                </motion.div>
-              )}
+                {!canAccess && (
+                  <>
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="rounded-3xl border border-[#16243d]/15 bg-white/60 p-10 shadow-sm text-center"
+                    >
+                      <Lock size={32} className="mx-auto mb-4 text-[var(--brand-light)]" />
+                      <h2 className="display mt-2 text-2xl text-[#16243d]">
+                        Module locked
+                      </h2>
+                      <p className="mt-3 text-sm leading-7 text-[#4a566a]">
+                        {!modStatus.isPaid
+                          ? `Pay Stage ${modStatus.requiredStage} to unlock this module.`
+                          : !prevModComplete
+                            ? "Complete the previous module first."
+                            : ""}
+                      </p>
+                    </motion.div>
+                    {!modStatus.isPaid && prevModComplete && enrollmentId && (
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="default"
+                        disabled={initializeModulePayment.isPending}
+                        onClick={() => handlePayModuleStage(modStatus.requiredStage)}
+                        className="mt-6 w-full flex items-center justify-center gap-2"
+                      >
+                        {initializeModulePayment.isPending ? (
+                          <Loader2 size={13} className="animate-spin mr-1" />
+                        ) : null}
+                        Pay to unlock Stage {modStatus.requiredStage}
+                      </Button>
+                    )}
+                    {!modStatus.isPaid && prevModComplete && !enrollmentId && (
+                      <p className="mt-6 text-xs text-[#4a566a]">
+                        Enroll to unlock this module.
+                      </p>
+                    )}
+                  </>
+                )}
 
               {canAccess && (
                 <>
@@ -1859,11 +2160,16 @@ export default function CourseWorkspace() {
                       setPaymentModalOpen(false);
                       setPaymentProduct(null);
                       paidModulePaymentInitiated.current = null;
+                      paymentInitiationCooldown.current = 0;
                     },
                     onError: error => {
+                      const msg = (error as { message?: string })?.message ?? "";
                       setPaymentModalOpen(false);
                       setPaymentProduct(null);
                       paidModulePaymentInitiated.current = null;
+                      toast.error("Payment verification failed", {
+                        description: msg,
+                      });
                     },
                   }
                 );
@@ -2132,3 +2438,5 @@ function moduleLessons(moduleId: string | null, modules: CourseModule[]) {
 
 /* Workspace contract: /courses/${course.slug}?workspace=1 "aria-label=\"Overall course progress\"" "Lesson access opens only after payment verification" "function EnrollButton" "function readProgress" "stage: 1" "initializeStageInlinePayment.useMutation" "canAccessCourseLessons" "Create your learner account to begin" "disabled={pending || !name.trim() || !email.trim() || !consent}" "I confirm these details may be used for enrollment" "quizScores" "CourseShareActions" "verifyStagePayment" "Payment verified" "Share this course" */
 /* aria-label="Overall course progress" */
+
+

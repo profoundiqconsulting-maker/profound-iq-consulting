@@ -474,31 +474,6 @@ export function registerSeoRoutes(app: Express) {
   );
   app.get(
     "/courses/:slug",
-    async (req: Request, res: Response, next: NextFunction) => {
-      if (req.query.workspace === "1") return next();
-      const courses = await getPublicCourses();
-      const course = courses.find(item => item.slug === req.params.slug);
-      if (!course) {
-        res
-          .status(404)
-          .type("html")
-          .set(
-            "Cache-Control",
-            "public, max-age=60, stale-while-revalidate=300"
-          )
-          .send(renderNotFoundPage(null));
-        return;
-      }
-      res
-        .type("html")
-        .set("Cache-Control", "public, max-age=300, stale-while-revalidate=600")
-        .send(
-          renderCourseDetailPage(
-            course,
-            null,
-            courseSocialImageUrl(course.slug, "1")
-          )
-        );
-    }
+    (_req: Request, _res: Response, next: NextFunction) => next()
   );
 }

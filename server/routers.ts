@@ -82,6 +82,8 @@ import {
   roadmapDiscountFactor,
   updateCourseEnrollmentIdentity,
   listPsychometricAttemptsForAdmin,
+  listAssessmentAttemptsForAdmin,
+  listCareerPathAttemptsForAdmin,
   resetPsychometricReportEmail,
   getPsychometricAdminAnalytics,
   acknowledgePsychometricDeliveryFailure,
@@ -326,6 +328,7 @@ import {
   renderCourseAccessAnalyticsPdf,
   renderCourseLessonReviewAnalyticsPdf,
   renderSavedCoursePathwaysPdf,
+  REPORT_TEMPLATE_VERSION,
 } from "./reportPdf";
 import { renderVerificationReportPdf } from "./verificationReport";
 import { validateEmailTemplateBody } from "../shared/emailTemplate";
@@ -907,6 +910,7 @@ export const appRouter = router({
             securityAnswer1: z.string().trim().min(1).max(128).optional(),
             securityQuestion2: z.string().trim().min(5).max(255).optional(),
             securityAnswer2: z.string().trim().min(1).max(128).optional(),
+            portal: z.string().trim().max(32).optional(),
           })
           .refine(
             input => Boolean(input.email || input.username),
@@ -5083,6 +5087,142 @@ export const appRouter = router({
           offset: input?.offset ?? 0,
         })
       ),
+    regenerateReports: adminProcedure.mutation(async () => {
+      const results: Array<{ type: string; count: number; errors: string[] }> =
+        [];
+      const errors: string[] = [];
+
+      // Assessment reports
+      try {
+        const assessmentAttempts =
+          await listAssessmentAttemptsForAdmin({
+            paymentStatus: "paid",
+            limit: 500,
+          });
+        for (const attempt of assessmentAttempts) {
+          try {
+            await renderAssessmentReportPdf({
+              attemptId: attempt.id,
+              participantName: attempt.name,
+              email: attempt.email,
+              createdAt: attempt.createdAt,
+              report: attempt.report as import("../shared/assessment")
+                .AssessmentReport,
+            });
+          } catch (error) {
+            errors.push(
+              `assessment attempt ${attempt.id}: ${
+                error instanceof Error ? error.message : String(error)
+              }`
+            );
+          }
+        }
+        results.push({
+          type: "assessment",
+          count: assessmentAttempts.length,
+          errors: errors.slice(0, 5),
+        });
+      } catch (error) {
+        errors.push(
+          `assessment list: ${
+            error instanceof Error ? error.message : String(error)
+          }`
+        );
+        results.push({ type: "assessment", count: 0, errors: errors });
+      }
+
+      // CareerPath reports
+      try {
+        const careerPathAttempts =
+          await listCareerPathAttemptsForAdmin({
+            paymentStatus: "paid",
+            limit: 500,
+          });
+        for (const attempt of careerPathAttempts) {
+          try {
+            await renderCareerPathReportPdf({
+              attemptId: attempt.id,
+              participantName: attempt.name,
+              email: attempt.email,
+              createdAt: attempt.createdAt,
+              report: attempt.report as import("../shared/careerPath")
+                .CareerPathReport,
+            });
+          } catch (error) {
+            errors.push(
+              `careerpath attempt ${attempt.id}: ${
+                error instanceof Error ? error.message : String(error)
+              }`
+            );
+          }
+        }
+        results.push({
+          type: "careerpath",
+          count: careerPathAttempts.length,
+          errors: errors.slice(5, 10),
+        });
+      } catch (error) {
+        errors.push(
+          `careerpath list: ${
+            error instanceof Error ? error.message : String(error)
+          }`
+        );
+        results.push({ type: "careerpath", count: 0, errors: errors });
+      }
+
+      // Psychometric reports
+      try {
+        const psychometricAttempts =
+          await listPsychometricAttemptsForAdmin({
+            paymentStatus: "paid",
+            limit: 500,
+          });
+        for (const attempt of psychometricAttempts) {
+          try {
+            await renderPsychometricReportPdf({
+              attemptId: attempt.id,
+              participantName: attempt.name,
+              email: attempt.email,
+              createdAt: attempt.createdAt,
+              report: attempt.report as import("../shared/psychometrics")
+                .PsychometricReport,
+              verificationUrl: `https://example.com/verify/psychometric?reference=${attempt.paystackReference ?? attempt.id}`,
+            });
+          } catch (error) {
+            errors.push(
+              `psychometric attempt ${attempt.id}: ${
+                error instanceof Error ? error.message : String(error)
+              }`
+            );
+          }
+        }
+        results.push({
+          type: "psychometric",
+          count: psychometricAttempts.length,
+          errors: errors.slice(10),
+        });
+      } catch (error) {
+        errors.push(
+          `psychometric list: ${
+            error instanceof Error ? error.message : String(error)
+          }`
+        );
+        results.push({ type: "psychometric", count: 0, errors: errors });
+      }
+
+      const total = results.reduce((sum, r) => sum + r.count, 0);
+      const totalErrors = errors.length;
+      return {
+        templateVersion: REPORT_TEMPLATE_VERSION,
+        totalRegenerated: total,
+        totalErrors,
+        byType: results,
+        message:
+          totalErrors > 0
+            ? `Regenerated ${total} reports with template ${REPORT_TEMPLATE_VERSION} (${totalErrors} errors).`
+            : `All ${total} reports regenerated with template ${REPORT_TEMPLATE_VERSION}.`,
+      };
+    }),
     contactInquiries: adminProcedure
       .input(
         z
@@ -8134,6 +8274,25 @@ export const appRouter = router({
           data: pdf.toString("base64"),
         };
       }),
+    verify: publicProcedure
+      .input(z.object({ reference: z.string().min(10).max(120) }))
+      .query(async ({ input }) => {
+        const attempt = await getCareerPathAttemptByReference(input.reference);
+        if (!attempt || attempt.paymentStatus !== "paid" || !attempt.report)
+          return { verified: false };
+        const report = attempt.report as CareerPathReport;
+        return {
+          verified: true,
+          reference: input.reference,
+          recipientName: attempt.name,
+          recipientEmail: attempt.email ?? null,
+          credentialTitle: "CareerPath Talent Fit Assessment",
+          issuedAt: attempt.createdAt,
+          primaryPathway: report.primary.label,
+          primaryScore: report.primary.score,
+          pathwayBand: report.primary.band,
+        };
+      }),
     getReport: publicProcedure
       .input(z.object({ reference: z.string().min(10).max(120) }))
       .query(async ({ input }) => {
@@ -8825,6 +8984,27 @@ export const appRouter = router({
       }),
   }),
   aiTutor: aiTutorRouter,
+  portal: router({
+    config: publicProcedure.query(() => ({
+      portals: [
+        { id: "junior", label: "Junior School", signupGroup: "student" },
+        { id: "senior", label: "Senior School", signupGroup: "student" },
+        { id: "tertiary", label: "Tertiary / University", signupGroup: "student" },
+        { id: "professional", label: "Professional", signupGroup: "professional" },
+        { id: "organisation", label: "Organisation", signupGroup: "organisation" },
+      ],
+    })),
+    myPortal: protectedProcedure.query(async ({ ctx }) => {
+      const role = (ctx.user.role ?? "user").toLowerCase();
+      const portal =
+        role === "admin"
+          ? "organisation"
+          : role === "staff"
+            ? "professional"
+            : "senior";
+      return { portal };
+    }),
+  }),
 });
 export type AppRouter = typeof appRouter;
 

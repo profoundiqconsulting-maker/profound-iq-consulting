@@ -1,5 +1,5 @@
 /* Profound IQ Consulting — CareerPath redesigned for executive conversion */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -25,12 +25,14 @@ import {
   Target,
   Users,
   Vote,
+  X,
   Zap,
 } from "lucide-react";
 import { SocialIcon } from "@/components/SocialMediaIcons";
 import { SocialSharing, type SocialPlatform } from "@/components/SocialSharing";
 import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { downloadCertificatePng } from "@/lib/certificatePng";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -43,6 +45,8 @@ import {
   EncouragementMessage,
   ProgressMilestone,
 } from "@/components/ProgressMotion";
+import { CareerPathCertificate } from "@/components/CareerPathCertificate";
+import { CareerPathDownloadAllButton } from "@/components/CareerPathDownloadAllButton";
 import { CheckoutForm } from "@/components/CheckoutForm";
 import { TransformationNav } from "@/components/TransformationNav";
 import { ReportSectionTabs } from "@/components/ReportSectionTabs";
@@ -58,6 +62,12 @@ import {
   type CareerPathReport,
   type CareerPathwayResult,
 } from "@shared/careerPath";
+
+import {
+  RadarChart, Radar, PolarAngleAxis, PolarGrid, PolarRadiusAxis,
+  ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid,
+  BarChart, Bar, Tooltip,
+} from "recharts";
 
 type Page = "preview" | "assessment" | "checkout" | "reports";
 
@@ -160,9 +170,12 @@ function CareerPathProgressRing({
                 "flex items-center gap-2 whitespace-nowrap transition-all duration-300",
                 stage === step.id
                   ? "text-[var(--brand)]"
-                  : ["preview", "assessment", "checkout", "reports"].indexOf(
-                        stage
-                      ) > index
+                  : [
+                      "preview",
+                      "assessment",
+                      "checkout",
+                      "reports",
+                    ].indexOf(stage) > index
                     ? "text-[var(--success)]"
                     : "text-[var(--muted-foreground)]"
               )}
@@ -172,16 +185,22 @@ function CareerPathProgressRing({
                   "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-[10px] font-black transition-all duration-300",
                   stage === step.id
                     ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--navy-deep)]"
-                    : ["preview", "assessment", "checkout", "reports"].indexOf(
-                          stage
-                        ) > index
-                      ? "border-[var(--success)] bg-[var(--success)] text-white"
-                      : "border-[var(--border)] text-[var(--muted-foreground)]"
+                : [
+                      "preview",
+                      "assessment",
+                      "checkout",
+                      "reports",
+                    ].indexOf(stage) > index
+                  ? "border-[var(--success)] bg-[var(--success)] text-white"
+                  : "border-[var(--border)] text-[var(--muted-foreground)]"
                 )}
               >
-                {["preview", "assessment", "checkout", "reports"].indexOf(
-                  stage
-                ) > index ? (
+                {[
+                  "preview",
+                  "assessment",
+                  "checkout",
+                  "reports",
+                ].indexOf(stage) > index ? (
                   <CheckCircle2 size={12} />
                 ) : (
                   index + 1
@@ -302,6 +321,7 @@ function ValuePreviewPage({
                     <item.icon
                       className="h-5 w-5"
                       style={{ color: "var(--brand)" }}
+                      aria-hidden="true"
                     />
                   </div>
                   <div>
@@ -331,6 +351,7 @@ function ValuePreviewPage({
                     <CheckCircle2
                       className="w-4 h-4 shrink-0"
                       style={{ color: "var(--brand)" }}
+                      aria-hidden="true"
                     />
                     <span>{item}</span>
                   </li>
@@ -364,7 +385,7 @@ function ValuePreviewPage({
               className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-sm transition-all hover:border-[var(--brand)]/30 hover:shadow-xl"
             >
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--brand)] text-[var(--navy-deep)] shadow-lg shadow-[var(--brand)]/25">
-                <item.icon size={22} />
+                <item.icon size={22} aria-hidden="true" />
               </div>
               <h3 className="mt-4 text-lg font-bold text-[var(--navy-deep)]">
                 {item.title.replace(
@@ -451,19 +472,20 @@ function ValuePreviewPage({
               className=""
             >
               <a href="/">
-                <ArrowLeft size={16} className="mr-2" /> Back to Home
+                <ArrowLeft size={16} className="mr-2" aria-hidden="true" /> Back to Home
               </a>
             </Button>
             <Button
               variant="brand"
               size="lg"
+              type="button"
               onClick={() =>
                 onStart({ name: name.trim(), email: email.trim() })
               }
               disabled={!canStart}
               className="w-full sm:w-auto"
             >
-              <ArrowRight size={18} className="mr-2" />
+              <ArrowRight size={18} className="mr-2" aria-hidden="true" />
               Start Assessment
               <span className="ml-2 text-xs opacity-80">
                 KES {CAREER_PATH_PRICE_KES} • 35–45 min
@@ -703,15 +725,17 @@ function AssessmentPage({
                 <Button
                   variant="outline"
                   size="lg"
+                  type="button"
                   onClick={goPrev}
                   disabled={currentIndex === 0}
                   className="gap-2"
                 >
-                  <ArrowLeft size={16} /> Previous
+                  <ArrowLeft size={16} aria-hidden="true" /> Previous
                 </Button>
                 <Button
                   variant={isLastQuestion ? "brand" : "primary"}
                   size="lg"
+                  type="button"
                   onClick={goNext}
                   disabled={selected === undefined}
                   className={cn(
@@ -724,12 +748,12 @@ function AssessmentPage({
                   {isLastQuestion ? (
                     <>
                       Complete & Proceed to Checkout
-                      <ArrowRight size={16} />
+                      <ArrowRight size={16} aria-hidden="true" />
                     </>
                   ) : (
                     <>
                       Next
-                      <ArrowRight size={16} />
+                      <ArrowRight size={16} aria-hidden="true" />
                     </>
                   )}
                 </Button>
@@ -779,10 +803,11 @@ function CheckoutPage({
             <Button
               variant="ghost"
               size="icon"
+              type="button"
               onClick={onBack}
               aria-label="Back to assessment"
             >
-              <ArrowLeft size={20} />
+              <ArrowLeft size={20} aria-hidden="true" />
             </Button>
           )}
           <span className="eyebrow text-[var(--brand)]">
@@ -881,29 +906,15 @@ function ReportsPage({
       setReport(reportData.report as CareerPathReport);
   }, [reportData]);
 
-  const downloadCertificate = () => {
-    if (!report) return;
-    const escapedName =
-      report.primary.label.replace(/[<&>\"]/g, "") ?? "CareerPath";
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><rect width="1200" height="800" fill="#101d35"/><rect x="36" y="36" width="1128" height="728" fill="none" stroke="#c9a34e" stroke-width="3"/><text x="600" y="180" fill="#c9a34e" text-anchor="middle" font-family="var(--font-display)" font-size="24" letter-spacing="6">PROFOUND IQ CONSULTING</text><text x="600" y="300" fill="#f7f3e8" text-anchor="middle" font-family="var(--font-display)" font-size="62">Completion certificate</text><text x="600" y="390" fill="#c1cad7" text-anchor="middle" font-family="var(--font-body)" font-size="24">CareerPath Assessment completed</text><text x="600" y="500" fill="#c9a34e" text-anchor="middle" font-family="var(--font-display)" font-size="42">Primary pathway: ${escapedName}</text><text x="600" y="620" fill="#c1cad7" text-anchor="middle" font-family="var(--font-body)" font-size="18">Issued ${new Date().toLocaleDateString()}</text></svg>`;
-    const anchor = document.createElement("a");
-    anchor.href = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    anchor.download = "profound-iq-careerpath-completion-certificate.svg";
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    toast.success("Completion certificate downloaded");
-  };
-
   const downloadReport = () => {
     if (!reportReference) return;
     downloadReportPdf.mutate(
       { reference: reportReference },
       {
         onSuccess: data => {
-          const blob = new Blob([Buffer.from(data.data, "base64")], {
-            type: data.contentType,
-          });
+          const binary = atob(data.data);
+          const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+          const blob = new Blob([bytes], { type: data.contentType });
           const url = URL.createObjectURL(blob);
           const anchor = document.createElement("a");
           anchor.href = url;
@@ -918,6 +929,78 @@ function ReportsPage({
           toast.error("Unable to download report. Please try again."),
       }
     );
+  };
+
+  const downloadCertificate = async () => {
+    if (!reportReference || !report) return;
+    const issued = new Date();
+    const certificateNumber = `PIQ-${issued.getFullYear()}-${reportReference.replace(/[^A-Za-z0-9]/g, "").slice(0, 10).toUpperCase()}`;
+    const dateIssued = issued.toLocaleDateString("en-KE", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+
+    const logoDataUrl = await fetchLogoAsDataUrl("/assets/logo/piq-logo.png");
+
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="778" viewBox="0 0 1100 778">
+        <rect width="1100" height="778" fill="#ffffff" />
+        <rect x="5" y="5" width="1090" height="768" fill="none" stroke="#101d35" stroke-width="5" />
+        <rect x="12" y="12" width="1076" height="754" fill="none" stroke="#c9a34e" stroke-width="2.5" />
+        <image href="${logoDataUrl}" x="40" y="30" width="60" height="60" />
+        <rect x="40" y="114" width="1020" height="10" fill="#c9a34e" />
+        <text x="116" y="72" font-family="system-ui, sans-serif" font-weight="900" font-size="17" letter-spacing="4" fill="#c9a34e">PROFOUND IQ CONSULTING</text>
+        <text x="116" y="94" font-family="system-ui, sans-serif" font-weight="700" font-size="11.5" letter-spacing="1.2" fill="#657084">CareerPath · Talent Fit Assessment</text>
+        <text x="550" y="148" font-family="system-ui, sans-serif" font-weight="900" font-size="14" letter-spacing="6" text-anchor="middle" fill="#c9a34e">CERTIFICATE OF COMPLETION</text>
+        <text x="550" y="188" font-family="Georgia, serif" font-weight="700" font-size="44" text-anchor="middle" fill="#101d35">Career Pathway Assessment</text>
+        <text x="550" y="218" font-family="system-ui, sans-serif" font-weight="600" font-size="14" text-anchor="middle" fill="#101d35">Profound IQ CareerPath Talent Fit Assessment</text>
+        <text x="550" y="276" font-family="system-ui, sans-serif" font-weight="600" font-size="15" text-anchor="middle" fill="#657084">This is to certify that</text>
+        <text x="550" y="340" font-family="Georgia, serif" font-weight="800" font-size="54" text-anchor="middle" fill="#101d35">${currentUser?.name ?? "Learner"}</text>
+        <text x="550" y="394" font-family="system-ui, sans-serif" font-weight="500" font-size="13.5" text-anchor="middle" fill="#657084">has successfully completed the CareerPath Talent Fit Assessment and demonstrated a</text>
+        <rect x="40" y="422" width="500" height="172" fill="#f7f3e8" stroke="#101d35" stroke-width="1.5" />
+        <rect x="40" y="422" width="500" height="4" fill="#c9a34e" />
+        <text x="74" y="456" font-family="system-ui, sans-serif" font-weight="900" font-size="11.5" letter-spacing="2.5" fill="#c9a34e">PRIMARY PATHWAY</text>
+        <text x="74" y="494" font-family="Georgia, serif" font-weight="800" font-size="30" fill="#101d35">${report.primary?.label ?? "—"}</text>
+        <text x="74" y="524" font-family="system-ui, sans-serif" font-weight="700" font-size="11" letter-spacing="1.2" fill="#c9a34e">${report.primary?.band ?? "—"}</text>
+        <rect x="560" y="422" width="500" height="172" fill="#f7f3e8" stroke="#101d35" stroke-width="1.5" />
+        <rect x="560" y="422" width="500" height="4" fill="#c9a34e" />
+        <text x="594" y="456" font-family="system-ui, sans-serif" font-weight="900" font-size="11.5" letter-spacing="2.5" fill="#c9a34e">FIT SCORE</text>
+        <text x="594" y="498" font-family="Georgia, serif" font-weight="900" font-size="64" fill="#101d35">${report.primary?.score ?? "—"}</text>
+        <text x="742" y="512" font-family="system-ui, sans-serif" font-weight="700" font-size="17" fill="#657084">/ 100</text>
+        <text x="594" y="536" font-family="system-ui, sans-serif" font-weight="700" font-size="11" letter-spacing="1.2" fill="#c9a34e">${report.primary?.band ?? "—"}</text>
+        <text x="40" y="646" font-family="system-ui, sans-serif" font-weight="900" font-size="10.5" letter-spacing="2.5" fill="#c9a34e">AUTHORIZED SIGNATURE</text>
+        <line x1="40" y1="664" x2="240" y2="664" stroke="#101d35" stroke-width="1.5" />
+        <text x="40" y="690" font-family="Georgia, serif" font-weight="700" font-size="15" fill="#101d35">Profound IQ Consulting</text>
+        <text x="900" y="656" font-family="system-ui, sans-serif" font-weight="900" font-size="10.5" letter-spacing="2.5" text-anchor="end" fill="#c9a34e">DATE ISSUED</text>
+        <text x="1060" y="674" font-family="Georgia, serif" font-weight="700" font-size="15" text-anchor="end" fill="#101d35">${dateIssued}</text>
+        <rect x="40" y="712" width="1020" height="40" fill="#101d35" />
+        <text x="62" y="738" font-family="system-ui, sans-serif" font-weight="900" font-size="10.5" letter-spacing="2.5" fill="#c9a34e">Certificate No.</text>
+        <text x="204" y="738" font-family="system-ui, sans-serif" font-weight="900" font-size="11.5" letter-spacing="1.2" fill="#ffffff">${certificateNumber}</text>
+        <text x="980" y="768" font-family="system-ui, sans-serif" font-weight="900" font-size="8" letter-spacing="1.5" text-anchor="middle" fill="#c9a34e">SCAN TO VERIFY</text>
+      </svg>
+    `;
+    try {
+      await downloadCertificatePng(svg, `profound-iq-careerpath-certificate-${certificateNumber}`);
+      toast.success("Certificate downloaded");
+    } catch {
+      toast.error("Unable to generate certificate PNG. Please try printing instead.");
+    }
+  };
+
+  const fetchLogoAsDataUrl = async (href: string): Promise<string> => {
+    try {
+      const response = await fetch(href);
+      const blob = await response.blob();
+      return await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    } catch {
+      return "";
+    }
   };
 
   if (reportLoading) {
@@ -969,7 +1052,7 @@ function ReportsPage({
   }
 
   return (
-    <main className="container py-10 sm:py-16">
+    <main className="container py-6 sm:py-10 lg:py-14">
       <div className="max-w-6xl">
         <div className="mb-6 flex items-center gap-3">
           {onBack && (
@@ -983,47 +1066,21 @@ function ReportsPage({
             </Button>
           )}
           <span className="eyebrow text-[var(--brand)]">
-            Step 4 of 4 — Your CareerPath Profile
+            Step 4 of 4 — Your CareerPath Report
           </span>
         </div>
-        <h1 className="text-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl text-[var(--navy-deep)]">
-          Discover.{" "}
-          <em className="font-normal text-[var(--brand)]">Explore.</em> Choose.
-        </h1>
-        <p className="mt-5 text-base leading-7 text-[var(--muted-foreground)]">
-          {report.overallReadout}
-        </p>
 
-        {/* Primary Pathway Hero */}
-        <div className="mt-10 rounded-2xl border border-[var(--brand)]/30 bg-[var(--card)] p-6 sm:p-8 shadow-2xl shadow-[var(--brand)]/10">
-          <p className="text-xs font-bold uppercase tracking-[.1em] text-[var(--brand)]">
-            Primary Pathway
-          </p>
-          <h2 className="text-display mt-2 text-3xl font-semibold text-[var(--text-on-dark)]">
-            {report.primary.label}
-          </h2>
-          <p className="mt-2 text-5xl font-bold text-[var(--brand)]">
-            {report.primary.score}{" "}
-            <span className="text-base font-normal">/ 100</span>
-          </p>
-          <p className="mt-2 text-xs font-bold uppercase tracking-[.1em] text-[var(--brand)]">
-            {report.primary.band}
-          </p>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--muted-on-dark)]">
-            {report.primary.evidence[0] ||
-              "Your primary pathway reflects your strongest interests and abilities."}
-          </p>
-        </div>
-
-        <CareerPathReportInsights report={report} history={careerHistory} />
+        <CareerPathDownloadAllButton className="mb-10" />
 
         {/* Actions */}
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button variant="brand" size="lg" onClick={downloadCertificate}>
-            <Download size={15} className="mr-2" /> Certificate
-          </Button>
           <Button variant="brand" size="lg" onClick={downloadReport}>
-            <Download size={15} className="mr-2" /> Report
+            <Download size={15} className="mr-2" />
+            Download Full Report
+          </Button>
+          <Button variant="outline" size="lg" onClick={downloadCertificate}>
+            <Download size={15} className="mr-2" />
+            Download Certificate
           </Button>
           <SocialSharing
             url={shareUrl}
@@ -1043,6 +1100,79 @@ function ReportsPage({
             className="bg-transparent border-transparent shadow-none"
           />
         </div>
+
+        {/* Overview at a glance — graphical summary */}
+        <section className="mt-12 border border-[var(--border)] bg-[var(--card)] rounded-3xl p-8 sm:p-12 shadow-sm">
+          <div className="mb-8">
+            <p className="eyebrow text-[var(--brand)]">
+              Pathway Fit Overview
+            </p>
+            <h2 className="text-display mt-2 text-3xl font-semibold text-[var(--foreground)]">
+              Your scores at a glance
+            </h2>
+          </div>
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 items-start">
+            <div className="col-span-2 lg:col-span-1">
+              <div className="h-[300px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <RadarChart
+                    data={[
+                      {
+                        pathway: "STEM",
+                        score: report.pathways.find(p => p.key === "stem")?.score ?? 0,
+                      },
+                      {
+                        pathway: "Social Sciences",
+                        score: report.pathways.find(p => p.key === "socialSciences")?.score ?? 0,
+                      },
+                      {
+                        pathway: "Arts & Sports",
+                        score: report.pathways.find(p => p.key === "artsSports")?.score ?? 0,
+                      },
+                    ]}
+                  >
+                    <PolarGrid className="stroke-[var(--border)]" />
+                    <PolarAngleAxis
+                      dataKey="pathway"
+                      tickLine={false}
+                      axisLine={false}
+                      tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                    />
+                    <PolarRadiusAxis
+                      domain={[0, 100]}
+                      tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Radar name="score" stroke="#c9a34e" strokeWidth={2} fill="#c9a34e" fillOpacity={0.15} />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+            <div className="col-span-1 lg:col-span-2 flex flex-col gap-4">
+              {report.pathways.map((pathway, index) => {
+                const colors = index === 0 ? pathwayColors.primary : index === 1 ? pathwayColors.secondary : pathwayColors.alternative;
+                return (
+                  <article key={pathway.key} className="flex items-center gap-4 p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[#c9a34e]/50 transition-colors">
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: index === 0 ? "var(--brand)" : "var(--muted-foreground)" }}>
+                      <span className="text-[10px] font-black text-white">{index + 1}</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-sm font-semibold text-[var(--foreground)]">{pathway.label}</span>
+                        <span className="text-xs font-bold" style={{ color: index === 0 ? "var(--brand)" : "var(--muted-foreground)" }}>{pathway.score}/100</span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-[#e7ebf0] overflow-hidden">
+                        <div className="h-full" style={{ width: `${pathway.score}%`, backgroundColor: index === 0 ? "var(--brand)" : "#c9a34e" }} />
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">{pathway.band}</span>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
 
         {/* Cross-sell: Recommended Psychometric */}
         <div className="mt-10 rounded-2xl border-l-4 border-[var(--success)] bg-[var(--success-muted)] p-6">
@@ -1077,59 +1207,69 @@ function ReportsPage({
         {/* Full Report Tabs */}
         <ReportSectionTabs
           sections={[
-            {
-              id: "pathways",
-              label: "All Pathways",
-              content: (
-                <section className="mt-8 grid gap-6 md:grid-cols-3">
-                  {report.pathways.map(
-                    (pathway: CareerPathwayResult, index: number) => {
-                      const colors =
-                        index === 0
-                          ? pathwayColors.primary
-                          : index === 1
-                            ? pathwayColors.secondary
-                            : pathwayColors.alternative;
-                      return (
-                        <article
-                          key={pathway.key}
-                          className={cn(
-                            "border p-5 transition-transform sm:p-7 hover:shadow-lg",
-                            colors.border,
-                            colors.bg,
-                            colors.text,
-                            colors.accent,
-                            colors.scoreColor
-                          )}
-                        >
-                          <p className="text-[10px] font-black uppercase tracking-[.16em] opacity-70">
-                            {index === 0
-                              ? "Primary pathway"
-                              : index === 1
-                                ? "Secondary pathway"
-                                : "Alternative pathway"}
-                          </p>
-                          <h2 className="text-display mt-4 text-3xl">
-                            {pathway.label}
-                          </h2>
-                          <p className="mt-4 text-5xl font-bold">
-                            {pathway.score}{" "}
-                            <span className="text-base">/ 100</span>
-                          </p>
-                          <p className="mt-3 text-xs font-bold uppercase tracking-[.12em]">
-                            {pathway.band}
-                          </p>
-                          <p className="mt-4 text-sm leading-6 opacity-80">
-                            {pathway.evidence[0] ||
-                              "Your pathway reflects your interests and abilities."}
-                          </p>
-                        </article>
-                      );
-                    }
-                  )}
-                </section>
-              ),
-            },
+              {
+                id: "pathways",
+                label: "All Pathways",
+                content: (
+                  <section className="mt-8 grid gap-6 md:grid-cols-3">
+                    {report.pathways.map(
+                      (pathway: CareerPathwayResult, index: number) => {
+                        const colors =
+                          index === 0
+                            ? pathwayColors.primary
+                            : index === 1
+                              ? pathwayColors.secondary
+                              : pathwayColors.alternative;
+                        return (
+                          <article
+                            key={pathway.key}
+                            className={cn(
+                              "border p-6 transition-transform sm:p-8 hover:shadow-lg rounded-2xl",
+                              colors.border,
+                              colors.bg,
+                              colors.text,
+                              colors.accent,
+                              colors.scoreColor
+                            )}
+                          >
+                            <div className="flex flex-col items-center text-center mb-4">
+                              <div className="w-20 h-20 rounded-full flex items-center justify-center mb-3 border-4" style={{ borderColor: index === 0 ? "var(--brand)" : "#c9a34e", backgroundColor: "rgba(201, 163, 78, 0.1)" }}>
+                                <span className="text-3xl font-black" style={{ color: index === 0 ? "var(--brand)" : "#c9a34e" }}>{pathway.score}</span>
+                              </div>
+                              <span className="text-[10px] font-black uppercase tracking-[.16em] opacity-70">
+                                {index === 0
+                                  ? "Primary pathway"
+                                  : index === 1
+                                    ? "Secondary pathway"
+                                    : "Alternative pathway"}
+                              </span>
+                            </div>
+                            <h2 className="text-display mt-4 text-3xl text-center">
+                              {pathway.label}
+                            </h2>
+                            <p className="mt-3 text-xs font-bold uppercase tracking-[.12em] text-center">
+                              {pathway.band}
+                            </p>
+                            <p className="mt-5 text-sm leading-6 opacity-80 text-center">
+                              {pathway.evidence[0] ||
+                                "Your pathway reflects your interests and abilities."}
+                            </p>
+                            <div className="mt-6 flex items-center justify-center gap-2">
+                              {[...Array(5)].map((_, i) => (
+                                <div
+                                  key={i}
+                                  className="w-1.5 h-1.5 rounded-full"
+                                  style={{ backgroundColor: i < Math.floor(pathway.score / 20) ? (index === 0 ? "var(--brand)" : "#c9a34e") : "#e7ebf0" }}
+                                />
+                              ))}
+                            </div>
+                          </article>
+                        );
+                      }
+                    )}
+                  </section>
+                ),
+              },
             {
               id: "subpathways",
               label: "Sub-Pathways",
@@ -1144,20 +1284,42 @@ function ReportsPage({
                         key={subPathway.key}
                         className="border border-[var(--border)] bg-[var(--card)] p-5 transition-transform hover:shadow-sm"
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <h3 className="text-sm font-bold">
-                            {subPathway.label}
-                          </h3>
-                          <span className="text-lg font-semibold text-[var(--brand)]">
-                            {subPathway.score}
-                          </span>
-                        </div>
-                        <p className="mt-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
-                          {subPathway.band}
-                        </p>
-                        <p className="mt-3 text-xs leading-5 text-[var(--muted-foreground)]">
-                          {subPathway.rationale}
-                        </p>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-sm font-bold">
+                        {subPathway.label}
+                      </h3>
+                      <span className="text-lg font-semibold text-[var(--brand)]">
+                        {subPathway.score}
+                      </span>
+                      <p className="mt-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+                        {subPathway.band}
+                      </p>
+                    </div>
+                  </div>
+                  {subPathway.subjects.length > 0 && (
+                    <div className="mt-3">
+                      <p className="text-[9px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1">
+                        Subjects
+                      </p>
+                      <p className="text-sm leading-5 text-[var(--foreground)]">
+                        {subPathway.subjects.join(", ")}
+                      </p>
+                    </div>
+                  )}
+                  {subPathway.prospectiveCareers.length > 0 && (
+                    <div className="mt-2 mb-3">
+                      <p className="text-[9px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1">
+                        Prospective Careers
+                      </p>
+                      <p className="text-sm leading-5 text-[var(--muted-foreground)]">
+                        {subPathway.prospectiveCareers.join(", ")}
+                      </p>
+                    </div>
+                  )}
+                  <p className="mt-3 text-xs leading-5 text-[var(--muted-foreground)]">
+                    {subPathway.rationale}
+                  </p>
                       </article>
                     ))}
                   </div>
@@ -1226,37 +1388,49 @@ function ReportsPage({
                   aria-label="Past CareerPath reports and certificates"
                 >
                   <p className="eyebrow text-[var(--brand)]">Your history</p>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    {careerHistory.slice(0, 4).map((item: any) => (
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {careerHistory.slice(0, 6).map((item: any) => (
                       <article
                         key={item.id}
-                        className="border border-[var(--border)] bg-[var(--card)] p-4"
+                        className="border border-[var(--border)] bg-[var(--card)] p-5 rounded-2xl hover:border-[var(--brand)]/30 transition-colors"
                       >
-                        <div className="mb-3 overflow-hidden border border-[var(--brand)]/60 bg-[var(--navy-deep)] p-3 text-[var(--text-on-dark)]">
-                          <p className="text-[9px] font-black uppercase tracking-[.16em] text-[var(--brand)]">
-                            Profound IQ Consulting
+                        <div className="mb-4">
+                          <p className="text-[9px] font-black uppercase tracking-[.16em] text-[#a27e2e] mb-2">
+                            CareerPath Certificate
                           </p>
-                          <p className="text-display mt-2 text-xl">
-                            Certificate
+                          <p className="text-lg font-bold text-[var(--foreground)] leading-snug">
+                            {item.receiptTitle || "CareerPath Assessment"}
                           </p>
-                          <p className="mt-2 text-[9px] uppercase tracking-[.1em] text-[var(--muted-on-dark)]">
-                            CareerPath achievement
+                          <p className="mt-2 text-xs text-[var(--muted-foreground)]">
+                            {new Date(item.createdAt).toLocaleDateString(
+                              "en-KE",
+                              { year: "numeric", month: "long", day: "numeric" }
+                            )}
                           </p>
                         </div>
-                        <p className="text-sm font-bold">
-                          {item.receiptTitle || "CareerPath Assessment"}
-                        </p>
-                        <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                          {new Date(item.createdAt).toLocaleDateString()} ·{" "}
-                          {item.paymentStatus}
-                        </p>
+                        <div className="mt-4">
+                          <span className={cn(
+                            "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-[.1em]",
+                            item.paymentStatus === "paid"
+                              ? "border-[#c9a34e]/50 bg-[#c9a34e]/10 text-[#c9a34e]"
+                              : "border-[#16243d]/20 bg-[#16243d]/10 text-[#657084]"
+                          )} aria-label={`Payment status: ${item.paymentStatus === "paid" ? "Paid" : item.paymentStatus}`}>
+                            {item.paymentStatus === "paid" ? "Paid" : item.paymentStatus}
+                          </span>
+                        </div>
                         {Boolean(item.report) && item.paystackReference && (
-                          <Link
+                          <a
                             href={`/careerpath/reports?reference=${encodeURIComponent(item.paystackReference)}`}
-                            className="mt-3 inline-block text-xs font-black uppercase tracking-[.1em] text-[var(--brand)]"
+                            onClick={e => {
+                              e.preventDefault();
+                              window.location.href = `/careerpath/reports?reference=${encodeURIComponent(item.paystackReference)}`;
+                            }}
+                            className="mt-5 inline-flex items-center justify-center gap-1.5 text-xs font-black uppercase tracking-[.1em] text-[#c9a34e] hover:text-[#c9a34e] hover:underline underline-offset-2"
+                            aria-label={`View certificate for ${item.receiptTitle || "CareerPath Assessment"}`}
                           >
-                            View report
-                          </Link>
+                            <ArrowUpRight size={12} />
+                            View certificate
+                          </a>
                         )}
                       </article>
                     ))}
@@ -1287,16 +1461,39 @@ export default function CareerPath() {
   const { data: currentUser } = trpc.auth.me.useQuery();
   const [location, setLocation] = useLocation();
   const verifyPaymentFromRedirect = trpc.careerPath.verifyPayment.useMutation();
+  const prevPageRef = useRef<Page>(page);
 
-  const qualityControlMode =
-    currentUser?.email?.trim().toLowerCase() ===
-    "profoundiqconsulting@gmail.com";
+  const pageTitles: Record<Page, string> = {
+    preview: "Discover Your Career Path — Profound IQ Consulting",
+    assessment: "CareerPath Assessment — Profound IQ Consulting",
+    checkout: "Secure Checkout — Profound IQ Consulting",
+    reports: "Your CareerPath Report — Profound IQ Consulting",
+  };
 
   const { redirect, navigate } = usePostPaymentRedirect({
     productType: "careerpath",
     reference: checkoutReference || undefined,
-    enabled: false, // We'll manually call redirect when needed
+    enabled: false,
   });
+
+  useEffect(() => {
+    document.title = pageTitles[page];
+  }, [page]);
+
+  useEffect(() => {
+    if (prevPageRef.current !== page) {
+      const main = document.querySelector("#main-content");
+      if (main) {
+        (main as HTMLElement).focus();
+      } else {
+        const heading = document.querySelector("h1, h2");
+        if (heading) {
+          (heading as HTMLElement).focus();
+        }
+      }
+    }
+    prevPageRef.current = page;
+  }, [page]);
 
   useEffect(() => {
     const pathname = window.location.pathname;
@@ -1372,15 +1569,17 @@ export default function CareerPath() {
 
   if (page === "reports" && (unlockedReport || checkoutReference)) {
     return (
-      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
-        {qualityControlMode && (
-          <div
-            className="border-b border-[var(--brand)]/40 bg-[var(--gold-muted)] px-5 py-2 text-center text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand)]"
-            role="status"
-          >
-            Quality Control Mode · Payment bypass active
-          </div>
-        )}
+      <div
+        className="min-h-screen bg-[var(--background)] text-[var(--foreground)]"
+        id="main-content"
+        tabIndex={-1}
+      >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--brand)] focus:text-white focus:rounded focus:font-bold"
+        >
+          Skip to main content
+        </a>
         <TransformationNav active="careerpath" />
         <CareerPathProgressRing
           stage="reports"
@@ -1399,16 +1598,18 @@ export default function CareerPath() {
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
-      {qualityControlMode && (
-        <div
-          className="border-b border-[var(--brand)]/40 bg-[var(--gold-muted)] px-5 py-2 text-center text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand)]"
-          role="status"
-        >
-          Quality Control Mode · Payment bypass active
-        </div>
-      )}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--brand)] focus:text-white focus:rounded focus:font-bold"
+      >
+        Skip to main content
+      </a>
       <TransformationNav active="careerpath" />
-      <div className="animate-in fade-in duration-300">
+      <div
+        id="main-content"
+        tabIndex={-1}
+        className="animate-in fade-in duration-300"
+      >
         {page === "preview" && (
           <ValuePreviewPage
             onStart={data => {
@@ -1419,8 +1620,8 @@ export default function CareerPath() {
               );
               navigateTo("assessment", "/careerpath/assessment");
             }}
-            prefilledName={completedAssessment?.name}
-            prefilledEmail={completedAssessment?.email}
+            prefilledName={currentUser?.name ?? completedAssessment?.name}
+            prefilledEmail={currentUser?.email ?? completedAssessment?.email}
           />
         )}
         {page === "assessment" && (
@@ -1435,8 +1636,8 @@ export default function CareerPath() {
           <CheckoutPage
             answers={completedAssessment.answers}
             participant={{
-              name: completedAssessment.name,
-              email: completedAssessment.email,
+              name: currentUser?.name ?? completedAssessment.name,
+              email: currentUser?.email ?? completedAssessment.email,
             }}
             onVerified={handleCheckoutSuccess}
             onBack={() => navigateTo("assessment", "/careerpath/assessment")}

@@ -346,7 +346,7 @@ export function ProfessionalPsychometricReport({
                 aria-label="Horizontal bar chart of response scores by domain"
                 className="h-[18rem] w-full"
               >
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width={450} height={240} minWidth={300} minHeight={200}>
                   <BarChart
                     data={domainChartData}
                     layout="vertical"
@@ -417,7 +417,7 @@ export function ProfessionalPsychometricReport({
                 aria-label="Radar chart showing the profile score shape across domains"
                 className="h-[18rem] w-full"
               >
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width={450} height={240} minWidth={300} minHeight={200}>
                   <RadarChart data={radarData} outerRadius="68%">
                     <PolarGrid stroke="#dbe2ea" />
                     <PolarAngleAxis

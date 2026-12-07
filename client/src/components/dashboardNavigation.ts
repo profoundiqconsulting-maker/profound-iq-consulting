@@ -89,10 +89,10 @@ export const adminNavItems: RoleNavItem[] = [
     group: "platform",
   },
   {
-    id: "admin-organization",
+    id: "admin-portals",
     labelKey: "organization",
-    fallbackLabel: "Organizations",
-    path: "/admin/organization",
+    fallbackLabel: "Portals",
+    path: "/portal",
     icon: Building2,
     group: "platform",
   },
@@ -228,11 +228,11 @@ export const adminNavItems: RoleNavItem[] = [
 
 export const staffNavItems: RoleNavItem[] = [
   {
-    id: "staff-workspace",
-    labelKey: "staffWorkspace",
-    fallbackLabel: "Staff Workspace",
-    path: "/staff",
-    icon: ClipboardList,
+    id: "staff-portals",
+    labelKey: "organization",
+    fallbackLabel: "My Portals",
+    path: "/portal",
+    icon: Building2,
     group: "workspace",
   },
   {
@@ -343,11 +343,11 @@ export const learnerNavItems: RoleNavItem[] = [
     group: "progress",
   },
   {
-    id: "learner-courses",
+    id: "learner-portals",
     labelKey: "courses",
-    fallbackLabel: "Explore Courses",
-    path: "/courses",
-    icon: BookOpen,
+    fallbackLabel: "My Portals",
+    path: "/portal",
+    icon: Building2,
     group: "explore",
   },
   {

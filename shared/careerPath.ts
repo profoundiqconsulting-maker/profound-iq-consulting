@@ -1,4 +1,4 @@
-export const CAREER_PATH_PRICE_KES = 399;
+export const CAREER_PATH_PRICE_KES = 100;
 
 export type CareerPathwayKey = "stem" | "socialSciences" | "artsSports";
 export type CareerSubPathwayKey =
@@ -30,6 +30,8 @@ export type CareerSubPathwayResult = {
   score: number;
   band: string;
   rationale: string;
+  subjects: string[];
+  prospectiveCareers: string[];
 };
 export type CareerPathReport = {
   overallReadout: string;
@@ -335,42 +337,188 @@ const fitBand = (score: number) =>
           : "Lower Relative Fit";
 const subPathwayMeta: Record<
   CareerSubPathwayKey,
-  { label: string; rationale: string }
+  {
+    label: string;
+    rationale: string;
+    subjects: string[];
+    prospectiveCareers: string[];
+  }
 > = {
   pureSciences: {
     label: "Pure Sciences",
     rationale:
       "Evidence of curiosity, quantitative reasoning, scientific inquiry and comfort testing ideas against evidence.",
+    subjects: [
+      "Biology",
+      "Chemistry",
+      "Physics",
+      "General Science",
+    ],
+    prospectiveCareers: [
+      "Medical doctor",
+      "Pharmacist",
+      "Nurse",
+      "Dentist",
+      "Veterinary doctor",
+      "Biotechnologist",
+      "Microbiologist",
+      "Chemist",
+      "Physicist",
+      "Actuary",
+      "Statistician",
+      "Research scientist",
+    ],
   },
   appliedSciences: {
     label: "Applied Sciences",
     rationale:
       "Evidence of connecting scientific understanding to health, technology, design, systems or practical solutions.",
+    subjects: [
+      "Agriculture",
+      "Computer Studies",
+      "Home Science",
+    ],
+    prospectiveCareers: [
+      "Software developer",
+      "Cybersecurity analyst",
+      "Data scientist",
+      "IT specialist",
+      "Agronomist",
+      "Agribusiness manager",
+      "Food scientist",
+      "Nutritionist",
+      "Dietitian",
+      "Fashion/textile designer",
+      "Hospitality manager",
+    ],
   },
   technicalStudies: {
     label: "Technical Studies",
     rationale:
       "Evidence of making, repairing, computing, engineering, digital problem solving and hands-on application.",
+    subjects: [
+      "Aviation",
+      "Building Construction",
+      "Electricity",
+      "Electronics",
+      "Metalwork",
+      "Power Mechanics",
+      "Woodwork",
+      "Marine and Fisheries Technology",
+      "Media Technology",
+    ],
+    prospectiveCareers: [
+      "Pilot",
+      "Aircraft maintenance engineer",
+      "Civil/structural engineer",
+      "Architect",
+      "Quantity surveyor",
+      "Electrical/electronics engineer",
+      "Automotive/mechanical engineer",
+      "Marine engineer",
+      "Welder/fabricator",
+      "Carpenter",
+      "Broadcast technician",
+    ],
   },
   languages: {
-    label: "Languages",
+    label: "Languages and Literature",
     rationale:
       "Evidence of communication, reading, writing, interpretation, explanation and sensitivity to how meaning is expressed.",
+    subjects: [
+      "Literature in English",
+      "Fasihi ya Kiswahili",
+      "Sign Language",
+      "Indigenous Languages",
+      "Arabic",
+      "French",
+      "German",
+      "Mandarin Chinese",
+    ],
+    prospectiveCareers: [
+      "Journalist",
+      "News anchor",
+      "Editor",
+      "Author",
+      "Translator",
+      "Interpreter",
+      "Foreign service officer / diplomat",
+      "Tour guide",
+      "Public relations officer",
+      "Communication specialist",
+      "Language teacher",
+    ],
   },
   humanities: {
-    label: "Humanities",
+    label: "Humanities and Business Studies",
     rationale:
       "Evidence of interest in people, culture, history, society, institutions, values and community-facing questions.",
+    subjects: [
+      "Business Studies",
+      "Geography",
+      "History and Citizenship",
+      "Christian Religious Education (CRE)",
+      "Islamic Religious Education (IRE)",
+      "Hindu Religious Education (HRE)",
+    ],
+    prospectiveCareers: [
+      "Lawyer",
+      "Economist",
+      "Accountant",
+      "Financial analyst",
+      "Banker",
+      "Entrepreneur",
+      "Human resource manager",
+      "Urban planner",
+      "Environmentalist",
+      "Meteorologist",
+      "Archaeologist",
+      "Diplomat",
+      "Social worker",
+      "Clergy / chaplain",
+    ],
   },
   arts: {
     label: "Arts",
     rationale:
       "Evidence of creative expression, original production, performance, design, media and artistic experimentation.",
+    subjects: [
+      "Fine Arts",
+      "Music and Dance",
+      "Theatre and Film",
+    ],
+    prospectiveCareers: [
+      "Film/TV director",
+      "Actor",
+      "Scriptwriter",
+      "Animator",
+      "Graphic designer",
+      "Fine artist",
+      "Interior designer",
+      "Curator",
+      "Musician",
+      "Sound engineer",
+      "Music producer",
+      "Choreographer",
+      "Events/entertainment manager",
+    ],
   },
   sports: {
-    label: "Sports",
+    label: "Sports Science",
     rationale:
       "Evidence of physical coordination, movement, fitness, performance, competition and disciplined practice.",
+    subjects: ["Sports and Recreation"],
+    prospectiveCareers: [
+      "Professional athlete",
+      "Sports coach",
+      "Referee/official",
+      "Sports physiotherapist",
+      "Fitness trainer",
+      "Sports nutritionist",
+      "Sports psychologist",
+      "Sports journalist",
+      "Stadium/recreation manager",
+    ],
   },
 };
 
@@ -500,6 +648,8 @@ export function buildCareerPathReport(
       score: subScores[key],
       band: fitBand(subScores[key]),
       rationale: subPathwayMeta[key].rationale,
+      subjects: subPathwayMeta[key].subjects,
+      prospectiveCareers: subPathwayMeta[key].prospectiveCareers,
     }))
     .sort((a, b) => b.score - a.score);
   const primary = pathways[0];

@@ -19,7 +19,7 @@ import { passwordStrength } from "../../../shared/localAuth";
 import { authCopy } from "../../../shared/authLocalization";
 import { courseEnrollmentAccountDetailsSchema } from "@shared/courseEnrollmentApplication";
 
-type Mode = "login" | "register" | "forgot" | "reset";
+type Mode = "login" | "register" | "forgot" | "reset" | "signup";
 
 export default function Auth() {
   const { user, loading } = useAuth();
@@ -34,14 +34,15 @@ export default function Auth() {
         navigate("/admin/overview", { replace: true });
       } else if (role === "staff") {
         navigate("/staff", { replace: true });
-      } else {
-        navigate("/dashboard/overview", { replace: true });
+       } else {
+        navigate("/portal", { replace: true });
       }
     }
   }, [loading, user, navigate]);
 
-  const [mode, setMode] = useState<Mode>(() => {
+   const [mode, setMode] = useState<Mode>(() => {
     const requested = new URLSearchParams(window.location.search).get("mode");
+    if (requested === "signup") return "register";
     return requested === "register" ||
       requested === "forgot" ||
       requested === "reset"
@@ -62,6 +63,7 @@ export default function Auth() {
   const [inviteToken] = useState(
     () => new URLSearchParams(window.location.search).get("invite") ?? ""
   );
+  const [portal] = useState(() => new URLSearchParams(window.location.search).get("portal") ?? "");
   const [returnTo] = useState(() => {
     const requested = new URLSearchParams(window.location.search).get(
       "returnTo"
@@ -71,7 +73,7 @@ export default function Auth() {
       !requested.startsWith("//") &&
       !requested.includes("\\")
       ? requested
-      : "/dashboard";
+      : "/portal";
   });
   const [securityQuestion1, setSecurityQuestion1] = useState("");
   const [securityAnswer1, setSecurityAnswer1] = useState("");
@@ -250,6 +252,7 @@ export default function Auth() {
       securityAnswer1: selectedA1 || undefined,
       securityQuestion2: selectedQ2 || undefined,
       securityAnswer2: selectedA2 || undefined,
+      portal: portal || undefined,
     });
   };
   const pending =

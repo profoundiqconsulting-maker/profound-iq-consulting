@@ -2,7 +2,7 @@
  * Clean typography, generous whitespace, restrained palette,
  * semantic HTML, accessible navigation, responsive grid.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
@@ -26,8 +26,13 @@ import { Badge } from "@/components/ui/badge";
 import { CourseEnrollmentForm } from "@/components/CourseEnrollmentForm";
 import { TransformationNav } from "@/components/TransformationNav";
 import { CourseCoverImage } from "@/components/CourseCoverImage";
+import { CTABand } from "@/components/CTABand";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { courseCatalog } from "@shared/courseCatalog";
+import PaystackInlineModal from "@/components/PaystackInlineModal";
+import type { PaystackInlineProduct } from "@/components/PaystackInlineModal";
+import { toast } from "sonner";
 
 type ModulePreview = { id: string; title: string; promise: string };
 type CourseCard = {
@@ -93,6 +98,33 @@ export default function Courses() {
     { enabled: Boolean(isAuthenticated) }
   );
 
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutProduct, setCheckoutProduct] = useState<PaystackInlineProduct | null>(null);
+
+  const initializeStagePayment =
+    trpc.course.initializeStageInlinePayment.useMutation();
+  const verifyStagePayment = trpc.course.verifyStagePayment.useMutation();
+  const utils = trpc.useUtils();
+
+  const courseNextStage = useMemo(() => {
+    const map = new Map<
+      string,
+      { stage: number; amountKes: number; enrollmentId: number }
+    >();
+    if (!courseState.data) return map;
+    for (const item of courseState.data) {
+      const unpaid = item.stages.find(s => s.paymentStatus !== "paid");
+      if (unpaid) {
+        map.set(item.enrollment.courseSlug, {
+          stage: unpaid.stage,
+          amountKes: unpaid.amountKes,
+          enrollmentId: item.enrollment.id,
+        });
+      }
+    }
+    return map;
+  }, [courseState.data]);
+
   const enrolledSlugs = useMemo(() => {
     if (!courseState.data) return new Set<string>();
     return new Set(
@@ -155,6 +187,78 @@ export default function Courses() {
     });
     return [...merged, ...Array.from(bySlug.values())] as CourseCard[];
   }, [catalogList.data, liveCatalog.data]);
+
+  const totalLessonsBySlug = useMemo(
+    () =>
+      new Map(
+        courseCatalog.map(c => [
+          c.slug,
+          c.modules.reduce((acc, m) => acc + m.lessons.length, 0),
+        ])
+      ),
+    []
+  );
+
+  const courseStatus = useMemo(() => {
+    const status = new Map<string, "enrolled" | "in-progress" | "completed">();
+    if (!courseState.data) return status;
+    for (const item of courseState.data) {
+      const totalLessons = totalLessonsBySlug.get(item.enrollment.courseSlug) ?? 0;
+      const completed = item.lessons.length;
+      if (totalLessons > 0 && completed >= totalLessons) {
+        status.set(item.enrollment.courseSlug, "completed");
+      } else if (completed > 0) {
+        status.set(item.enrollment.courseSlug, "in-progress");
+      } else {
+        status.set(item.enrollment.courseSlug, "enrolled");
+      }
+    }
+    return status;
+  }, [courseState.data, totalLessonsBySlug]);
+
+  const nextStageForCourse = useCallback(
+    (slug: string) =>
+      courseNextStage.get(slug) ?? null,
+    [courseNextStage]
+  );
+
+  const handlePayCourseStage = useCallback(
+    async (slug: string) => {
+      const stage = courseNextStage.get(slug);
+      if (!stage || !user?.email) return;
+      const enrollment = courseState.data?.find(
+        item => item.enrollment.courseSlug === slug
+      )?.enrollment;
+      if (!enrollment) return;
+      try {
+        const payment = await initializeStagePayment.mutateAsync({
+          enrollmentId: enrollment.id,
+          stage: stage.stage,
+        });
+        const product: PaystackInlineProduct = {
+          accessCode: payment.accessCode!,
+          reference: payment.reference!,
+          amountKes: payment.amountKes!,
+          productName: payment.productName!,
+          productType: "course_stage",
+          enrollmentId: payment.enrollmentId!,
+          courseSlug: payment.courseSlug!,
+          stage: payment.stage!,
+        };
+        setCheckoutProduct(product);
+        setCheckoutOpen(true);
+      } catch (error) {
+        const msg = (error as { message?: string })?.message ?? "";
+        let description = msg;
+        if (msg.includes("not configured")) {
+          description =
+            "Paystack is not configured on the server. Ask the site admin to set PAYSTACK_SECRET_KEY.";
+        }
+        toast.error("Payment could not be started", { description });
+      }
+    },
+    [courseNextStage, courseState.data, user, initializeStagePayment, toast]
+  );
 
   const categories = useMemo(
     () => [
@@ -269,7 +373,16 @@ export default function Courses() {
             <Loader2 size={16} className="animate-spin text-[var(--brand)]" />{" "}
             Loading the current catalog…
           </div>
-        </main>
+        <CTABand
+          headline="Find your pathway today."
+          subhead="Compare up to three courses, preview modules, and enrol in the one that fits your goal. New cohorts open monthly."
+          primaryLabel="Browse courses"
+          primaryHref="/courses"
+          secondaryLabel="Book a consultation"
+          secondaryHref="/contact"
+          inverted
+        />
+      </main>
       </div>
     );
   }
@@ -565,8 +678,29 @@ export default function Courses() {
                       <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
                         <div className="flex flex-wrap items-center gap-2">
                           {isAuthenticated && enrolledSlugs.has(course.slug) ? (
-                            <Badge variant="secondary" className="rounded-full text-[10px]">
-                              <CheckCircle2 size={10} className="mr-1" /> Enrolled
+                            <Badge
+                              variant={
+                                courseStatus.get(course.slug) === "completed"
+                                  ? "secondary"
+                                  : courseStatus.get(course.slug) ===
+                                    "in-progress"
+                                  ? "outline"
+                                  : "secondary"
+                              }
+                              className="rounded-full text-[10px]"
+                            >
+                              {courseStatus.get(course.slug) === "completed" && (
+                                <CheckCircle2
+                                  size={10}
+                                  className="mr-1"
+                                />
+                              )}
+                              {courseStatus.get(course.slug) === "completed"
+                                ? "Completed"
+                                : courseStatus.get(course.slug) ===
+                                  "in-progress"
+                                ? "In Progress"
+                                : "Enrolled"}
                             </Badge>
                           ) : (
                             <Badge
@@ -620,14 +754,55 @@ export default function Courses() {
                           </div>
                           <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
                             {isAuthenticated && enrolledSlugs.has(course.slug) ? (
-                              <Button
-                                variant="outline"
-                                size="default"
-                                disabled
-                                className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none border-[#16243d]/15 bg-[#ead9ae]/40 text-[#8b5e14]"
-                              >
-                                Enrolled
-                              </Button>
+                              <>
+                                {courseStatus.get(course.slug) === "completed" ? (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="default"
+                                    disabled
+                                    className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none border-[#16243d]/15 bg-[#ead9ae]/40 text-[#8b5e14]"
+                                  >
+                                    Completed
+                                  </Button>
+                                ) : (
+                                  <>
+                                    {nextStageForCourse(course.slug) ? (
+                                      <Button
+                                        type="button"
+                                        variant="primary"
+                                        size="default"
+                                        disabled={initializeStagePayment.isPending}
+                                        onClick={() => handlePayCourseStage(course.slug)}
+                                        className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none"
+                                      >
+                                        {initializeStagePayment.isPending ? (
+                                          <Loader2 size={13} className="animate-spin mr-2" />
+                                        ) : null}
+                                        Pay KES{" "}
+                                        {nextStageForCourse(course.slug)!.amountKes.toLocaleString()}
+                                        to unlock
+                                      </Button>
+                                    ) : (
+                                      <Button
+                                        type="button"
+                                        variant="primary"
+                                        size="default"
+                                        onClick={() =>
+                                          courseStatus.get(course.slug) !== "completed"
+                                            ? (window.location.href = `/courses/${course.slug}`)
+                                            : undefined
+                                        }
+                                        className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none border-[#16243d]/15 bg-[#ead9ae]/40 text-[#8b5e14] hover:bg-[#ead9ae]/60"
+                                      >
+                                        {courseStatus.get(course.slug) === "in-progress"
+                                          ? "Resume"
+                                          : "Start"}
+                                      </Button>
+                                    )}
+                                  </>
+                                )}
+                              </>
                             ) : (
                               <>
                                 <CourseEnrollmentForm
@@ -838,7 +1013,11 @@ export default function Courses() {
                           </p>
                           {isAuthenticated && enrolledSlugs.has(course.slug) ? (
                             <p className="mt-1 text-xs text-[#8b5e14] font-medium">
-                              Enrolled
+                              {courseStatus.get(course.slug) === "completed"
+                                ? "Completed"
+                                : courseStatus.get(course.slug) === "in-progress"
+                                  ? "In Progress"
+                                  : "Enrolled"}
                             </p>
                           ) : null}
                         </div>
@@ -933,12 +1112,28 @@ export default function Courses() {
                             </span>
                             {isAuthenticated && enrolledSlugs.has(course.slug) ? (
                               <Button
-                                variant="outline"
+                                type="button"
+                                variant={
+                                  courseStatus.get(course.slug) === "completed"
+                                    ? "outline"
+                                    : "primary"
+                                }
                                 size="default"
-                                disabled
-                                className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none border-[#16243d]/15 bg-[#ead9ae]/40 text-[#8b5e14]"
+                                disabled={
+                                  courseStatus.get(course.slug) === "completed"
+                                }
+                                onClick={() =>
+                                  courseStatus.get(course.slug) !== "completed"
+                                    ? (window.location.href = `/courses/${course.slug}`)
+                                    : undefined
+                                }
+                                className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none border-[#16243d]/15 bg-[#ead9ae]/40 text-[#8b5e14] hover:bg-[#ead9ae]/60"
                               >
-                                Enrolled
+                                {courseStatus.get(course.slug) === "completed"
+                                  ? "Completed"
+                                  : courseStatus.get(course.slug) === "in-progress"
+                                    ? "Resume"
+                                    : "Start"}
                               </Button>
                             ) : (
                               <CourseEnrollmentForm
@@ -957,6 +1152,56 @@ export default function Courses() {
           </div>
         )}
       </main>
+
+      <PaystackInlineModal
+        open={checkoutOpen}
+        product={checkoutProduct}
+        customerEmail={user?.email ?? ""}
+        onClose={() => {
+          setCheckoutOpen(false);
+          setCheckoutProduct(null);
+        }}
+        onSuccess={reference => {
+          verifyStagePayment.mutate(
+            { reference },
+            {
+              onSuccess: () => {
+                setCheckoutOpen(false);
+                setCheckoutProduct(null);
+                void utils.course.state.invalidate();
+                toast.success("Payment verified", {
+                  description: "Your course access is updated.",
+                });
+              },
+              onError: error => {
+                const msg = error.message ?? "";
+                let description = msg;
+                if (msg.includes("not configured")) {
+                  description =
+                    "Paystack is not configured on the server. Ask the site admin to set PAYSTACK_SECRET_KEY.";
+                } else if (
+                  msg.includes("not completed") ||
+                  msg.includes("could not be verified")
+                ) {
+                  description =
+                    "Paystack could not confirm this transaction. Make sure the payment was completed in the checkout window, then try again.";
+                }
+                setCheckoutOpen(false);
+                setCheckoutProduct(null);
+                toast.error("Payment verification needs attention", {
+                  description,
+                });
+              },
+            }
+          );
+        }}
+        onError={message => {
+          setCheckoutOpen(false);
+          setCheckoutProduct(null);
+          toast.error("Payment failed", { description: message });
+        }}
+      />
+
     </div>
   );
 }

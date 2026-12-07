@@ -26,6 +26,27 @@ const GOLD = "#a27e2e";
 const MUTED = "#5f6a7b";
 const SUCCESS = "#2e8b57";
 const DANGER = "#c0392b";
+
+/** Report template version stamped on regenerated PDF reports. */
+export const REPORT_TEMPLATE_VERSION = "1.0.0";
+
+/* A4 portrait = 595 x 842 points. Margins are 52 on all sides, so content
+ * must stay above y = 842 - 52 = 790. Footer text sits at y = 742 and
+ * y = 754, so content should stop by y = 720 to avoid visual overlap. */
+const PAGE_CONTENT_BOTTOM = 720;
+
+/* Returns a fresh y position (58, just below the top margin) if the current
+ * y plus the estimated needed height would run past the content bottom.
+ * Otherwise returns y unchanged. Call before every drawing operation that
+ * could overflow the page. */
+function ensurePageSpace(doc: PDFKit.PDFDocument, y: number, neededHeight = 0): number {
+  if (y + neededHeight > PAGE_CONTENT_BOTTOM) {
+    addFooter(doc);
+    doc.addPage();
+    return 58;
+  }
+  return y;
+}
 function levelColor(score: number): string {
   if (score >= 70) return SUCCESS;
   if (score >= 50) return GOLD;
@@ -88,6 +109,7 @@ function drawCareerPathScoreBars(
   y: number,
   color = GOLD
 ): number {
+  y = ensurePageSpace(doc, y, 40);
   doc
     .fillColor(GOLD)
     .font("Helvetica-Bold")
@@ -96,6 +118,7 @@ function drawCareerPathScoreBars(
   y += 24;
 
   for (const item of items) {
+    y = ensurePageSpace(doc, y, 35);
     const score = Math.max(0, Math.min(100, item.score));
     doc
       .fillColor(NAVY)
@@ -268,11 +291,7 @@ export async function renderCareerPathReportPdf(
   y += 25;
   const recommendations = getCareerPathEducationRecommendations(input.report);
   for (const recommendation of recommendations) {
-    if (y > 650) {
-      addFooter(doc);
-      doc.addPage();
-      y = 58;
-    }
+    y = ensurePageSpace(doc, y, 70);
     doc
       .fillColor(NAVY)
       .font("Helvetica-Bold")
@@ -329,11 +348,7 @@ export async function renderCareerPathReportPdf(
     4
   );
   y += 12;
-  if (y > 625) {
-    addFooter(doc);
-    doc.addPage();
-    y = 58;
-  }
+  y = ensurePageSpace(doc, y, 95);
   doc
     .fillColor(GOLD)
     .font("Helvetica-Bold")
@@ -341,11 +356,7 @@ export async function renderCareerPathReportPdf(
     .text(copy.explorationPlan.toUpperCase(), 52, y, { characterSpacing: 1.2 });
   y += 20;
   y = writeBullets(doc, input.report.explorationPlan, y, 9.5, NAVY) + 14;
-  if (y > 650) {
-    addFooter(doc);
-    doc.addPage();
-    y = 58;
-  }
+  y = ensurePageSpace(doc, y, 70);
   doc
     .fillColor(GOLD)
     .font("Helvetica-Bold")
@@ -353,11 +364,7 @@ export async function renderCareerPathReportPdf(
     .text(copy.explorationPlan.toUpperCase(), 52, y, { characterSpacing: 1.2 });
   y += 21;
   y = writeBullets(doc, input.report.explorationPlan, y, 9.8, NAVY) + 18;
-  if (y > 650) {
-    addFooter(doc);
-    doc.addPage();
-    y = 58;
-  }
+  y = ensurePageSpace(doc, y, 70);
   doc
     .fillColor(GOLD)
     .font("Helvetica-Bold")
@@ -567,11 +574,7 @@ export async function renderAssessmentReportPdf(
     y = writeText(doc, input.lens.context, 52, y, 491, 9.3, MUTED, 3) + 6;
     y = writeBullets(doc, input.lens.priorities, y, 9.2, NAVY) + 4;
   }
-  if (y > 700) {
-    addFooter(doc);
-    doc.addPage();
-    y = 58;
-  }
+  y = ensurePageSpace(doc, y, 20);
 
   // Strengths & growth — two-column infographic
   doc
@@ -640,11 +643,7 @@ export async function renderAssessmentReportPdf(
     .text("DIMENSION SUMMARY", 52, y, { characterSpacing: 1.2 });
   y += 20;
   for (const dim of input.report.dimensions) {
-    if (y > 720) {
-      addFooter(doc);
-      doc.addPage();
-      y = 58;
-    }
+    y = ensurePageSpace(doc, y, 30);
     doc
       .fillColor(NAVY)
       .font("Helvetica-Bold")
@@ -674,11 +673,7 @@ export async function renderAssessmentReportPdf(
   y += 10;
 
   // Reflection prompts
-  if (y > 700) {
-    addFooter(doc);
-    doc.addPage();
-    y = 58;
-  }
+  y = ensurePageSpace(doc, y, 20);
   doc
     .fillColor(GOLD)
     .font("Helvetica-Bold")
@@ -695,11 +690,7 @@ export async function renderAssessmentReportPdf(
     writeBullets(doc, reflectionPoints.slice(0, 4), y, 9.5, NAVY) + 12;
 
   // Important context
-  if (y > 700) {
-    addFooter(doc);
-    doc.addPage();
-    y = 58;
-  }
+  y = ensurePageSpace(doc, y, 20);
   doc
     .fillColor(GOLD)
     .font("Helvetica-Bold")
@@ -718,11 +709,7 @@ export async function renderAssessmentReportPdf(
     ) + 14;
 
   // Considered next step
-  if (y > 700) {
-    addFooter(doc);
-    doc.addPage();
-    y = 58;
-  }
+  y = ensurePageSpace(doc, y, 20);
   doc
     .fillColor(NAVY)
     .font("Helvetica-Bold")
@@ -802,11 +789,7 @@ function drawDimensionBars(
   const trackX = 52 + labelWidth + 8;
   let y = startY;
   for (const dim of dimensions) {
-    if (y > 700) {
-      addFooter(doc);
-      doc.addPage();
-      y = 58;
-    }
+    y = ensurePageSpace(doc, y, 30);
     doc.fillColor(NAVY).font("Helvetica").fontSize(9).text(dim.label, 52, y, {
       width: labelWidth,
       ellipsis: true,
@@ -1128,11 +1111,7 @@ export async function renderSavedCoursePathwaysPdf(
       .text(labels.returnToCatalog, 52, y + 24, { width: 490 });
   }
   input.courses.forEach((course, index) => {
-    if (y > 690) {
-      addFooter(doc);
-      doc.addPage();
-      y = 58;
-    }
+    y = ensurePageSpace(doc, y, 30);
     doc
       .fillColor(GOLD)
       .font(boldFont)
@@ -1270,11 +1249,7 @@ export async function renderAssessmentScoreSummaryPdf(input: {
     .text(copy.report.toUpperCase(), 52, y, { characterSpacing: 1.2 });
   y += 24;
   for (const report of input.reports) {
-    if (y > 690) {
-      addFooter(doc);
-      doc.addPage();
-      y = 58;
-    }
+    y = ensurePageSpace(doc, y, 30);
     doc
       .fillColor(NAVY)
       .font("Helvetica-Bold")
@@ -1665,11 +1640,7 @@ export async function renderPsychometricReportPdf(
     });
   y += 25;
   for (const dimension of input.report.domains) {
-    if (y > 690) {
-      addFooter(doc);
-      doc.addPage();
-      y = 58;
-    }
+    y = ensurePageSpace(doc, y, 30);
     doc
       .fillColor(NAVY)
       .font("Helvetica-Bold")
@@ -1684,11 +1655,7 @@ export async function renderPsychometricReportPdf(
     y = writeText(doc, dimension.readout, 52, y, 491, 9.3, MUTED, 3) + 4;
     y = writeBullets(doc, dimension.developmentActions, y, 9.1, NAVY) + 10;
   }
-  if (y > 640) {
-    addFooter(doc);
-    doc.addPage();
-    y = 58;
-  }
+  y = ensurePageSpace(doc, y, 30);
   doc
     .fillColor(GOLD)
     .font("Helvetica-Bold")

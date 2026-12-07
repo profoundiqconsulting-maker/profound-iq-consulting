@@ -1,0 +1,46 @@
+export type NavSectionKey =
+  | "about"
+  | "services"
+  | "school-solutions"
+  | "courses"
+  | "psychometrics"
+  | "assessment"
+  | "careerpath"
+  | "insights"
+  | "resources"
+  | "contact"
+  | "portals";
+
+export type MegaMenuSection = NavSectionKey;
+
+export interface NavLink {
+  label: string;
+  href: string;
+  section?: NavSectionKey;
+  active?: boolean;
+}
+
+export interface NavSection {
+  key: NavSectionKey;
+  label: string;
+  href?: string;
+  links: NavLink[];
+  promo?: {
+    label: string;
+    href: string;
+    ctaLabel: string;
+    ctaHref: string;
+  };
+}
+
+export interface HeaderVariant {
+  variant: "home" | "public" | "journey" | "workspace";
+}
+
+export type PaystackInlineProductType =
+  | "assessment"
+  | "psychometric"
+  | "careerpath"
+  | "course"
+  | "course_stage"
+  | "resource";

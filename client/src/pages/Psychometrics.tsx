@@ -41,7 +41,7 @@ import PaystackInlineModal, {
   type PaystackInlineProduct,
 } from "@/components/PaystackInlineModal";
 
-const PSYCHOMETRIC_PRICE_KES = 699;
+const PSYCHOMETRIC_PRICE_KES = 100;
 
 type Answer = { questionId: string; value: number };
 type PsychometricStage = "catalog" | "questions" | "checkout" | "report";
@@ -243,15 +243,8 @@ const questions = detail.data?.questions ?? [];
           JSON.stringify(next)
         );
       }
-      // Auto-advance after answering, but pause at end of free taster (question 3)
-      if (index < questions.length - 1) {
-        // Don't auto-advance past the 3rd taster question (index 2)
-        if (!(isTasterQuestion && index === 2)) {
-          setIndex(i => i + 1);
-        }
-      }
     },
-    [current, answers, slug, index, questions.length, isTasterQuestion]
+    [current, answers, slug]
   );
 
   const downloadPaidReport = async () => {

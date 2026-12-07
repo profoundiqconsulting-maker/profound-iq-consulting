@@ -3,6 +3,14 @@ import { TRPCError } from "@trpc/server";
 const PAYSTACK_API_BASE = "https://api.paystack.co";
 const DEFAULT_ATTEMPTS = 3;
 
+function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function jitter(ms: number): number {
+  return ms + Math.floor(Math.random() * (ms / 2));
+}
+
 export async function paystackFetch(
   input: RequestInfo,
   init: RequestInit | undefined,
@@ -12,20 +20,36 @@ export async function paystackFetch(
   for (let attempt = 0; attempt < attempts; attempt++) {
     try {
       const response = await fetch(input, init);
-      if (response.ok || response.status < 500) return response;
+      if (response.ok) return response;
+      if (response.status === 429 || response.status >= 500) {
+        const retryAfter = response.headers.get("Retry-After");
+        const delay = retryAfter ? parseInt(retryAfter, 10) * 1000 : jitter(500 * 2 ** attempt);
+        lastError = new Error(`Paystack returned ${response.status}`);
+        if (attempt === attempts - 1) break;
+        await sleep(delay);
+        continue;
+      }
       lastError = new Error(`Paystack returned ${response.status}`);
+      break;
     } catch (error) {
       lastError = error;
+      if (attempt === attempts - 1) break;
+      await sleep(jitter(500 * 2 ** attempt));
     }
-    if (attempt === attempts - 1) break;
-    await new Promise(resolve => setTimeout(resolve, 200 * 2 ** attempt));
   }
+  const message =
+    lastError instanceof Error
+      ? lastError.message
+      : "Paystack is temporarily unavailable. Please try again.";
+  const userMessage =
+    message.includes("429")
+      ? "Rate limit exceeded. Please wait a moment and try again."
+      : message.includes("500") || message.includes("502") || message.includes("503") || message.includes("504")
+        ? "Paystack is temporarily unavailable. Please try again shortly."
+        : message;
   throw new TRPCError({
     code: "BAD_GATEWAY",
-    message:
-      lastError instanceof Error
-        ? lastError.message
-        : "Paystack is temporarily unavailable. Please try again.",
+    message: userMessage,
     cause: lastError,
   });
 }
@@ -74,7 +98,7 @@ async function _paystackRequest(
   if (!response.ok || !payload.status)
     throw new TRPCError({
       code: "BAD_GATEWAY",
-      message: payload.message ?? "Paystack request failed.",
+      message: payload.message ? `Paystack: ${payload.message}` : "Paystack request failed.",
     });
   return payload;
 }
