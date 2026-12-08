@@ -296,6 +296,51 @@ export const assessmentRoadmapItems = mysqlTable(
   })
 );
 
+export const unipathMilestones = mysqlTable(
+  "unipath_milestones",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userOpenId: varchar("userOpenId", { length: 64 }).notNull(),
+    milestone: int("milestone").notNull(),
+    status: varchar("status", { length: 32 }).default("locked").notNull(),
+    paidAt: timestamp("paidAt"),
+    completedAt: timestamp("completedAt"),
+    paymentReference: varchar("paymentReference", { length: 120 }),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => ({
+    unipathMilestoneUnique: uniqueIndex("unipath_milestone_unique").on(
+      table.userOpenId,
+      table.milestone
+    ),
+    unipathUserIdx: index("unipath_milestone_user_idx").on(table.userOpenId),
+  })
+);
+
+export const unipathMilestonePayments = mysqlTable(
+  "unipath_milestone_payments",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userOpenId: varchar("userOpenId", { length: 64 }).notNull(),
+    milestone: int("milestone").notNull(),
+    amountKes: int("amountKes").notNull(),
+    paystackReference: varchar("paystackReference", { length: 120 }).unique(),
+    paymentStatus: varchar("paymentStatus", { length: 32 })
+      .default("pending")
+      .notNull(),
+    initializedAt: timestamp("initializedAt"),
+    paidAt: timestamp("paidAt"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  table => ({
+    unipathPaymentUnique: uniqueIndex("unipath_payment_unique").on(
+      table.userOpenId,
+      table.milestone
+    ),
+  })
+);
+
 export const courseLessonProgress = mysqlTable(
   "course_lesson_progress",
   {
@@ -1220,11 +1265,13 @@ export const aiChatSessions = mysqlTable(
     id: int("id").autoincrement().primaryKey(),
     userOpenId: varchar("user_open_id", { length: 64 }).notNull(),
     lessonContext: json("lesson_context").notNull(),
-    title: varchar("title", { length: 200 }).notNull().default("New conversation"),
+    title: varchar("title", { length: 200 })
+      .notNull()
+      .default("New conversation"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
   },
-  (table) => ({
+  table => ({
     userIdx: index("ai_chat_sessions_user_idx").on(table.userOpenId),
   })
 );
@@ -1241,7 +1288,7 @@ export const aiChatMessages = mysqlTable(
     completionTokens: int("completion_tokens"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (table) => ({
+  table => ({
     sessionIdx: index("ai_chat_messages_session_idx").on(table.sessionId),
   })
 );
@@ -1257,7 +1304,7 @@ export const aiKnowledgeSources = mysqlTable(
     metadata: json("metadata"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (table) => ({
+  table => ({
     uniqueKey: uniqueIndex("ai_knowledge_sources_unique").on(
       table.sourceType,
       table.sourceId

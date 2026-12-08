@@ -18,14 +18,38 @@ const Toaster = lazy(() =>
 );
 
 const Home = lazy(() => import("./pages/Home"));
-const PortalDashboard = lazy(() => import("@/components/portal/PortalDashboard").then(m => ({ default: m.PortalDashboard })));
-const PortalHome = lazy(() => import("@/components/portal/PortalHome").then(m => ({ default: m.PortalHome })));
-const SeniorPsychometric = lazy(() => import("./pages/portal/SeniorPsychometric"));
-const SeniorSubjectMatcher = lazy(() => import("./pages/portal/SeniorSubjectMatcher"));
-const SeniorUniversityMatch = lazy(() => import("./pages/portal/SeniorUniversityMatch"));
+const PortalDashboard = lazy(() =>
+  import("@/components/portal/PortalDashboard").then(m => ({
+    default: m.PortalDashboard,
+  }))
+);
+const PortalHome = lazy(() =>
+  import("@/components/portal/PortalHome").then(m => ({
+    default: m.PortalHome,
+  }))
+);
+const SeniorPsychometric = lazy(
+  () => import("./pages/portal/SeniorPsychometric")
+);
+const SeniorSubjectMatcher = lazy(
+  () => import("./pages/portal/SeniorSubjectMatcher")
+);
+const SeniorUniversityMatch = lazy(
+  () => import("./pages/portal/SeniorUniversityMatch")
+);
 const SeniorProgress = lazy(() => import("./pages/portal/SeniorProgress"));
 const SeniorDashboard = lazy(() => import("./pages/portal/SeniorDashboard"));
-const SeniorAIAssistant = lazy(() => import("./pages/portal/SeniorAIAssistant"));
+const UniPathRoadmap = lazy(() => import("./pages/portal/UniPathRoadmap"));
+const UniPathIntroduction = lazy(
+  () => import("./pages/portal/UniPathIntroduction")
+);
+const UniPathMentorship = lazy(
+  () => import("./pages/portal/UniPathMentorship")
+);
+const SeniorAIAssistant = lazy(
+  () => import("./pages/portal/SeniorAIAssistant")
+);
+const SeniorAnalytics = lazy(() => import("./pages/portal/SeniorAnalytics"));
 const About = lazy(() => import("./pages/About"));
 const Services = lazy(() => import("./pages/Services"));
 const SchoolSolutions = lazy(() => import("./pages/SchoolSolutions"));
@@ -207,22 +231,79 @@ function Router() {
 
         {/* Portal routes */}
         <Route path="/portal" component={() => <PortalHome />} />
-<Route path="/portal/junior/:rest*" component={() => <PortalDashboard portal="junior" />} />
-        <Route path="/portal/junior" component={() => <PortalDashboard portal="junior" />} />
-        <Route path="/portal/senior" component={() => <SeniorDashboard />} />
-<Route path="/portal/senior/dashboard" component={() => <SeniorDashboard />} />
-<Route path="/portal/senior/psychometric" component={() => <SeniorPsychometric />} />
-<Route path="/portal/senior/subject-matcher" component={() => <SeniorSubjectMatcher />} />
-<Route path="/portal/senior/university-match" component={() => <SeniorUniversityMatch />} />
-<Route path="/portal/senior/progress" component={() => <SeniorProgress />} />
-<Route path="/portal/senior/ai-assistant" component={() => <SeniorAIAssistant />} />
-<Route path="/portal/senior/:rest*" component={() => <PortalDashboard portal="senior" />} />
-        <Route path="/portal/tertiary/:rest*" component={() => <PortalDashboard portal="tertiary" />} />
-        <Route path="/portal/tertiary" component={() => <PortalDashboard portal="tertiary" />} />
-        <Route path="/portal/professional/:rest*" component={() => <PortalDashboard portal="professional" />} />
-        <Route path="/portal/professional" component={() => <PortalDashboard portal="professional" />} />
-        <Route path="/portal/organisation/:rest*" component={() => <PortalDashboard portal="organisation" />} />
-        <Route path="/portal/organisation" component={() => <PortalDashboard portal="organisation" />} />
+        <Route
+          path="/portal/junior/:rest*"
+          component={() => <PortalDashboard portal="junior" />}
+        />
+        <Route
+          path="/portal/junior"
+          component={() => <PortalDashboard portal="junior" />}
+        />
+        <Route path="/portal/senior" component={() => <UniPathRoadmap />} />
+        <Route
+          path="/portal/senior/introduction"
+          component={() => <UniPathIntroduction />}
+        />
+        <Route
+          path="/portal/senior/mentorship"
+          component={() => <UniPathMentorship />}
+        />
+        <Route
+          path="/portal/senior/dashboard"
+          component={() => <SeniorDashboard />}
+        />
+        <Route
+          path="/portal/senior/psychometric"
+          component={() => <SeniorPsychometric />}
+        />
+        <Route
+          path="/portal/senior/subject-matcher"
+          component={() => <SeniorSubjectMatcher />}
+        />
+        <Route
+          path="/portal/senior/university-match"
+          component={() => <SeniorUniversityMatch />}
+        />
+        <Route
+          path="/portal/senior/progress"
+          component={() => <SeniorProgress />}
+        />
+        <Route
+          path="/portal/senior/ai-assistant"
+          component={() => <SeniorAIAssistant />}
+        />
+        <Route
+          path="/portal/senior/analytics"
+          component={() => <SeniorAnalytics />}
+        />
+        <Route
+          path="/portal/senior/:rest*"
+          component={() => <PortalDashboard portal="senior" />}
+        />
+        <Route
+          path="/portal/tertiary/:rest*"
+          component={() => <PortalDashboard portal="tertiary" />}
+        />
+        <Route
+          path="/portal/tertiary"
+          component={() => <PortalDashboard portal="tertiary" />}
+        />
+        <Route
+          path="/portal/professional/:rest*"
+          component={() => <PortalDashboard portal="professional" />}
+        />
+        <Route
+          path="/portal/professional"
+          component={() => <PortalDashboard portal="professional" />}
+        />
+        <Route
+          path="/portal/organisation/:rest*"
+          component={() => <PortalDashboard portal="organisation" />}
+        />
+        <Route
+          path="/portal/organisation"
+          component={() => <PortalDashboard portal="organisation" />}
+        />
         <Route
           path="/admin/*"
           component={() => (
@@ -274,10 +355,7 @@ function Router() {
           path="/dashboard/enrolled-courses"
           component={DashboardEnrolledCourses}
         />
-        <Route
-          path="/dashboard/roadmap"
-          component={DashboardRoadmap}
-        />
+        <Route path="/dashboard/roadmap" component={DashboardRoadmap} />
         <Route
           path="/dashboard/my-workspaces"
           component={DashboardMyWorkspaces}
@@ -302,10 +380,7 @@ function Router() {
           path="/verify/psychometric"
           component={PsychometricVerification}
         />
-        <Route
-          path="/verify/careerpath"
-          component={CareerPathVerification}
-        />
+        <Route path="/verify/careerpath" component={CareerPathVerification} />
         <Route path="/privacy-policy" component={PrivacyPolicy} />
         <Route path="/terms-of-service" component={TermsOfService} />
         <Route path="/404" component={NotFound} />

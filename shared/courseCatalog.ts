@@ -1573,6 +1573,27 @@ const courseSeeds = [
     priceKes: 14999,
     stageAmountsKes: [3750, 3750, 3750, 3749],
   },
+  {
+    slug: "pre-university-mentorship",
+    index: "07",
+    title: "Pre-University Mentorship Certificate",
+    strapline:
+      "Prepare for college and university with confidence, character, and capability.",
+    description:
+      "A comprehensive transition course for senior students and freshers covering what to expect in college or university, leadership, interpersonal skills, personal and mental health, communication, careers, and entrepreneurship. Supports character formation, assertiveness, and holistic excellence in education, life, and career.",
+    audience:
+      "Senior secondary school students transitioning to college or university, and first-year university students (freshers).",
+    duration: "7 modules · 49 lessons · 7 applied quizzes",
+    outcomes: [
+      "Navigate university academic and social life with confidence.",
+      "Practise leadership, assertiveness, and interpersonal effectiveness.",
+      "Manage personal wellbeing, mental health, and finances.",
+      "Communicate clearly in academic and professional settings.",
+      "Explore career pathways and entrepreneurial thinking.",
+    ],
+    priceKes: 3999,
+    stageAmountsKes: [1333, 1333, 1333],
+  },
 ] as const;
 
 const additionalCourseSeeds = [

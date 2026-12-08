@@ -1,5 +1,5 @@
-/* Profound IQ — Senior Portal Psychometric Assessment (Independent) */
-import { useState, useEffect } from "react";
+/* UniPath Psychometric — Senior Portal Assessment (Independent) */
+import { useState, useEffect, useRef } from "react";
 import { SiteNavigation } from "@/components/SiteNavigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,6 +21,8 @@ import {
   FileText,
 } from "lucide-react";
 import { Link } from "wouter";
+import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 type Stage =
   "intro" | "cognitive" | "interests" | "preferences" | "payment" | "report";
@@ -43,21 +45,45 @@ export default function SeniorPsychometric() {
   );
   const [payError, setPayError] = useState<string | null>(null);
   const [savedSubjects, setSavedSubjects] = useState<any[]>([]);
-  const [cogValidationError, setCogValidationError] = useState<string | null>(
-    null
-  );
-  const [intValidationError, setIntValidationError] = useState<string | null>(
-    null
-  );
-  const [prefValidationError, setPrefValidationError] = useState<string | null>(
-    null
-  );
+
+  const { user } = useAuth();
+  const saveAssessment = trpc.psychometric.saveAssessment.useMutation();
+  const saveAttemptedRef = useRef(false);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [stage, page]);
 
   const candidateName =
-    localStorage.getItem("psychometric_candidate") || "Candidate";
-  const reportRef =
-    localStorage.getItem("psychometric_report_ref") ||
-    "PIQ-" + Math.floor(Math.random() * 90000 + 10000);
+    user?.name || localStorage.getItem("psychometric_candidate") || "Candidate";
+  const userEmail = user?.email || "candidate@profoundiq.com";
+
+  const flattenAnswers = () => {
+    const answers: Array<{ questionId: string; value: number }> = [];
+    COGNITIVE_ITEMS.forEach(item => {
+      const selected = cogAnswers[item.id];
+      if (selected !== undefined) {
+        const idx = item.opts.indexOf(selected);
+        answers.push({ questionId: item.id, value: idx >= 0 ? idx + 1 : 0 });
+      }
+    });
+    INTEREST_ITEMS.forEach(item => {
+      const rating = interests[item.id];
+      if (rating !== undefined) {
+        answers.push({ questionId: item.id, value: rating });
+      }
+    });
+    PREF_ITEMS.forEach(item => {
+      const selected = prefs[item.id];
+      if (selected !== undefined) {
+        const idx = item.opts.indexOf(selected);
+        answers.push({ questionId: item.id, value: idx >= 0 ? idx + 1 : 0 });
+      }
+    });
+    return answers;
+  };
+
+  const reportRef = "PIQ-" + Math.floor(Math.random() * 90000 + 10000);
   const reportDate = new Date().toLocaleDateString("en-KE", {
     day: "numeric",
     month: "long",
@@ -106,46 +132,15 @@ export default function SeniorPsychometric() {
     (a, b) => a.pct - b.pct
   )[0];
 
-  const domainInterpretation: Record<
-    string,
-    { application: string; improvement: string }
-  > = {
-    Numerical: {
-      application:
-        "Used in budgeting, data analysis, engineering, and any programme involving quantities.",
-      improvement:
-        "Practice percentages, ratios, and word problems daily using past KCSE mathematics papers.",
-    },
-    Verbal: {
-      application:
-        "Essential for law, communications, education, and any programme requiring reading and writing.",
-      improvement:
-        "Read editorials and summarise arguments; practise grammar and comprehension exercises.",
-    },
-    Logical: {
-      application:
-        "Core to computer science, engineering, law, and structured problem-solving roles.",
-      improvement:
-        "Work through syllogisms, sequence puzzles, and conditional reasoning exercises.",
-    },
-    Abstract: {
-      application:
-        "Important for design, architecture, and pattern-based fields such as computer science.",
-      improvement:
-        "Practise pattern completion, matrix reasoning, and shape analogy exercises.",
-    },
-    Scientific: {
-      application:
-        "Required for medicine, engineering, environmental science, and laboratory-based programmes.",
-      improvement:
-        "Review KCSE physics and chemistry concepts; practise data-interpretation questions.",
-    },
-    Data: {
-      application:
-        "Used in statistics, economics, data science, and research-heavy programmes.",
-      improvement:
-        "Practise mean, median, mode, probability, and chart-reading exercises.",
-    },
+  const interpretDomain = (label: string, pct: number): string => {
+    const key = label.replace(/ Reasoning$/, "");
+    if (pct >= 80) {
+      return `Strong performance in ${key}. Your results indicate consistent command of this domain — leverage it as a competitive advantage in programme selection.`;
+    }
+    if (pct >= 60) {
+      return `Moderate performance in ${key} ({pct}%). You show functional capability but would benefit from targeted practice to reach stronger standing.`;
+    }
+    return `Developing performance in ${key} ({pct}%). Prioritise foundational work here — this is your lowest-scoring area and may limit programme options if not addressed.`;
   };
 
   /* ---------- Interest scoring ---------- */
@@ -154,9 +149,23 @@ export default function SeniorPsychometric() {
     ? Object.values(interests).reduce((a, b) => a + b, 0) / interestCount
     : 0;
 
-  const rankedInterests = Object.entries(interests)
-    .map(([domain, rating]) => ({ domain, rating }))
-    .sort((a, b) => b.rating - a.rating);
+  const domainRatings: Record<string, number[]> = {};
+  INTEREST_ITEMS.forEach(item => {
+    const rating = interests[item.id];
+    if (rating !== undefined) {
+      if (!domainRatings[item.domain]) domainRatings[item.domain] = [];
+      domainRatings[item.domain].push(rating);
+    }
+  });
+
+  const domainAverages = Object.entries(domainRatings).map(
+    ([domain, ratings]) => ({
+      domain,
+      rating: ratings.reduce((a, b) => a + b, 0) / ratings.length,
+    })
+  );
+
+  const rankedInterests = domainAverages.sort((a, b) => b.rating - a.rating);
   const topInterestDomain = rankedInterests[0]?.domain || "—";
   const topInterests = rankedInterests.slice(0, 3).map(d => d.domain);
 
@@ -227,6 +236,56 @@ export default function SeniorPsychometric() {
   const taskAvg = taskFocus.length
     ? taskFocus.reduce((a, b) => a + b.pct, 0) / taskFocus.length
     : 50;
+
+  const reportPayload = {
+    testSlug: "senior-psychometric",
+    title: "UniPath Psychometric Assessment",
+    overallScore: cognitivePct,
+    overallBand: band,
+    domains: cognitiveDomainResults.map(d => ({
+      key: d.prefix,
+      label: d.label,
+      score: d.pct,
+      reliability: 0,
+      band: d.pct >= 80 ? "strong" : d.pct >= 60 ? "developing" : "emerging",
+      readout: "",
+      developmentActions: [],
+    })),
+    strengths: topInterests,
+    developmentPriorities: cognitiveWeakness ? [cognitiveWeakness.label] : [],
+    recommendations: [],
+    disclaimer: "",
+    interests: rankedInterests,
+    stemFit,
+    preferences: preferenceResults,
+  };
+
+  const saveChannel =
+    typeof BroadcastChannel !== "undefined"
+      ? new BroadcastChannel("psychometric-assessment-saved")
+      : null;
+
+  useEffect(() => {
+    if (stage === "report" && !saveAttemptedRef.current) {
+      saveAttemptedRef.current = true;
+      saveAssessment
+        .mutateAsync({
+          testSlug: reportPayload.testSlug,
+          name: candidateName,
+          answers: flattenAnswers(),
+          report: reportPayload,
+        })
+        .then(() => {
+          saveChannel?.postMessage({ type: "psychometric-assessment-saved" });
+        });
+    }
+  }, [stage, saveAssessment, candidateName, flattenAnswers, reportPayload]);
+
+  useEffect(() => {
+    return () => {
+      saveChannel?.close();
+    };
+  }, [saveChannel]);
 
   /* ---------- Programme matching engine ---------- */
   type Programme = {
@@ -481,12 +540,6 @@ export default function SeniorPsychometric() {
     },
   ];
 
-  const executiveFindings = [
-    `You scored ${cognitivePct}% on the cognitive assessment (${cogScore} of ${COGNITIVE_ITEMS.length} correct).`,
-    `Your strongest interest area is ${topInterestDomain} (${rankedInterests[0]?.rating?.toFixed(1) || "—"}/5).`,
-    `Your profile is characterised as ${bandLabel.toLowerCase()}.`,
-  ];
-
   return (
     <div className="min-h-screen bg-[var(--bg)]">
       {!false && null}
@@ -500,7 +553,7 @@ export default function SeniorPsychometric() {
             <BookOpen className="h-4 w-4" />
           </Link>
           <h1 className="text-3xl font-bold text-[#16243d]">
-            🧠 Psychometric Assessment
+            🧠 UniPath Psychometric Assessment
           </h1>
         </div>
 
@@ -513,7 +566,7 @@ export default function SeniorPsychometric() {
                 <Brain className="h-6 w-6" aria-hidden="true" />
               </div>
               <h2 className="text-xl font-semibold text-[#16243d]">
-                Welcome to your Psychometric Assessment
+                Welcome to your UniPath Psychometric Assessment
               </h2>
             </div>
             <p className="mt-2 text-[#4a566a]">
@@ -531,6 +584,9 @@ export default function SeniorPsychometric() {
                 setInterests({});
                 setPrefs({});
                 setPage(0);
+                setPaid(false);
+                localStorage.removeItem("psychometric_paid");
+                localStorage.removeItem("psychometric_report_ref");
                 setStage("cognitive");
               }}
               className="mt-4 bg-[#c9a34e] text-[#16243d]"
@@ -549,29 +605,42 @@ export default function SeniorPsychometric() {
               {COGNITIVE_ITEMS.slice(
                 page * PAGE_SIZE,
                 (page + 1) * PAGE_SIZE
-              ).map(item => (
-                <div key={item.id}>
-                  <p className="text-sm font-medium text-[#16243d]">{item.q}</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {item.opts.map(o => (
-                      <button
-                        key={o}
-                        onClick={() =>
-                          setCogAnswers(a => ({ ...a, [item.id]: o }))
-                        }
-                        className={
-                          "rounded-full border px-3 py-1 text-xs " +
-                          (cogAnswers[item.id] === o
-                            ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]"
-                            : "border-[#16243d]/20 bg-white text-[#16243d]")
-                        }
-                      >
-                        {o}
-                      </button>
-                    ))}
+              ).map(item => {
+                const answered = cogAnswers[item.id] !== undefined;
+                return (
+                  <div
+                    key={item.id}
+                    className={
+                      "p-3 rounded-lg border " +
+                      (answered
+                        ? "border-[#16243d]/20 bg-white"
+                        : "border-[#c0392b]/40 bg-[#c0392b]/10 ring-1 ring-[#c0392b]/30")
+                    }
+                  >
+                    <p className="text-sm font-medium text-[#16243d]">
+                      {item.q}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {item.opts.map(o => (
+                        <button
+                          key={o}
+                          onClick={() =>
+                            setCogAnswers(a => ({ ...a, [item.id]: o }))
+                          }
+                          className={
+                            "rounded-full border px-3 py-1 text-xs " +
+                            (cogAnswers[item.id] === o
+                              ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]"
+                              : "border-[#16243d]/20 bg-white text-[#16243d]")
+                          }
+                        >
+                          {o}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             <div className="mt-4 flex flex-col gap-2">
               <div className="flex justify-between text-xs text-[#4a566a] mb-1">
@@ -610,13 +679,9 @@ export default function SeniorPsychometric() {
                 }
                 className="h-1.5"
               />
-              {cogValidationError && (
-                <p className="text-xs text-[#c0392b]">{cogValidationError}</p>
-              )}
               <div className="flex gap-2">
                 <Button
                   onClick={() => {
-                    setCogValidationError(null);
                     if (page > 0) setPage(p => p - 1);
                   }}
                   className="border border-[#16243d]/20 bg-white text-[#16243d] flex-1"
@@ -627,18 +692,6 @@ export default function SeniorPsychometric() {
                 </Button>
                 <Button
                   onClick={() => {
-                    const pageItems = COGNITIVE_ITEMS.slice(
-                      page * PAGE_SIZE,
-                      (page + 1) * PAGE_SIZE
-                    );
-                    const unanswered = pageItems.filter(i => !cogAnswers[i.id]);
-                    if (unanswered.length > 0) {
-                      setCogValidationError(
-                        `Please answer all ${unanswered.length} question(s) on this page before continuing.`
-                      );
-                      return;
-                    }
-                    setCogValidationError(null);
                     const maxPage =
                       Math.ceil(COGNITIVE_ITEMS.length / PAGE_SIZE) - 1;
                     if (page < maxPage) setPage(p => p + 1);
@@ -648,7 +701,10 @@ export default function SeniorPsychometric() {
                     }
                   }}
                   className="bg-[#c9a34e] text-[#16243d] flex-1"
-                  disabled={cogValidationError !== null}
+                  disabled={COGNITIVE_ITEMS.slice(
+                    page * PAGE_SIZE,
+                    (page + 1) * PAGE_SIZE
+                  ).some(i => !cogAnswers[i.id])}
                 >
                   {page < Math.ceil(COGNITIVE_ITEMS.length / PAGE_SIZE) - 1
                     ? "Next Page"
@@ -672,32 +728,40 @@ export default function SeniorPsychometric() {
               {INTEREST_ITEMS.slice(
                 page * PAGE_SIZE,
                 (page + 1) * PAGE_SIZE
-              ).map(item => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between"
-                >
-                  <span className="text-sm text-[#16243d]">{item.label}</span>
-                  <div className="flex gap-1">
-                    {[1, 2, 3, 4, 5].map(v => (
-                      <button
-                        key={v}
-                        onClick={() =>
-                          setInterests(i => ({ ...i, [item.domain]: v }))
-                        }
-                        className={
-                          "h-7 w-7 rounded-full border text-xs " +
-                          (interests[item.domain] === v
-                            ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]"
-                            : "border-[#16243d]/20 bg-white text-[#16243d]")
-                        }
-                      >
-                        {v}
-                      </button>
-                    ))}
+              ).map(item => {
+                const answered = interests[item.id] !== undefined;
+                return (
+                  <div
+                    key={item.id}
+                    className={
+                      "p-3 rounded-lg border flex items-center justify-between " +
+                      (answered
+                        ? "border-[#16243d]/20 bg-white"
+                        : "border-[#c0392b]/40 bg-[#c0392b]/10 ring-1 ring-[#c0392b]/30")
+                    }
+                  >
+                    <span className="text-sm text-[#16243d]">{item.label}</span>
+                    <div className="flex gap-1">
+                      {[1, 2, 3, 4, 5].map(v => (
+                        <button
+                          key={v}
+                          onClick={() =>
+                            setInterests(i => ({ ...i, [item.id]: v }))
+                          }
+                          className={
+                            "h-7 w-7 rounded-full border text-xs " +
+                            (interests[item.id] === v
+                              ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]"
+                              : "border-[#16243d]/20 bg-white text-[#16243d]")
+                          }
+                        >
+                          {v}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             <div className="mt-4 flex flex-col gap-2">
               <div className="flex justify-between text-xs text-[#4a566a] mb-1">
@@ -710,7 +774,7 @@ export default function SeniorPsychometric() {
                     INTEREST_ITEMS.slice(
                       page * PAGE_SIZE,
                       (page + 1) * PAGE_SIZE
-                    ).filter(i => interests[i.domain] !== undefined).length
+                    ).filter(i => interests[i.id] !== undefined).length
                   }
                   /
                   {Math.min(
@@ -726,7 +790,7 @@ export default function SeniorPsychometric() {
                     (INTEREST_ITEMS.slice(
                       page * PAGE_SIZE,
                       (page + 1) * PAGE_SIZE
-                    ).filter(i => interests[i.domain] !== undefined).length /
+                    ).filter(i => interests[i.id] !== undefined).length /
                       Math.min(
                         PAGE_SIZE,
                         INTEREST_ITEMS.length - page * PAGE_SIZE
@@ -736,13 +800,9 @@ export default function SeniorPsychometric() {
                 }
                 className="h-1.5"
               />
-              {intValidationError && (
-                <p className="text-xs text-[#c0392b]">{intValidationError}</p>
-              )}
               <div className="flex gap-2">
                 <Button
                   onClick={() => {
-                    setIntValidationError(null);
                     if (page > 0) setPage(p => p - 1);
                   }}
                   className="border border-[#16243d]/20 bg-white text-[#16243d] flex-1"
@@ -753,20 +813,6 @@ export default function SeniorPsychometric() {
                 </Button>
                 <Button
                   onClick={() => {
-                    const pageItems = INTEREST_ITEMS.slice(
-                      page * PAGE_SIZE,
-                      (page + 1) * PAGE_SIZE
-                    );
-                    const unanswered = pageItems.filter(
-                      i => interests[i.domain] === undefined
-                    );
-                    if (unanswered.length > 0) {
-                      setIntValidationError(
-                        `Please rate all ${unanswered.length} item(s) on this page before continuing.`
-                      );
-                      return;
-                    }
-                    setIntValidationError(null);
                     const maxPage =
                       Math.ceil(INTEREST_ITEMS.length / PAGE_SIZE) - 1;
                     if (page < maxPage) setPage(p => p + 1);
@@ -776,7 +822,10 @@ export default function SeniorPsychometric() {
                     }
                   }}
                   className="bg-[#c9a34e] text-[#16243d] flex-1"
-                  disabled={intValidationError !== null}
+                  disabled={INTEREST_ITEMS.slice(
+                    page * PAGE_SIZE,
+                    (page + 1) * PAGE_SIZE
+                  ).some(i => interests[i.id] === undefined)}
                 >
                   {page < Math.ceil(INTEREST_ITEMS.length / PAGE_SIZE) - 1
                     ? "Next Page"
@@ -795,31 +844,42 @@ export default function SeniorPsychometric() {
             </h2>
             <div key={`cog-${page}`} className="mt-4 space-y-4 reveal">
               {PREF_ITEMS.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(
-                item => (
-                  <div key={item.id}>
-                    <p className="text-sm font-medium text-[#16243d]">
-                      {item.label}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {item.opts.map(o => (
-                        <button
-                          key={o}
-                          onClick={() =>
-                            setPrefs(p => ({ ...p, [item.id]: o }))
-                          }
-                          className={
-                            "rounded-full border px-3 py-1 text-xs " +
-                            (prefs[item.id] === o
-                              ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]"
-                              : "border-[#16243d]/20 bg-white text-[#16243d]")
-                          }
-                        >
-                          {o}
-                        </button>
-                      ))}
+                item => {
+                  const answered = prefs[item.id] !== undefined;
+                  return (
+                    <div
+                      key={item.id}
+                      className={
+                        "p-3 rounded-lg border " +
+                        (answered
+                          ? "border-[#16243d]/20 bg-white"
+                          : "border-[#c0392b]/40 bg-[#c0392b]/10 ring-1 ring-[#c0392b]/30")
+                      }
+                    >
+                      <p className="text-sm font-medium text-[#16243d]">
+                        {item.label}
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {item.opts.map(o => (
+                          <button
+                            key={o}
+                            onClick={() =>
+                              setPrefs(p => ({ ...p, [item.id]: o }))
+                            }
+                            className={
+                              "rounded-full border px-3 py-1 text-xs " +
+                              (prefs[item.id] === o
+                                ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]"
+                                : "border-[#16243d]/20 bg-white text-[#16243d]")
+                            }
+                          >
+                            {o}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )
+                  );
+                }
               )}
             </div>
             <div className="mt-4 flex flex-col gap-2">
@@ -854,13 +914,9 @@ export default function SeniorPsychometric() {
                 }
                 className="h-1.5"
               />
-              {prefValidationError && (
-                <p className="text-xs text-[#c0392b]">{prefValidationError}</p>
-              )}
               <div className="flex gap-2">
                 <Button
                   onClick={() => {
-                    setPrefValidationError(null);
                     if (page > 0) setPage(p => p - 1);
                   }}
                   className="border border-[#16243d]/20 bg-white text-[#16243d] flex-1"
@@ -871,20 +927,6 @@ export default function SeniorPsychometric() {
                 </Button>
                 <Button
                   onClick={() => {
-                    const pageItems = PREF_ITEMS.slice(
-                      page * PAGE_SIZE,
-                      (page + 1) * PAGE_SIZE
-                    );
-                    const unanswered = pageItems.filter(
-                      i => prefs[i.id] === undefined
-                    );
-                    if (unanswered.length > 0) {
-                      setPrefValidationError(
-                        `Please answer all ${unanswered.length} item(s) on this page before continuing.`
-                      );
-                      return;
-                    }
-                    setPrefValidationError(null);
                     const maxPage =
                       Math.ceil(PREF_ITEMS.length / PAGE_SIZE) - 1;
                     if (page < maxPage) setPage(p => p + 1);
@@ -897,7 +939,10 @@ export default function SeniorPsychometric() {
                     }
                   }}
                   className="bg-[#c9a34e] text-[#16243d] flex-1"
-                  disabled={prefValidationError !== null}
+                  disabled={PREF_ITEMS.slice(
+                    page * PAGE_SIZE,
+                    (page + 1) * PAGE_SIZE
+                  ).some(i => prefs[i.id] === undefined)}
                 >
                   {page < Math.ceil(PREF_ITEMS.length / PAGE_SIZE) - 1
                     ? "Next Page"
@@ -971,15 +1016,15 @@ export default function SeniorPsychometric() {
             <div className="hidden print:flex items-center gap-3 mb-4 border-b border-[#16243d]/20 pb-4">
               <img
                 src="/assets/logo/piq-logo.png"
-                alt="Profound IQ"
+                alt="UniPath Psychometric"
                 className="h-10 w-10"
               />
               <div>
                 <div className="font-bold text-[#16243d]">
-                  Profound IQ Consulting
+                  UniPath Psychometric
                 </div>
                 <div className="text-xs text-[#4a566a]">
-                  Psychometric Assessment Report
+                  UniPath Psychometric Report
                 </div>
               </div>
             </div>
@@ -1001,12 +1046,45 @@ export default function SeniorPsychometric() {
             {/* Executive summary */}
             <div className="rounded-lg border border-[#c9a34e]/30 bg-[#c9a34e]/10 p-4 mb-6">
               <p className="text-sm font-semibold text-[#16243d]">
-                Executive Summary — 3 Key Findings
+                Your Assessment Results
               </p>
               <ul className="mt-1 list-disc pl-5 space-y-1 text-sm text-[#4a566a]">
-                {executiveFindings.map((f, i) => (
-                  <li key={i}>{f}</li>
-                ))}
+                <li>
+                  Overall cognitive score: <strong>{cognitivePct}%</strong> (
+                  {cogScore} of {COGNITIVE_ITEMS.length} correct) — band:{" "}
+                  <strong>{bandLabel}</strong>.
+                </li>
+                <li>
+                  Cognitive strength —{" "}
+                  <strong>{cognitiveStrength.label}</strong> at{" "}
+                  <strong>{cognitiveStrength.pct}%</strong> (
+                  {cognitiveStrength.correct}/{cognitiveStrength.total}{" "}
+                  correct).
+                </li>
+                <li>
+                  Cognitive development priority —{" "}
+                  <strong>{cognitiveWeakness.label}</strong> at{" "}
+                  <strong>{cognitiveWeakness.pct}%</strong> (
+                  {cognitiveWeakness.correct}/{cognitiveWeakness.total}{" "}
+                  correct).
+                </li>
+                <li>
+                  Interest profile — {interestCount} of {INTEREST_ITEMS.length}
+                  areas rated; top domain: <strong>
+                    {topInterestDomain}
+                  </strong>{" "}
+                  (
+                  <strong>
+                    {rankedInterests[0]?.rating?.toFixed(1) || "—"}/5
+                  </strong>{" "}
+                  ).
+                </li>
+                {stemFit > 0 && (
+                  <li>
+                    STEM alignment — <strong>{stemFit}%</strong> across
+                    Mathematics, Technology, Engineering, and Science domains.
+                  </li>
+                )}
               </ul>
             </div>
 
@@ -1057,7 +1135,10 @@ export default function SeniorPsychometric() {
                     {cognitiveStrength.pct}%)
                   </p>
                   <p className="text-sm text-[#4a566a]">
-                    {domainInterpretation[cognitiveStrength.label].application}
+                    {interpretDomain(
+                      cognitiveStrength.label,
+                      cognitiveStrength.pct
+                    )}
                   </p>
                 </div>
                 <div className="rounded-lg border border-[#16243d]/10 p-3 bg-[#f7f3e8]/40">
@@ -1066,7 +1147,10 @@ export default function SeniorPsychometric() {
                     {cognitiveWeakness.pct}%)
                   </p>
                   <p className="text-sm text-[#4a566a]">
-                    {domainInterpretation[cognitiveWeakness.label].improvement}
+                    {interpretDomain(
+                      cognitiveWeakness.label,
+                      cognitiveWeakness.pct
+                    )}
                   </p>
                 </div>
               </div>
@@ -1254,25 +1338,34 @@ export default function SeniorPsychometric() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-lg border border-[#2d6a4f]/30 bg-[#2d6a4f]/10 p-4">
                   <h4 className="font-semibold text-[#2d6a4f] mb-2">
-                    Strengths
+                    Observed Strengths
                   </h4>
                   <ul className="list-disc pl-5 space-y-1 text-sm text-[#4a566a]">
                     <li>
-                      <strong>{cognitiveStrength.label}:</strong>{" "}
-                      {cognitiveStrength.pct}% — your highest-scoring cognitive
+                      <strong>{cognitiveStrength.label}</strong> — scored{" "}
+                      {cognitiveStrength.pct}% ({cognitiveStrength.correct}/
+                      {cognitiveStrength.total} correct), your highest cognitive
                       domain.
                     </li>
                     {topInterestDomain !== "—" && (
                       <li>
-                        <strong>{topInterestDomain} interest:</strong>{" "}
-                        {rankedInterests[0]?.rating?.toFixed(1) || "—"}/5 — your
-                        top-rated interest area.
+                        <strong>{topInterestDomain} interest</strong> — rated{" "}
+                        {rankedInterests[0]?.rating?.toFixed(1) || "—"}/5, your
+                        top-rated interest area across{interestCount} assessed
+                        domains.
                       </li>
                     )}
                     {stemFit >= 50 && (
                       <li>
-                        <strong>STEM alignment:</strong> {stemFit}% fit suggests
-                        compatibility with science and technology pathways.
+                        <strong>STEM alignment — {stemFit}%</strong> across
+                        Mathematics, Technology, Engineering, and Science
+                        interest domains.
+                      </li>
+                    )}
+                    {cognitiveStrength.pct >= 80 && (
+                      <li>
+                        Strong overall cognitive band ({bandLabel}) indicates
+                        readiness for competitive programme placement.
                       </li>
                     )}
                   </ul>
@@ -1283,15 +1376,25 @@ export default function SeniorPsychometric() {
                   </h4>
                   <ul className="list-disc pl-5 space-y-1 text-sm text-[#4a566a]">
                     <li>
-                      <strong>{cognitiveWeakness.label}:</strong>{" "}
-                      {cognitiveWeakness.pct}% — prioritise targeted practice
-                      here.
+                      <strong>{cognitiveWeakness.label}</strong> — scored{" "}
+                      {cognitiveWeakness.pct}% ({cognitiveWeakness.correct}/
+                      {cognitiveWeakness.total} correct), your lowest cognitive
+                      domain. Prioritise targeted practice here.
                     </li>
                     <li>
+                      Overall cognitive score — {cognitivePct}%{" "}
                       {cognitivePct < 60
-                        ? "Overall cognitive score — build reasoning foundations before targeting competitive programmes."
-                        : "Overall cognitive score — continue structured practice to maintain momentum."}
+                        ? "build reasoning foundations before targeting competitive programmes."
+                        : "continue structured practice to maintain momentum."}
                     </li>
+                    {interestCount < INTEREST_ITEMS.length && (
+                      <li>
+                        {INTEREST_ITEMS.length - interestCount} of{" "}
+                        {INTEREST_ITEMS.length} interest areas unrated —
+                        complete remaining ratings for a fuller interest
+                        profile.
+                      </li>
+                    )}
                     {savedSubjects.length === 0 && (
                       <li>
                         No saved subjects — add subjects in your dashboard to
@@ -1453,71 +1556,121 @@ export default function SeniorPsychometric() {
                 Development Plan
               </h3>
               <div className="space-y-4">
-                {[
-                  {
-                    period: "Days 1–30",
-                    focus: "Build foundations",
-                    color: "bg-[#2d6a4f]/20 text-[#2d6a4f]",
-                    actions: [
-                      "Practise numeracy and verbal reasoning daily using past KCSE papers.",
-                      "Focus on " +
-                        cognitiveWeakness.label.toLowerCase() +
-                        " — your development priority.",
-                      "Save 3–5 subjects in your dashboard to enable cluster-point matching.",
-                    ],
-                  },
-                  {
-                    period: "Days 31–60",
-                    focus: "Explore programmes",
-                    color: "bg-[#c9a34e]/20 text-[#c9a34e]",
-                    actions: [
-                      "Research " +
-                        topProgrammes
+                <div className="rounded-lg border border-[#16243d]/10 p-4">
+                  <div className="flex justify-between items-start mb-2">
+                    <span className="font-semibold text-[#16243d]">
+                      Days 1–30
+                    </span>
+                    <span className="text-[10px] font-semibold rounded px-2 py-0.5 bg-[#2d6a4f]/20 text-[#2d6a4f]">
+                      Build Foundations
+                    </span>
+                  </div>
+                  <div className="text-sm text-[#4a566a]">
+                    <div className="flex gap-2 mb-1">
+                      <span className="text-[#c9a34e]">•</span>
+                      <span>
+                        Daily practice on{" "}
+                        {cognitiveWeakness.label.toLowerCase()} — your
+                        development priority ({cognitiveWeakness.pct}%).
+                      </span>
+                    </div>
+                    <div className="flex gap-2 mb-1">
+                      <span className="text-[#c9a34e]">•</span>
+                      <span>
+                        Maintain {cognitiveStrength.label.toLowerCase()} at{" "}
+                        {cognitiveStrength.pct}%.
+                      </span>
+                    </div>
+                    {interestCount < INTEREST_ITEMS.length && (
+                      <div className="flex gap-2 mb-1">
+                        <span className="text-[#c9a34e]">•</span>
+                        <span>
+                          Rate remaining {INTEREST_ITEMS.length - interestCount}{" "}
+                          interest areas for a complete profile.
+                        </span>
+                      </div>
+                    )}
+                    {savedSubjects.length === 0 && (
+                      <div className="flex gap-2 mb-1">
+                        <span className="text-[#c9a34e]">•</span>
+                        <span>
+                          Save 3–5 subjects in your dashboard to enable
+                          cluster-point matching.
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-[#16243d]/10 p-4">
+                  <div className="flex justify-between items-start mb-2">
+                    <span className="font-semibold text-[#16243d]">
+                      Days 31–60
+                    </span>
+                    <span className="text-[10px] font-semibold rounded px-2 py-0.5 bg-[#c9a34e]/20 text-[#c9a34e]">
+                      Explore Programmes
+                    </span>
+                  </div>
+                  <div className="text-sm text-[#4a566a]">
+                    <div className="flex gap-2 mb-1">
+                      <span className="text-[#c9a34e]">•</span>
+                      <span>
+                        Research{" "}
+                        {topProgrammes
                           .slice(0, 3)
                           .map(p => p.name)
-                          .join(", ") +
-                        " and their entry requirements.",
-                      "Attend career talks or open days at institutions offering your top matches.",
-                      "Begin a structured " +
-                        cognitiveStrength.label.toLowerCase() +
-                        " practice routine to maintain your strength.",
-                    ],
-                  },
-                  {
-                    period: "Days 61–90",
-                    focus: "Apply & review",
-                    color: "bg-[#c9a34e]/20 text-[#c9a34e]",
-                    actions: [
-                      "Draft applications for your top 3 programme matches.",
-                      "Retake the cognitive section to track score changes since day 1.",
-                      "Meet a teacher or careers counsellor to review your plan and subject choices.",
-                    ],
-                  },
-                ].map(phase => (
-                  <div
-                    key={phase.period}
-                    className="rounded-lg border border-[#16243d]/10 p-4"
-                  >
-                    <div className="flex justify-between items-start mb-2">
-                      <span className="font-semibold text-[#16243d]">
-                        {phase.period}
-                      </span>
-                      <span
-                        className={`text-[10px] font-semibold rounded px-2 py-0.5 ${phase.color}`}
-                      >
-                        {phase.focus}
+                          .join(", ")}{" "}
+                        and their entry requirements.
                       </span>
                     </div>
-                    <div className="text-sm text-[#4a566a]">
-                      {phase.actions.map((a, j) => (
-                        <div key={j} className="flex gap-2 mb-1">
-                          <span className="text-[#c9a34e]">•</span>
-                          <span>{a}</span>
-                        </div>
-                      ))}
+                    <div className="flex gap-2 mb-1">
+                      <span className="text-[#c9a34e]">•</span>
+                      <span>
+                        Attend open days at institutions offering your top{" "}
+                        {Math.min(3, topProgrammes.length)} programme matches.
+                      </span>
+                    </div>
+                    <div className="flex gap-2 mb-1">
+                      <span className="text-[#c9a34e]">•</span>
+                      <span>
+                        Continue {cognitiveStrength.label.toLowerCase()}{" "}
+                        practice to maintain your strongest domain.
+                      </span>
                     </div>
                   </div>
-                ))}
+                </div>
+                <div className="rounded-lg border border-[#16243d]/10 p-4">
+                  <div className="flex justify-between items-start mb-2">
+                    <span className="font-semibold text-[#16243d]">
+                      Days 61–90
+                    </span>
+                    <span className="text-[10px] font-semibold rounded px-2 py-0.5 bg-[#c9a34e]/20 text-[#c9a34e]">
+                      Apply & Review
+                    </span>
+                  </div>
+                  <div className="text-sm text-[#4a566a]">
+                    <div className="flex gap-2 mb-1">
+                      <span className="text-[#c9a34e]">•</span>
+                      <span>
+                        Draft applications for your top 3 programme matches
+                        based on interest alignment and cognitive readiness.
+                      </span>
+                    </div>
+                    <div className="flex gap-2 mb-1">
+                      <span className="text-[#c9a34e]">•</span>
+                      <span>
+                        Review subject requirements against your saved subjects
+                        before applying.
+                      </span>
+                    </div>
+                    <div className="flex gap-2 mb-1">
+                      <span className="text-[#c9a34e]">•</span>
+                      <span>
+                        Meet a teacher or careers counsellor to review your plan
+                        and subject choices.
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </section>
 

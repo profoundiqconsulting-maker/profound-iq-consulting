@@ -42,8 +42,12 @@ import { paystackRequest } from "./_core/paystack";
 import { reconcileStalePendingPayments } from "./paymentReconciliationJob";
 
 const PUBLIC_SITE_ORIGIN = PUBLISHED_SITE_ORIGIN;
-import { eq } from "drizzle-orm";
-import { conversations } from "../drizzle/schema";
+import { eq, and, asc } from "drizzle-orm";
+import {
+  conversations,
+  unipathMilestones,
+  unipathMilestonePayments,
+} from "../drizzle/schema";
 import {
   getAssessmentAttempt,
   createAssessmentAttempt,
@@ -1116,8 +1120,7 @@ export const appRouter = router({
         const sessionExpiry = hasNonExpiringSession
           ? null
           : new Date(
-              Date.now() +
-                (input.trustDevice ? 365 : 1) * 24 * 60 * 60 * 1000
+              Date.now() + (input.trustDevice ? 365 : 1) * 24 * 60 * 60 * 1000
             );
         await createUserSession({
           openId: user.openId,
@@ -1394,13 +1397,7 @@ export const appRouter = router({
       .input(
         z.object({
           name: z.string().trim().min(2).max(160),
-          phone: z
-            .string()
-            .trim()
-            .min(7)
-            .max(32)
-            .nullable()
-            .optional(),
+          phone: z.string().trim().min(7).max(32).nullable().optional(),
           timezone: z
             .string()
             .regex(
@@ -1449,7 +1446,8 @@ export const appRouter = router({
           if (existing && existing.openId !== ctx.user.openId)
             throw new TRPCError({
               code: "CONFLICT",
-              message: "That phone number is already connected to another account.",
+              message:
+                "That phone number is already connected to another account.",
             });
         }
         return updateUserProfile(ctx.user.openId, { ...input, phone });
@@ -1474,9 +1472,12 @@ export const appRouter = router({
         const name = `${input.firstName} ${input.lastName}`.trim();
 
         const learningGoals: string[] = [];
-        if (input.qualification) learningGoals.push(`qualification:${input.qualification}`);
-        if (input.fieldOfStudy) learningGoals.push(`field:${input.fieldOfStudy}`);
-        if (input.institution) learningGoals.push(`institution:${input.institution}`);
+        if (input.qualification)
+          learningGoals.push(`qualification:${input.qualification}`);
+        if (input.fieldOfStudy)
+          learningGoals.push(`field:${input.fieldOfStudy}`);
+        if (input.institution)
+          learningGoals.push(`institution:${input.institution}`);
         if (input.gradYear) learningGoals.push(`gradYear:${input.gradYear}`);
         if (input.city) learningGoals.push(`city:${input.city}`);
         if (input.country) learningGoals.push(`country:${input.country}`);
@@ -2102,6 +2103,195 @@ export const appRouter = router({
       .mutation(({ ctx, input }) =>
         removeAssessmentRoadmapItem(ctx.user.openId, input.courseSlug)
       ),
+  }),
+  unipath: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Database is not available");
+      const milestones = await db
+        .select()
+        .from(unipathMilestones)
+        .where(eq(unipathMilestones.userOpenId, ctx.user.openId))
+        .orderBy(asc(unipathMilestones.milestone));
+      return milestones;
+    }),
+    getState: protectedProcedure.query(async ({ ctx }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Database is not available");
+      const milestones = await db
+        .select()
+        .from(unipathMilestones)
+        .where(eq(unipathMilestones.userOpenId, ctx.user.openId))
+        .orderBy(asc(unipathMilestones.milestone));
+      const firstLocked = milestones.find(m => m.status === "locked");
+      const nextAvailable = firstLocked
+        ? firstLocked.milestone
+        : milestones.length > 0
+          ? Math.min(milestones[milestones.length - 1].milestone + 1, 7)
+          : 1;
+      return { milestones, nextAvailable, firstLocked };
+    }),
+    initializePayment: protectedProcedure
+      .input(
+        z.object({
+          milestone: z.number().int().min(1).max(7),
+          amountKes: z.number().int().positive(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database is not available");
+        const milestone = input.milestone;
+        const existing = await db
+          .select()
+          .from(unipathMilestones)
+          .where(
+            and(
+              eq(unipathMilestones.userOpenId, ctx.user.openId),
+              eq(unipathMilestones.milestone, milestone)
+            )
+          )
+          .limit(1);
+        if (existing.length > 0 && existing[0].status === "paid")
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Milestone already paid.",
+          });
+        const reference = `UNIPATH-${milestone}-${ctx.user.openId.slice(-8)}-${Date.now()}`;
+        await db.insert(unipathMilestonePayments).values({
+          userOpenId: ctx.user.openId,
+          milestone,
+          amountKes: input.amountKes,
+          paystackReference: reference,
+          paymentStatus: "pending",
+        });
+        const payment = await paystackRequest("/transaction/initialize", {
+          method: "POST",
+          body: JSON.stringify({
+            email: ctx.user.email || "student@unipath.ac.ke",
+            amount: input.amountKes * 100,
+            reference,
+            callback_url: `${PUBLIC_SITE_ORIGIN}/portal/senior/verify-payment?milestone=${milestone}&reference=${reference}`,
+            metadata: {
+              product: "unipath-milestone",
+              milestone,
+              userOpenId: ctx.user.openId,
+            },
+          }),
+        });
+        const data = payment.data as {
+          authorization_url?: string;
+          reference?: string;
+          access_code?: string;
+        };
+        if (!data.authorization_url)
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Could not initialize payment.",
+          });
+        await db
+          .update(unipathMilestonePayments)
+          .set({ initializedAt: new Date() })
+          .where(eq(unipathMilestonePayments.paystackReference, reference));
+        return { authorizationUrl: data.authorization_url, reference };
+      }),
+    verifyPayment: protectedProcedure
+      .input(
+        z.object({
+          milestone: z.number().int().min(1).max(7),
+          reference: z.string().min(10).max(140),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database is not available");
+        const verification = await paystackRequest(
+          `/transaction/verify/${encodeURIComponent(input.reference)}`
+        );
+        const transaction = verification.data as {
+          reference?: string;
+          status?: string;
+          amount?: number;
+          currency?: string;
+        };
+        if (
+          transaction.reference !== input.reference ||
+          transaction.status !== "success" ||
+          transaction.currency !== "KES"
+        )
+          throw new TRPCError({
+            code: "PAYMENT_REQUIRED",
+            message: "Milestone payment could not be verified.",
+          });
+        const amountKes = Math.round((transaction.amount ?? 0) / 100);
+        await db
+          .update(unipathMilestonePayments)
+          .set({
+            paymentStatus: "paid",
+            paidAt: new Date(),
+          })
+          .where(
+            eq(unipathMilestonePayments.paystackReference, input.reference)
+          );
+        await db
+          .insert(unipathMilestones)
+          .values({
+            userOpenId: ctx.user.openId,
+            milestone: input.milestone,
+            status: "paid",
+            paidAt: new Date(),
+            paymentReference: input.reference,
+          })
+          .onDuplicateKeyUpdate({
+            set: {
+              status: "paid",
+              paidAt: new Date(),
+              paymentReference: input.reference,
+              updatedAt: new Date(),
+            },
+          });
+        return {
+          verified: true as const,
+          milestone: input.milestone,
+          amountKes,
+        };
+      }),
+    completeMilestone: protectedProcedure
+      .input(
+        z.object({
+          milestone: z.number().int().min(1).max(7),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database is not available");
+        const milestone = input.milestone;
+        const record = await db
+          .select()
+          .from(unipathMilestones)
+          .where(
+            and(
+              eq(unipathMilestones.userOpenId, ctx.user.openId),
+              eq(unipathMilestones.milestone, milestone)
+            )
+          )
+          .limit(1);
+        if (record.length === 0 || record[0].status !== "paid")
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Milestone must be paid before completion.",
+          });
+        await db
+          .update(unipathMilestones)
+          .set({ status: "completed", completedAt: new Date() })
+          .where(
+            and(
+              eq(unipathMilestones.userOpenId, ctx.user.openId),
+              eq(unipathMilestones.milestone, milestone)
+            )
+          );
+        return { completed: true as const, milestone };
+      }),
   }),
   course: router({
     verifyCertificate: publicProcedure
@@ -5094,11 +5284,10 @@ export const appRouter = router({
 
       // Assessment reports
       try {
-        const assessmentAttempts =
-          await listAssessmentAttemptsForAdmin({
-            paymentStatus: "paid",
-            limit: 500,
-          });
+        const assessmentAttempts = await listAssessmentAttemptsForAdmin({
+          paymentStatus: "paid",
+          limit: 500,
+        });
         for (const attempt of assessmentAttempts) {
           try {
             await renderAssessmentReportPdf({
@@ -5106,8 +5295,8 @@ export const appRouter = router({
               participantName: attempt.name,
               email: attempt.email,
               createdAt: attempt.createdAt,
-              report: attempt.report as import("../shared/assessment")
-                .AssessmentReport,
+              report:
+                attempt.report as import("../shared/assessment").AssessmentReport,
             });
           } catch (error) {
             errors.push(
@@ -5133,11 +5322,10 @@ export const appRouter = router({
 
       // CareerPath reports
       try {
-        const careerPathAttempts =
-          await listCareerPathAttemptsForAdmin({
-            paymentStatus: "paid",
-            limit: 500,
-          });
+        const careerPathAttempts = await listCareerPathAttemptsForAdmin({
+          paymentStatus: "paid",
+          limit: 500,
+        });
         for (const attempt of careerPathAttempts) {
           try {
             await renderCareerPathReportPdf({
@@ -5145,8 +5333,8 @@ export const appRouter = router({
               participantName: attempt.name,
               email: attempt.email,
               createdAt: attempt.createdAt,
-              report: attempt.report as import("../shared/careerPath")
-                .CareerPathReport,
+              report:
+                attempt.report as import("../shared/careerPath").CareerPathReport,
             });
           } catch (error) {
             errors.push(
@@ -5172,11 +5360,10 @@ export const appRouter = router({
 
       // Psychometric reports
       try {
-        const psychometricAttempts =
-          await listPsychometricAttemptsForAdmin({
-            paymentStatus: "paid",
-            limit: 500,
-          });
+        const psychometricAttempts = await listPsychometricAttemptsForAdmin({
+          paymentStatus: "paid",
+          limit: 500,
+        });
         for (const attempt of psychometricAttempts) {
           try {
             await renderPsychometricReportPdf({
@@ -5184,8 +5371,8 @@ export const appRouter = router({
               participantName: attempt.name,
               email: attempt.email,
               createdAt: attempt.createdAt,
-              report: attempt.report as import("../shared/psychometrics")
-                .PsychometricReport,
+              report:
+                attempt.report as import("../shared/psychometrics").PsychometricReport,
               verificationUrl: `https://example.com/verify/psychometric?reference=${attempt.paystackReference ?? attempt.id}`,
             });
           } catch (error) {
@@ -7844,6 +8031,37 @@ export const appRouter = router({
         });
       return listPsychometricAttemptsByEmail(ctx.user.email);
     }),
+    saveAssessment: protectedProcedure
+      .input(
+        z.object({
+          testSlug: z.string().min(1).max(120),
+          name: z.string().trim().min(2).max(160),
+          answers: z.any(),
+          report: z.any(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        if (!ctx.user.email)
+          throw new TRPCError({
+            code: "PRECONDITION_FAILED",
+            message: "A verified account email is required.",
+          });
+        const attemptId = await createPsychometricAttempt({
+          testSlug: input.testSlug,
+          name: input.name,
+          email: ctx.user.email,
+          answers: input.answers,
+          consentedAt: new Date(),
+        });
+        await markPsychometricPaid(attemptId, input.report);
+        await recordAnalyticsEvent({
+          eventName: "assessment_completed",
+          attemptId,
+          metadata: { product: input.testSlug },
+          userOpenId: ctx.user.openId,
+        });
+        return { attemptId };
+      }),
     recommendations: publicProcedure
       .input(z.object({ testSlug: z.string().min(1).max(120) }))
       .query(({ input }) =>
@@ -8800,7 +9018,8 @@ export const appRouter = router({
         if (
           !attempt ||
           !ctx.user.email ||
-          attempt.email.trim().toLowerCase() !== ctx.user.email.trim().toLowerCase() ||
+          attempt.email.trim().toLowerCase() !==
+            ctx.user.email.trim().toLowerCase() ||
           attempt.paymentStatus !== "paid" ||
           !attempt.report
         )
@@ -8832,7 +9051,8 @@ export const appRouter = router({
         if (
           !attempt ||
           !ctx.user.email ||
-          attempt.email.trim().toLowerCase() !== ctx.user.email.trim().toLowerCase() ||
+          attempt.email.trim().toLowerCase() !==
+            ctx.user.email.trim().toLowerCase() ||
           attempt.paymentStatus !== "paid" ||
           !attempt.report
         )
@@ -8887,7 +9107,8 @@ export const appRouter = router({
         if (
           !attempt ||
           !ctx.user.email ||
-          attempt.email.trim().toLowerCase() !== ctx.user.email.trim().toLowerCase() ||
+          attempt.email.trim().toLowerCase() !==
+            ctx.user.email.trim().toLowerCase() ||
           attempt.paymentStatus !== "paid" ||
           !attempt.report
         )
@@ -8989,9 +9210,21 @@ export const appRouter = router({
       portals: [
         { id: "junior", label: "Junior School", signupGroup: "student" },
         { id: "senior", label: "Senior School", signupGroup: "student" },
-        { id: "tertiary", label: "Tertiary / University", signupGroup: "student" },
-        { id: "professional", label: "Professional", signupGroup: "professional" },
-        { id: "organisation", label: "Organisation", signupGroup: "organisation" },
+        {
+          id: "tertiary",
+          label: "Tertiary / University",
+          signupGroup: "student",
+        },
+        {
+          id: "professional",
+          label: "Professional",
+          signupGroup: "professional",
+        },
+        {
+          id: "organisation",
+          label: "Organisation",
+          signupGroup: "organisation",
+        },
       ],
     })),
     myPortal: protectedProcedure.query(async ({ ctx }) => {

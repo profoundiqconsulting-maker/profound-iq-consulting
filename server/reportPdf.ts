@@ -39,7 +39,11 @@ const PAGE_CONTENT_BOTTOM = 720;
  * y plus the estimated needed height would run past the content bottom.
  * Otherwise returns y unchanged. Call before every drawing operation that
  * could overflow the page. */
-function ensurePageSpace(doc: PDFKit.PDFDocument, y: number, neededHeight = 0): number {
+function ensurePageSpace(
+  doc: PDFKit.PDFDocument,
+  y: number,
+  neededHeight = 0
+): number {
   if (y + neededHeight > PAGE_CONTENT_BOTTOM) {
     addFooter(doc);
     doc.addPage();
@@ -683,11 +687,10 @@ export async function renderAssessmentReportPdf(
   const reflectionPoints =
     input.report.reflectionPoints?.length > 0
       ? input.report.reflectionPoints
-      : input.report.dimensions.flatMap((dimension) =>
-          getDimensionReflectionPoints(dimension),
+      : input.report.dimensions.flatMap(dimension =>
+          getDimensionReflectionPoints(dimension)
         );
-  y =
-    writeBullets(doc, reflectionPoints.slice(0, 4), y, 9.5, NAVY) + 12;
+  y = writeBullets(doc, reflectionPoints.slice(0, 4), y, 9.5, NAVY) + 12;
 
   // Important context
   y = ensurePageSpace(doc, y, 20);
@@ -1544,7 +1547,12 @@ export async function renderPsychometricReportPdf(
       .fillColor(MUTED)
       .font("Helvetica")
       .fontSize(9.5)
-      .text(input.email, 52, 223);
+      .text(`${input.email}  ·  Ref: PIQ-PSY-${input.attemptId}`, 52, 223);
+  doc
+    .fillColor(MUTED)
+    .font("Helvetica")
+    .fontSize(9.5)
+    .text(`${input.report.title}  ·  ${formatDate(input.createdAt)}`, 52, 236);
   doc.strokeColor(GOLD).lineWidth(2).moveTo(52, 250).lineTo(543, 250).stroke();
   doc
     .fillColor(GOLD)

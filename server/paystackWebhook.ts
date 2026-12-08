@@ -36,7 +36,10 @@ import {
   listCourseEnrollmentState,
   getAdminCertificateSettings,
   createCourseCertificate,
+  getDb,
 } from "./db";
+import { eq } from "drizzle-orm";
+import { unipathMilestones, unipathMilestonePayments } from "../drizzle/schema";
 import {
   emailAssessmentReportIfNeeded,
   emailCareerPathReportIfNeeded,
@@ -399,6 +402,60 @@ async function reconcilePsychometricPayment(event: PaystackEvent) {
   return true;
 }
 
+async function reconcileUnipathPayment(event: PaystackEvent) {
+  const data = event.data;
+  const reference = data?.reference;
+  if (!reference?.startsWith("UNIPATH-")) return false;
+  if (!data || data.status !== "success" || data.currency !== "KES")
+    return false;
+  const db = await getDb();
+  if (!db) return true;
+  const payment = await db
+    .select()
+    .from(unipathMilestonePayments)
+    .where(eq(unipathMilestonePayments.paystackReference, reference))
+    .limit(1);
+  if (!payment.length || payment[0].paymentStatus === "paid") return true;
+  const amountKes = Math.round((data.amount ?? 0) / 100);
+  await db
+    .update(unipathMilestonePayments)
+    .set({ paymentStatus: "paid", paidAt: new Date() })
+    .where(eq(unipathMilestonePayments.paystackReference, reference));
+  await db
+    .insert(unipathMilestones)
+    .values({
+      userOpenId: payment[0].userOpenId,
+      milestone: payment[0].milestone,
+      status: "paid",
+      paidAt: new Date(),
+      paymentReference: reference,
+    })
+    .onDuplicateKeyUpdate({
+      set: {
+        status: "paid",
+        paidAt: new Date(),
+        paymentReference: reference,
+        updatedAt: new Date(),
+      },
+    });
+  try {
+    await recordAnalyticsEvent({
+      eventName: "unipath_milestone_paid",
+      metadata: {
+        product: "unipath-milestone",
+        milestone: payment[0].milestone,
+        currency: "KES",
+        amount: amountKes,
+        source: "webhook",
+      },
+      userOpenId: payment[0].userOpenId,
+    });
+  } catch {
+    // analytics failure is non-fatal
+  }
+  return true;
+}
+
 async function reconcileCareerPathPayment(event: PaystackEvent) {
   const data = event.data;
   const expectedAmountKes = checkoutAmountFromMetadata(
@@ -478,13 +535,17 @@ export function registerPaystackWebhook(app: Express) {
         return res.status(400).json({ received: false });
       }
 
-      const courseHandled = await reconcileCoursePayment(event, event, req);
-      if (!courseHandled) {
-        const assessmentHandled = await reconcileAssessmentPayment(event);
-        if (!assessmentHandled) {
-          const psychometricHandled = await reconcilePsychometricPayment(event);
-          if (!psychometricHandled) {
-            await reconcileCareerPathPayment(event);
+      const unipathHandled = await reconcileUnipathPayment(event);
+      if (!unipathHandled) {
+        const courseHandled = await reconcileCoursePayment(event, event, req);
+        if (!courseHandled) {
+          const assessmentHandled = await reconcileAssessmentPayment(event);
+          if (!assessmentHandled) {
+            const psychometricHandled =
+              await reconcilePsychometricPayment(event);
+            if (!psychometricHandled) {
+              await reconcileCareerPathPayment(event);
+            }
           }
         }
       }
