@@ -4,6 +4,8 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { SeniorMilestoneStepper } from "@/components/SeniorMilestoneStepper";
+import { SeniorAnalyticsDashboard } from "@/components/SeniorAnalyticsDashboard";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { SiteNavigation } from "@/components/SiteNavigation";
@@ -211,153 +213,10 @@ export default function UniPathRoadmap() {
           </div>
         </div>
 
-        {/* Progress bar */}
-        <Card className="mb-6 p-5">
-          <div className="mb-3 flex justify-between text-sm text-[#4a566a]">
-            <span>UniPath Progress</span>
-            <span>
-              {completedCount} of {MILESTONES.length} milestones
-            </span>
-          </div>
-          <Progress value={progressPct} className="h-2" />
-          <div className="mt-2 flex justify-between text-xs text-[#4a566a]">
-            <span>
-              {paidCount} paid &nbsp;•&nbsp; {completedCount} completed
-            </span>
-            <span>Next: Milestone {nextMilestone}</span>
-          </div>
-        </Card>
+        <SeniorMilestoneStepper />
 
-        {/* Milestones grid */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {MILESTONES.map((m, idx) => {
-            const state = milestoneMap.get(m.id);
-            const isLocked = !state || state.status === "locked";
-            const isPaid = state?.status === "paid";
-            const isCompleted = state?.status === "completed";
-            const isCurrent = m.id === nextMilestone && !isCompleted;
-            const previousCompleted = allPreviousCompleted(m.id);
-            const accessible = canAccess(m.id) || previousCompleted;
-
-            return (
-              <Card
-                key={m.id}
-                className={`p-5 rounded-xl border transition-all ${
-                  isCompleted
-                    ? "border-[#2d6a4f] bg-[#2d6a4f]/10"
-                    : isCurrent
-                      ? "border-[#c9a34e] bg-[#c9a34e]/10"
-                      : isLocked
-                        ? "border-[#16243d]/10 bg-white/50"
-                        : "border-[#16243d]/10"
-                }`}
-              >
-                <div className="flex items-center gap-3 mb-3">
-                  <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-full ${
-                      isCompleted
-                        ? "bg-[#2d6a4f] text-white"
-                        : isCurrent
-                          ? "bg-[#c9a34e] text-[#16243d]"
-                          : isLocked
-                            ? "bg-[#16243d]/10 text-[#16243d]"
-                            : "bg-[#16243d]/10 text-[#16243d]"
-                    }`}
-                  >
-                    {isCompleted ? (
-                      <CheckCircle2 className="h-5 w-5" />
-                    ) : (
-                      <m.icon className="h-5 w-5" />
-                    )}
-                  </div>
-                  <span
-                    className={`text-xs font-semibold tracking-wider ${
-                      isCompleted
-                        ? "text-[#2d6a4f]"
-                        : isLocked
-                          ? "text-[#4a566a]"
-                          : "text-[#16243d]"
-                    }`}
-                  >
-                    MILESTONE {m.id}
-                  </span>
-                </div>
-                <h3
-                  className={`font-bold text-lg mb-1 ${
-                    isCompleted ? "text-[#2d6a4f]" : "text-[#16243d]"
-                  }`}
-                >
-                  {m.title}
-                </h3>
-                <p className="text-xs text-[#4a566a] mb-3">{m.subtitle}</p>
-                <p className="text-sm text-[#4a566a] mb-4 line-clamp-2">
-                  {m.description}
-                </p>
-                <div className="mt-auto pt-4 space-y-2">
-                  {isCompleted ? (
-                    <Badge className="w-full" variant="default">
-                      ✅ Completed
-                    </Badge>
-                  ) : isPaid ? (
-                    <Button
-                      onClick={() => {
-                        window.location.href = m.route;
-                      }}
-                      disabled={!previousCompleted}
-                      className="w-full text-sm bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e]"
-                    >
-                      {previousCompleted
-                        ? "Continue"
-                        : "Complete previous first"}
-                    </Button>
-                  ) : isLocked || !accessible ? (
-                    <Button
-                      variant="outline"
-                      disabled
-                      className="w-full text-sm"
-                    >
-                      🔒 {m.lockedReason}
-                    </Button>
-                  ) : (
-                    <Button
-                      onClick={() => {
-                        window.location.href = m.route;
-                      }}
-                      className={`w-full text-sm ${
-                        m.priceKes > 0
-                          ? "bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e]"
-                          : "bg-[#16243d] text-white hover:bg-[#0f1a33]"
-                      }`}
-                    >
-                      {m.priceKes > 0
-                        ? `Pay KES ${m.priceKes} & Start`
-                        : "Start"}
-                    </Button>
-                  )}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-
-        {/* Footer note */}
-        <div className="mt-8 p-4 rounded-lg border border-[#16243d]/10 bg-[#f7f3e8]/30 text-sm text-[#4a566a]">
-          <p className="font-semibold text-[#16243d] mb-1">How it works</p>
-          <p className="mb-2">
-            Milestones unlock sequentially. Complete and pay for each milestone
-            before the next one becomes available. Your progress is saved
-            automatically.
-          </p>
-          {nextMilestone <= MILESTONES.length && (
-            <p>
-              <strong>Next step:</strong> {MILESTONES[nextMilestone - 1].title}
-              {MILESTONES[nextMilestone - 1].priceKes > 0
-                ? ` (KES ${MILESTONES[nextMilestone - 1].priceKes} payment required)`
-                : ""}
-              .
-            </p>
-          )}
-        </div>
+        {/* Dashboard */}
+        <SeniorAnalyticsDashboard />
       </main>
     </div>
   );

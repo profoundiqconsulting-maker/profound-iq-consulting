@@ -1,9 +1,9 @@
 /* Profound IQ — Senior Portal Subject Matcher (KUCCPS Clusters 1-18, grouped subjects) */
 import { useState, useEffect } from "react";
-import { SiteNavigation } from "@/components/SiteNavigation";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 const SUBJECT_GROUPS: { group: string; subjects: string[] }[] = [
   { group: "Group I — Languages & Maths (Core)", subjects: ["English", "Kiswahili", "Mathematics A", "Mathematics B"] },
@@ -230,7 +230,6 @@ export default function SeniorSubjectMatcher() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
-      <SiteNavigation variant="public" />
       <main className="container mx-auto px-4 py-8 sm:px-6">
         <h1 className="text-3xl font-bold text-[#16243d]">📚 Subject Matcher — KUCCPS Clusters 1–18</h1>
         <p className="mt-2 text-[#4a566a]">
@@ -324,6 +323,23 @@ export default function SeniorSubjectMatcher() {
             </ul>
           </Card>
         )}
+
+        <nav
+          className="mt-8 flex items-center justify-between border-t border-[#16243d]/10 pt-6"
+          aria-label="Roadmap milestone navigation"
+        >
+          <Link
+            href="/portal/senior/cluster-points"
+            className="inline-flex items-center gap-2 text-sm text-[#4a566a] hover:text-[#16243d] hover:underline transition-colors"
+          >
+            <ArrowRight className="h-4 w-4 rotate-180" /> Back: Milestone 2 · Cluster Points
+          </Link>
+          <Button asChild className="bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e]">
+            <Link href="/portal/senior/psychometric">
+              Next: Milestone 4 · Psychometric <ArrowRight className="h-4 w-4 ml-1" />
+            </Link>
+          </Button>
+        </nav>
       </main>
     </div>
   );

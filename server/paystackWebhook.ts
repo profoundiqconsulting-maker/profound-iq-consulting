@@ -37,6 +37,9 @@ import {
   getAdminCertificateSettings,
   createCourseCertificate,
   getDb,
+  getPreUniMentorshipPaymentStageByReference,
+  updatePreUniMentorshipPaymentStageStatus,
+  getPreUniMentorshipEnrollmentById,
 } from "./db";
 import { eq } from "drizzle-orm";
 import { unipathMilestones, unipathMilestonePayments } from "../drizzle/schema";
@@ -277,6 +280,44 @@ async function reconcileCoursePayment(
     errorMessage: reason,
   });
   await markCoursePaymentEventProcessed(eventId, reason);
+  return true;
+}
+
+async function reconcilePreUniMentorshipPayment(event: PaystackEvent) {
+  const data = event.data;
+  const reference = data?.reference;
+  if (!reference?.startsWith("piq-preuni-")) return false;
+  if (!data || data.status !== "success" || data.currency !== "KES") return false;
+
+  const stage = await getPreUniMentorshipPaymentStageByReference(reference);
+  if (!stage) return true;
+  if (stage.paymentStatus === "paid") return true;
+
+  const amountKes = Math.round((data.amount ?? 0) / 100);
+  if (amountKes !== stage.amountKes) return false;
+
+  await updatePreUniMentorshipPaymentStageStatus(stage.id, {
+    status: "paid",
+    paid: true,
+  });
+
+  try {
+    const enrollment = await getPreUniMentorshipEnrollmentById(stage.enrollmentId);
+    await recordAnalyticsEvent({
+      eventName: "pre_uni_mentorship_payment_completed",
+      metadata: {
+        product: "pre_uni_mentorship_stage",
+        stage: stage.stage,
+        currency: "KES",
+        amount: amountKes,
+        source: "webhook",
+      },
+      userOpenId: enrollment?.userOpenId,
+    });
+  } catch {
+    // analytics failure is non-fatal
+  }
+
   return true;
 }
 
@@ -537,14 +578,17 @@ export function registerPaystackWebhook(app: Express) {
 
       const unipathHandled = await reconcileUnipathPayment(event);
       if (!unipathHandled) {
-        const courseHandled = await reconcileCoursePayment(event, event, req);
-        if (!courseHandled) {
-          const assessmentHandled = await reconcileAssessmentPayment(event);
-          if (!assessmentHandled) {
-            const psychometricHandled =
-              await reconcilePsychometricPayment(event);
-            if (!psychometricHandled) {
-              await reconcileCareerPathPayment(event);
+        const preUniHandled = await reconcilePreUniMentorshipPayment(event);
+        if (!preUniHandled) {
+          const courseHandled = await reconcileCoursePayment(event, event, req);
+          if (!courseHandled) {
+            const assessmentHandled = await reconcileAssessmentPayment(event);
+            if (!assessmentHandled) {
+              const psychometricHandled =
+                await reconcilePsychometricPayment(event);
+              if (!psychometricHandled) {
+                await reconcileCareerPathPayment(event);
+              }
             }
           }
         }

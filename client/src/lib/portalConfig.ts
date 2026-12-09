@@ -54,7 +54,6 @@ export const PORTAL_CONFIG: Record<PortalTier, PortalConfig> = {
     routes: [
       { path: "/portal/senior", label: "Dashboard" },
       { path: "/portal/senior/psychometric", label: "Psychometric Assessment" },
-      { path: "/portal/senior/careerpath", label: "CareerPath" },
       { path: "/portal/senior/subject-matcher", label: "Subject Matcher" },
       { path: "/portal/senior/university-match", label: "University Match" },
       { path: "/portal/senior/progress", label: "Progress" },

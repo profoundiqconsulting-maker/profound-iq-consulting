@@ -2,6 +2,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from pathlib import Path
 
 from app.config import get_settings
 from app.database import lifespan_db
@@ -20,9 +23,11 @@ async def lifespan(app: FastAPI):
     async with lifespan_db():
         logger.info(
             "fastapi.starting",
-            environment=settings.environment,
-            host=settings.fastapi_host,
-            port=settings.fastapi_port,
+            extra={
+                "environment": settings.environment,
+                "host": settings.fastapi_host,
+                "port": settings.fastapi_port,
+            },
         )
         yield
     # Shutdown
@@ -71,12 +76,3 @@ app.include_router(api_router, prefix="/api")
 @app.get("/health")
 async def health_check():
     return {"status": "ok", "service": "profound-iq-ai-tutor"}
-
-
-@app.get("/")
-async def root():
-    return {
-        "service": "Profound IQ Consulting AI Tutor API",
-        "version": "0.1.0",
-        "docs": "/docs" if settings.is_development else "disabled in production",
-    }

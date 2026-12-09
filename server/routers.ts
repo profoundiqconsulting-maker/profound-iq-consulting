@@ -1,4 +1,8 @@
 import { COOKIE_NAME } from "@shared/const";
+import PDFDocument from "pdfkit";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { createHash, randomUUID } from "node:crypto";
 import {
   assessmentQuestions,
   ASSESSMENT_PRICE_KES,
@@ -35,6 +39,7 @@ import { PUBLISHED_SITE_ORIGIN } from "../shared/siteOrigin";
 import { checkoutAmountFromMetadata } from "../shared/paymentInit";
 import { createRequire } from "node:module";
 import { aiTutorRouter } from "./ai/router";
+import { getPreUniCourse } from "../shared/preUniversityMentorshipCourse";
 
 const require = createRequire(import.meta.url);
 const cookieNs = require("cookie");
@@ -47,6 +52,12 @@ import {
   conversations,
   unipathMilestones,
   unipathMilestonePayments,
+  preUniMentorshipEnrollments,
+  preUniMentorshipLessonProgress,
+  preUniMentorshipQuizAttempts,
+  preUniMentorshipPaymentStages,
+  preUniMentorshipCertificates,
+  preUniMentorshipUserCertificates,
 } from "../drizzle/schema";
 import {
   getAssessmentAttempt,
@@ -172,6 +183,27 @@ import {
   listMessageNotifications,
   markNotificationRead,
   getUnreadMessageCount,
+  createPreUniMentorshipEnrollment,
+  getPreUniMentorshipEnrollment,
+  getPreUniMentorshipEnrollmentById,
+  updatePreUniMentorshipEnrollment,
+  markPreUniMentorshipLessonComplete,
+  isPreUniMentorshipLessonComplete,
+  isPreUniMentorshipModuleComplete,
+  getPreUniMentorshipLessonProgress,
+  recordPreUniMentorshipQuizAttempt,
+  getPreUniMentorshipQuizAttempts,
+  getPreUniMentorshipQuizAttempt,
+  createPreUniMentorshipPaymentStages,
+  getPreUniMentorshipPaymentStages,
+  getPreUniMentorshipPaymentStage,
+  setPreUniMentorshipPaymentStageReference,
+  updatePreUniMentorshipPaymentStageStatus,
+  createPreUniMentorshipCertificate,
+  getPreUniMentorshipCertificateByEnrollmentId,
+  findPublicPreUniMentorshipCertificate,
+  savePreUniMentorshipUserCertificate,
+  getPreUniMentorshipUserCertificates,
 } from "./db";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { sdk } from "./_core/sdk";
@@ -475,9 +507,92 @@ function requestSecurityMeta(req: import("express").Request) {
 
 function getIdentifierType(value: string) {
   if (value.includes("@")) return "email";
-  if (/^\\+?\\d/.test(value)) return "phone";
+  if (/^\+?\d/.test(value)) return "phone";
   return "username";
 }
+
+const MILESTONE_NAVY = "#16243d";
+const MILESTONE_GOLD = "#a27e2e";
+const MILESTONE_LOGO_PATH = join(
+  process.cwd(),
+  "client/public/ProfoundIQLogo.png"
+);
+const MILESTONE_PDF_FONT_DIR = "/usr/share/fonts";
+
+function milestonePdfFont(bold = false): string {
+  const candidates = [
+    `${MILESTONE_PDF_FONT_DIR}/opentype/noto/NotoSansCJKsc-${bold ? "Bold" : "Regular"}.otf`,
+    `${MILESTONE_PDF_FONT_DIR}/truetype/noto/NotoSans-${bold ? "Bold" : "Regular"}.ttf`,
+  ];
+  return (
+    candidates.find(candidate => existsSync(candidate)) ??
+    (bold ? "Helvetica-Bold" : "Helvetica")
+  );
+}
+
+async function loadMilestoneBrandLogo(): Promise<Buffer | null> {
+  if (process.env.NODE_ENV === "test") return null;
+  try {
+    if (!existsSync(MILESTONE_LOGO_PATH)) return null;
+    return readFileSync(MILESTONE_LOGO_PATH);
+  } catch {
+    return null;
+  }
+}
+
+const MILESTONE_DETAILS: Record<
+  number,
+  { title: string; subtitle: string; description: string }
+> = {
+  1: {
+    title: "Introduction & Roadmap",
+    subtitle: "Welcome to UniPath",
+    description:
+      "Completed the UniPath introduction and roadmap overview. This milestone covers how the six-step UniPath journey works, what to expect at each step, and how UniPath guides you from senior school to university.",
+  },
+  2: {
+    title: "KUCCPS Cluster Points",
+    subtitle: "Calculate your cluster points",
+    description:
+      "Completed the KUCCPS Cluster Points Calculator. Calculated KCSE cluster points compatible with any exam system and checked which university programmes you qualify for before applying.",
+  },
+  3: {
+    title: "Subject Matcher",
+    subtitle: "Match subjects to programmes",
+    description:
+      "Completed the Subject Matcher. Aligned KCSE subjects with university programmes and career pathways, identifying which subjects strengthen your application and which to prioritise.",
+  },
+  4: {
+    title: "UniPath Psychometric Assessment",
+    subtitle: "Cognitive, interest & preference profile",
+    description:
+      "Completed the UniPath Psychometric Assessment covering cognitive, interest, and preference domains. Generated a personalised psychometric report with strengths, development areas, KUCCPS eligibility, and programme matching.",
+  },
+  5: {
+    title: "University Match",
+    subtitle: "Find your best-fit university",
+    description:
+      "Completed University Matching. Matched to universities and programmes based on cluster points, subjects, interests, and psychometric profile.",
+  },
+  6: {
+    title: "Pre-University Mentorship",
+    subtitle: "Certificate programme",
+    description:
+      "Completed the Pre-University Mentorship Certificate programme covering university life, leadership, interpersonal skills, mental health, communication, careers, and entrepreneurship. KES 3,999 in 3 installments.",
+  },
+  7: {
+    title: "Feedback & Evaluation",
+    subtitle: "Programme feedback",
+    description:
+      "Completed Feedback & Evaluation. Provided programme feedback including ratings, recommendations, improvement suggestions, and testimonial to help shape the UniPath journey for future students.",
+  },
+  8: {
+    title: "Upgrade to Student Portal",
+    subtitle: "University & college access",
+    description:
+      "Upgraded to the University/College Student Portal. Gained continued access to higher education resources, career planning tools, programme tracking, and alumni networking.",
+  },
+};
 
 export const appRouter = router({
   system: systemRouter,
@@ -987,11 +1102,11 @@ export const appRouter = router({
             securityAnswer1Hash: input.securityAnswer1
               ? hashSecurityAnswer(input.securityAnswer1)
               : null,
-            securityQuestion2: input.securityQuestion2 ?? null,
-            securityAnswer2Hash: input.securityAnswer2
-              ? hashSecurityAnswer(input.securityAnswer2)
-              : null,
-          });
+             securityQuestion2: input.securityQuestion2 ?? null,
+             securityAnswer2Hash: input.securityAnswer2
+               ? hashSecurityAnswer(input.securityAnswer2)
+               : null,
+           });
         } catch (error) {
           const raw = error instanceof Error ? error : new Error(String(error));
           let code: string | undefined;
@@ -2127,14 +2242,14 @@ export const appRouter = router({
       const nextAvailable = firstLocked
         ? firstLocked.milestone
         : milestones.length > 0
-          ? Math.min(milestones[milestones.length - 1].milestone + 1, 7)
+          ? Math.min(milestones[milestones.length - 1].milestone + 1, 8)
           : 1;
       return { milestones, nextAvailable, firstLocked };
     }),
     initializePayment: protectedProcedure
       .input(
         z.object({
-          milestone: z.number().int().min(1).max(7),
+          milestone: z.number().int().min(1).max(8),
           amountKes: z.number().int().positive(),
         })
       )
@@ -2158,13 +2273,15 @@ export const appRouter = router({
             message: "Milestone already paid.",
           });
         const reference = `UNIPATH-${milestone}-${ctx.user.openId.slice(-8)}-${Date.now()}`;
-        await db.insert(unipathMilestonePayments).values({
-          userOpenId: ctx.user.openId,
-          milestone,
-          amountKes: input.amountKes,
-          paystackReference: reference,
-          paymentStatus: "pending",
-        });
+         await db.insert(unipathMilestonePayments).values({
+           userOpenId: ctx.user.openId,
+           milestone,
+           amountKes: input.amountKes,
+           paystackReference: reference,
+           paymentStatus: "pending",
+         }).onDuplicateKeyUpdate({
+           set: { paystackReference: reference, paymentStatus: "pending", initializedAt: new Date() },
+         });
         const payment = await paystackRequest("/transaction/initialize", {
           method: "POST",
           body: JSON.stringify({
@@ -2198,7 +2315,7 @@ export const appRouter = router({
     verifyPayment: protectedProcedure
       .input(
         z.object({
-          milestone: z.number().int().min(1).max(7),
+          milestone: z.number().int().min(1).max(8),
           reference: z.string().min(10).max(140),
         })
       )
@@ -2259,7 +2376,7 @@ export const appRouter = router({
     completeMilestone: protectedProcedure
       .input(
         z.object({
-          milestone: z.number().int().min(1).max(7),
+          milestone: z.number().int().min(1).max(8),
         })
       )
       .mutation(async ({ ctx, input }) => {
@@ -2291,6 +2408,267 @@ export const appRouter = router({
             )
           );
         return { completed: true as const, milestone };
+      }),
+    autoCompleteFreeMilestone: protectedProcedure
+      .input(
+        z.object({
+          milestone: z.number().int().min(1).max(8),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database is not available");
+        const milestone = input.milestone;
+        const freeMilestones = new Set([1, 3, 4, 5, 7, 8]);
+        if (!freeMilestones.has(milestone)) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "This milestone requires payment.",
+          });
+        }
+        await db
+          .insert(unipathMilestones)
+          .values({
+            userOpenId: ctx.user.openId,
+            milestone,
+            status: "completed",
+            completedAt: new Date(),
+          })
+          .onDuplicateKeyUpdate({
+            set: {
+              status: "completed",
+              completedAt: new Date(),
+              updatedAt: new Date(),
+            },
+          });
+        return { completed: true as const, milestone };
+      }),
+    downloadReport: protectedProcedure
+      .input(
+        z.object({
+          milestone: z.number().int().min(1).max(8),
+          cluster: z.string().optional(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database is not available");
+        const milestone = input.milestone;
+        const cluster = input.cluster;
+        const record = await db
+          .select()
+          .from(unipathMilestones)
+          .where(
+            and(
+              eq(unipathMilestones.userOpenId, ctx.user.openId),
+              eq(unipathMilestones.milestone, milestone)
+            )
+          )
+          .limit(1);
+        if (record.length === 0)
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Milestone record not found.",
+          });
+        if (record[0].status === "locked")
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Milestone is not yet unlocked.",
+          });
+        const isClusterMatch = milestone === 5 && cluster;
+        const details: {
+          title: string;
+          subtitle: string;
+          description: string;
+        } = isClusterMatch
+          ? {
+              title: `Cluster ${cluster} Programmes`,
+              subtitle: "University Match — Cluster Report",
+              description: `University match report for Cluster ${cluster}, showing all KUCCPS degree programmes mapped to this cluster number. Filter by cluster number to view programmes within this cluster group.`,
+            }
+          : MILESTONE_DETAILS[milestone];
+        if (!details)
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Milestone details not found.",
+          });
+        const brandLogo = await loadMilestoneBrandLogo();
+        const reportId = `PIQ-${details.title.replace(/\s+/g, "").toUpperCase()}-${milestone}-${cluster ? `CL${cluster}` : ""}-${Date.now().toString(36).toUpperCase()}`;
+        const doc = new PDFDocument({
+          size: "A4",
+          compress: false,
+          margins: { top: 52, right: 52, bottom: 52, left: 52 },
+          info: {
+            Title: `Profound IQ — ${details.title} Report`,
+            Author: "Profound IQ Consulting",
+          },
+        });
+        const chunks: Buffer[] = [];
+        doc.on("data", (chunk: Buffer) => chunks.push(chunk));
+        const finished = new Promise<Buffer>((resolve, reject) => {
+          doc.on("end", () => resolve(Buffer.concat(chunks)));
+          doc.on("error", reject);
+        });
+
+        doc.fillColor(MILESTONE_NAVY).rect(0, 0, doc.page.width, 92).fill();
+        if (brandLogo) {
+          try {
+            doc.image(brandLogo, 52, 10, { fit: [116, 72], valign: "center" });
+          } catch {}
+        }
+        const headerX = brandLogo ? 190 : 52;
+        doc
+          .fillColor("#f7f3e8")
+          .font(milestonePdfFont(true))
+          .fontSize(11)
+          .text("PROFOUND IQ CONSULTING", headerX, 16)
+          .font(milestonePdfFont())
+          .fontSize(8)
+          .fillColor("#4a566a")
+          .text("UniPath Senior Portal  |  Milestone Report", headerX, 30)
+          .fillColor(MILESTONE_GOLD)
+          .font(milestonePdfFont(true))
+          .fontSize(8)
+          .text(`Report ID: ${reportId}`, headerX, 42);
+
+        let y = 120;
+        doc
+          .fillColor(MILESTONE_NAVY)
+          .font(milestonePdfFont(true))
+          .fontSize(20)
+          .text(details.title, 52, y);
+        y += 30;
+        doc
+          .fillColor(MILESTONE_GOLD)
+          .font(milestonePdfFont(true))
+          .fontSize(10)
+          .text(details.subtitle, 52, y);
+        y += 20;
+        doc
+          .fillColor("#4a566a")
+          .font(milestonePdfFont())
+          .fontSize(10)
+          .text(details.description, 52, y, { width: 500 });
+        y += 80;
+
+        doc
+          .fillColor(MILESTONE_NAVY)
+          .font(milestonePdfFont(true))
+          .fontSize(12)
+          .text("Milestone Details", 52, y);
+        y += 20;
+        const statusLabel =
+          record[0].status === "completed" ? "Completed" : "Paid";
+        const statusColor =
+          record[0].status === "completed" ? "#2d6a4f" : MILESTONE_GOLD;
+        doc
+          .fillColor("#4a566a")
+          .font(milestonePdfFont())
+          .fontSize(9)
+          .text("Milestone Number:", 52, y);
+        doc
+          .fillColor(MILESTONE_NAVY)
+          .font(milestonePdfFont(true))
+          .fontSize(9)
+          .text(String(milestone), 180, y);
+        y += 16;
+        doc
+          .fillColor("#4a566a")
+          .font(milestonePdfFont())
+          .fontSize(9)
+          .text("Status:", 52, y);
+        doc
+          .fillColor(statusColor)
+          .font(milestonePdfFont(true))
+          .fontSize(9)
+          .text(statusLabel, 180, y);
+        y += 16;
+        doc
+          .fillColor("#4a566a")
+          .font(milestonePdfFont())
+          .fontSize(9)
+          .text("Issue Date:", 52, y);
+        const issueDate =
+          record[0].completedAt ?? record[0].paidAt ?? record[0].createdAt;
+        doc
+          .fillColor(MILESTONE_NAVY)
+          .font(milestonePdfFont(true))
+          .fontSize(9)
+          .text(new Date(issueDate).toLocaleDateString(), 180, y);
+        y += 40;
+
+        doc
+          .fillColor(MILESTONE_NAVY)
+          .font(milestonePdfFont(true))
+          .fontSize(12)
+          .text("Programme Information", 52, y);
+        y += 20;
+        doc
+          .fillColor("#4a566a")
+          .font(milestonePdfFont())
+          .fontSize(9)
+          .text("Portal:", 52, y);
+        doc
+          .fillColor(MILESTONE_NAVY)
+          .font(milestonePdfFont(true))
+          .fontSize(9)
+          .text("Senior Portal — UniPath", 180, y);
+        y += 16;
+        doc
+          .fillColor("#4a566a")
+          .font(milestonePdfFont())
+          .fontSize(9)
+          .text("Participant:", 52, y);
+        doc
+          .fillColor(MILESTONE_NAVY)
+          .font(milestonePdfFont(true))
+          .fontSize(9)
+          .text(ctx.user.name || "Student", 180, y);
+        y += 16;
+        doc
+          .fillColor("#4a566a")
+          .font(milestonePdfFont())
+          .fontSize(9)
+          .text("Email:", 52, y);
+        doc
+          .fillColor(MILESTONE_NAVY)
+          .font(milestonePdfFont(true))
+          .fontSize(9)
+          .text(ctx.user.email || "Email not provided", 180, y);
+        y += 50;
+
+        doc
+          .fillColor("#999999")
+          .font(milestonePdfFont())
+          .fontSize(7)
+          .text(
+            "Profound IQ Consulting — UniPath Milestone Report",
+            52,
+            doc.page.height - 60
+          );
+        doc
+          .fillColor("#999999")
+          .font(milestonePdfFont())
+          .fontSize(7)
+          .text(
+            `Generated on ${new Date().toLocaleDateString()}`,
+            52,
+            doc.page.height - 50
+          );
+
+        doc.end();
+        const pdfBuffer = await finished;
+        await recordAnalyticsEvent({
+          eventName: "milestone_report_downloaded",
+          userOpenId: ctx.user.openId,
+          metadata: { milestone, reportId },
+        });
+        return {
+          filename: `profound-iq-milestone-${milestone}-${Date.now()}.pdf`,
+          contentType: "application/pdf",
+          data: pdfBuffer.toString("base64"),
+          reportId,
+        };
       }),
   }),
   course: router({
@@ -3807,6 +4185,601 @@ export const appRouter = router({
           status: "pending" as const,
         };
       }),
+  }),
+  preUniMentorship: router({
+    state: protectedProcedure.query(async ({ ctx }) => {
+      const enrollment = await getPreUniMentorshipEnrollment(ctx.user.openId);
+      if (!enrollment) return { enrolled: false as const };
+      
+      const progress = await getPreUniMentorshipLessonProgress(enrollment.id);
+      const completedLessons = new Set(progress.map(p => p.lessonId));
+      const quizAttempts = await getPreUniMentorshipQuizAttempts(enrollment.id);
+      const passedQuizzes = new Set(quizAttempts.filter(q => q.passed).map(q => q.moduleIndex));
+      const paymentStages = await getPreUniMentorshipPaymentStages(enrollment.id);
+      const certificate = await getPreUniMentorshipCertificateByEnrollmentId(enrollment.id);
+      const userCertificates = await getPreUniMentorshipUserCertificates(ctx.user.openId);
+      
+      // Determine next available lesson
+      const course = await import("../shared/preUniversityMentorshipCourse").then(m => m.getPreUniCourse());
+      let nextLesson: { moduleIndex: number; lessonIndex: number; lessonId: string } | null = null;
+      let allComplete = true;
+      
+      for (let mi = 0; mi < course.modules.length; mi++) {
+        const module = course.modules[mi];
+        const moduleUnlocked = paymentStages.some(stage => 
+          stage.paymentStatus === "paid" && stage.unlockedModule >= mi
+        ) || mi === 0; // Module 0 (first module) is free
+        
+        if (!moduleUnlocked) continue;
+        
+        for (let li = 0; li < module.lessons.length; li++) {
+          const lesson = module.lessons[li];
+          const isComplete = completedLessons.has(lesson.id);
+          
+          if (!isComplete && !nextLesson) {
+            nextLesson = { moduleIndex: mi, lessonIndex: li, lessonId: lesson.id };
+          }
+          if (!isComplete) allComplete = false;
+        }
+      }
+      
+      // Check if all modules are complete and all quizzes passed
+      const allModulesComplete = course.modules.every((_, mi) => 
+        enrollment.completedModules?.includes(mi)
+      );
+      const allQuizzesPassed = course.modules.every((_, mi) => 
+        passedQuizzes.has(mi)
+      );
+      
+      return {
+        enrolled: true as const,
+        enrollment,
+        progress: {
+          completedLessons: Array.from(completedLessons),
+          completedModules: enrollment.completedModules ?? [],
+          passedQuizModules: Array.from(passedQuizzes),
+        },
+        paymentStages: paymentStages.map(s => ({
+          stage: s.stage,
+          amountKes: s.amountKes,
+          paymentStatus: s.paymentStatus,
+          unlockedModule: s.unlockedModule,
+          paidAt: s.paidAt,
+        })),
+        nextLesson,
+        allComplete: allModulesComplete && allQuizzesPassed,
+        certificate: certificate ? {
+          certificateNumber: certificate.certificateNumber,
+          fileUrl: certificate.fileUrl,
+          createdAt: certificate.createdAt,
+        } : null,
+        savedCertificates: userCertificates.map(uc => ({
+          certificateNumber: uc.certificate.certificateNumber,
+          fileUrl: uc.certificate.fileUrl,
+          savedAt: uc.savedAt,
+        })),
+      };
+    }),
+    
+    enroll: protectedProcedure.mutation(async ({ ctx }) => {
+      const existing = await getPreUniMentorshipEnrollment(ctx.user.openId);
+      if (existing) {
+        return { enrollmentId: existing.id, alreadyEnrolled: true as const };
+      }
+      
+      if (!ctx.user.email || !ctx.user.name) {
+        throw new TRPCError({ 
+          code: "BAD_REQUEST", 
+          message: "User email and name are required for enrollment." 
+        });
+      }
+      
+      const enrollmentId = await createPreUniMentorshipEnrollment({
+        userOpenId: ctx.user.openId,
+        email: ctx.user.email,
+        name: ctx.user.name,
+      });
+      
+      return { enrollmentId, alreadyEnrolled: false as const };
+    }),
+    
+    getLesson: protectedProcedure
+      .input(
+        z.object({
+          moduleIndex: z.number().int().min(0).max(6),
+          lessonIndex: z.number().int().min(0).max(6),
+        })
+      )
+      .query(async ({ ctx, input }) => {
+        const enrollment = await getPreUniMentorshipEnrollment(ctx.user.openId);
+        if (!enrollment) throw new TRPCError({ code: "NOT_FOUND", message: "Not enrolled in the course." });
+        
+        const course = await import("../shared/preUniversityMentorshipCourse").then(m => m.getPreUniCourse());
+        const module = course.modules[input.moduleIndex];
+        if (!module) throw new TRPCError({ code: "NOT_FOUND", message: "Module not found." });
+        const lesson = module.lessons[input.lessonIndex];
+        if (!lesson) throw new TRPCError({ code: "NOT_FOUND", message: "Lesson not found." });
+        
+        // Check if lesson is accessible
+        const paymentStages = await getPreUniMentorshipPaymentStages(enrollment.id);
+        const moduleUnlocked = paymentStages.some(stage => 
+          stage.paymentStatus === "paid" && stage.unlockedModule >= input.moduleIndex
+        ) || input.moduleIndex === 0;
+        
+        if (!moduleUnlocked) {
+          throw new TRPCError({ 
+            code: "PAYMENT_REQUIRED", 
+            message: `Complete payment stage to unlock module ${input.moduleIndex + 1}.` 
+          });
+        }
+        
+        // Check if previous lesson is complete (sequential access)
+        if (input.lessonIndex > 0) {
+          const prevLesson = module.lessons[input.lessonIndex - 1];
+          const isPrevComplete = await isPreUniMentorshipLessonComplete(enrollment.id, prevLesson.id);
+          if (!isPrevComplete) {
+            throw new TRPCError({ 
+              code: "PRECONDITION_FAILED", 
+              message: "Complete the previous lesson before accessing this one." 
+            });
+          }
+        } else if (input.moduleIndex > 0) {
+          // Check if previous module is complete
+          const prevModuleComplete = enrollment.completedModules?.includes(input.moduleIndex - 1);
+          if (!prevModuleComplete) {
+            throw new TRPCError({ 
+              code: "PRECONDITION_FAILED", 
+              message: "Complete the previous module before starting this one." 
+            });
+          }
+        }
+        
+        const isComplete = await isPreUniMentorshipLessonComplete(enrollment.id, lesson.id);
+        const reflection = await getPreUniMentorshipLessonProgress(enrollment.id).then(
+          progress => progress.find(p => p.lessonId === lesson.id)
+        );
+        
+        return { lesson, isComplete, reflectionSubmitted: reflection?.reflectionSubmitted ?? false };
+      }),
+    
+    completeLesson: protectedProcedure
+      .input(
+        z.object({
+          moduleIndex: z.number().int().min(0).max(6),
+          lessonIndex: z.number().int().min(0).max(6),
+          lessonId: z.string(),
+          reflectionSubmitted: z.boolean().default(false),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const enrollment = await getPreUniMentorshipEnrollment(ctx.user.openId);
+        if (!enrollment) throw new TRPCError({ code: "NOT_FOUND", message: "Not enrolled in the course." });
+        
+        const course = await import("../shared/preUniversityMentorshipCourse").then(m => m.getPreUniCourse());
+        const module = course.modules[input.moduleIndex];
+        if (!module) throw new TRPCError({ code: "NOT_FOUND", message: "Module not found." });
+        const lesson = module.lessons[input.lessonIndex];
+        if (!lesson || lesson.id !== input.lessonId) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "Lesson not found." });
+        }
+        
+        // Check access
+        const paymentStages = await getPreUniMentorshipPaymentStages(enrollment.id);
+        const moduleUnlocked = paymentStages.some(stage => 
+          stage.paymentStatus === "paid" && stage.unlockedModule >= input.moduleIndex
+        ) || input.moduleIndex === 0;
+        
+        if (!moduleUnlocked) {
+          throw new TRPCError({ 
+            code: "PAYMENT_REQUIRED", 
+            message: `Complete payment stage to unlock module ${input.moduleIndex + 1}.` 
+          });
+        }
+        
+        // Check sequential access
+        if (input.lessonIndex > 0) {
+          const prevLesson = module.lessons[input.lessonIndex - 1];
+          const isPrevComplete = await isPreUniMentorshipLessonComplete(enrollment.id, prevLesson.id);
+          if (!isPrevComplete) {
+            throw new TRPCError({ 
+              code: "PRECONDITION_FAILED", 
+              message: "Complete the previous lesson before accessing this one." 
+            });
+          }
+        } else if (input.moduleIndex > 0) {
+          const prevModuleComplete = enrollment.completedModules?.includes(input.moduleIndex - 1);
+          if (!prevModuleComplete) {
+            throw new TRPCError({ 
+              code: "PRECONDITION_FAILED", 
+              message: "Complete the previous module before starting this one." 
+            });
+          }
+        }
+        
+        await markPreUniMentorshipLessonComplete({
+          enrollmentId: enrollment.id,
+          moduleIndex: input.moduleIndex,
+          lessonIndex: input.lessonIndex,
+          lessonId: input.lessonId,
+          reflectionSubmitted: input.reflectionSubmitted,
+        });
+        
+        return { completed: true as const };
+      }),
+    
+    submitQuiz: protectedProcedure
+      .input(
+        z.object({
+          moduleIndex: z.number().int().min(0).max(6),
+          answers: z.record(z.string(), z.number().int().min(0).max(3)),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const enrollment = await getPreUniMentorshipEnrollment(ctx.user.openId);
+        if (!enrollment) throw new TRPCError({ code: "NOT_FOUND", message: "Not enrolled in the course." });
+        
+        const course = await import("../shared/preUniversityMentorshipCourse").then(m => m.getPreUniCourse());
+        const module = course.modules[input.moduleIndex];
+        if (!module) throw new TRPCError({ code: "NOT_FOUND", message: "Module not found." });
+        
+        // Check if module is unlocked
+        const paymentStages = await getPreUniMentorshipPaymentStages(enrollment.id);
+        const moduleUnlocked = paymentStages.some(stage => 
+          stage.paymentStatus === "paid" && stage.unlockedModule >= input.moduleIndex
+        ) || input.moduleIndex === 0;
+        
+        if (!moduleUnlocked) {
+          throw new TRPCError({ 
+            code: "PAYMENT_REQUIRED", 
+            message: `Complete payment stage to unlock module ${input.moduleIndex + 1}.` 
+          });
+        }
+        
+        // Check if all lessons in module are complete
+        const moduleComplete = await isPreUniMentorshipModuleComplete(enrollment.id, input.moduleIndex);
+        if (!moduleComplete) {
+          throw new TRPCError({ 
+            code: "PRECONDITION_FAILED", 
+            message: "Complete all lessons in this module before taking the quiz." 
+          });
+        }
+        
+        const correct = module.quiz.filter(
+          question => input.answers[question.id] === question.correctOption
+        ).length;
+        const score = Math.round((correct / module.quiz.length) * 100);
+        const passed = score >= 50; // COURSE_PASS_MARK = 50
+        
+        await recordPreUniMentorshipQuizAttempt({
+          enrollmentId: enrollment.id,
+          moduleIndex: input.moduleIndex,
+          score,
+          passed,
+          answers: input.answers,
+        });
+        
+        return { score, passed, passMark: 50 };
+      }),
+    
+    initializePayment: protectedProcedure
+      .input(
+        z.object({
+          stage: z.number().int().min(1).max(3),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const enrollment = await getPreUniMentorshipEnrollment(ctx.user.openId);
+        if (!enrollment) throw new TRPCError({ code: "NOT_FOUND", message: "Not enrolled in the course." });
+        if (!ctx.user.email) throw new TRPCError({ code: "BAD_REQUEST", message: "Email required for payment." });
+        
+        const paymentStages = await getPreUniMentorshipPaymentStages(enrollment.id);
+        const stage = paymentStages.find(s => s.stage === input.stage);
+        if (!stage) throw new TRPCError({ code: "NOT_FOUND", message: "Payment stage not found." });
+        
+        if (stage.paymentStatus === "paid") {
+          return { paid: true as const, reference: stage.paystackReference };
+        }
+        
+        // Check previous stages are paid
+        if (input.stage > 1) {
+          const prevStage = paymentStages.find(s => s.stage === input.stage - 1);
+          if (!prevStage || prevStage.paymentStatus !== "paid") {
+            throw new TRPCError({ 
+              code: "PAYMENT_REQUIRED", 
+              message: "Complete the previous payment stage before continuing." 
+            });
+          }
+        }
+        
+        const reference = `piq-preuni-${Date.now()}-${randomUUID().replace(/-/g, "").slice(0, 10)}`;
+        await setPreUniMentorshipPaymentStageReference(
+          stage.id,
+          reference
+        );
+        
+        const payment = await paystackRequest("/transaction/initialize", {
+          method: "POST",
+          body: JSON.stringify({
+            amount: stage.amountKes * 100,
+            currency: "KES",
+            email: ctx.user.email,
+            reference,
+            callback_url: `${PUBLIC_SITE_ORIGIN}/portal/senior/mentorship?payment=${reference}`,
+            metadata: JSON.stringify({
+              enrollmentId: enrollment.id,
+              stage: input.stage,
+              product_type: "pre_uni_mentorship_stage",
+            }),
+          }),
+        });
+        
+        return {
+          paid: false as const,
+          authorizationUrl: payment.data.authorization_url as string,
+          reference,
+        };
+      }),
+    
+    verifyPayment: protectedProcedure
+      .input(z.object({ reference: z.string().min(15).max(140) }))
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database is not available");
+        
+        // Find payment stage by reference
+        const stage = await db
+          .select()
+          .from(preUniMentorshipPaymentStages)
+          .where(eq(preUniMentorshipPaymentStages.paystackReference, input.reference))
+          .limit(1);
+        
+        if (!stage[0]) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "Payment stage not found." });
+        }
+        
+        const paymentStage = stage[0];
+        if (paymentStage.paymentStatus === "paid") {
+          return { verified: true as const, stage: paymentStage.stage };
+        }
+        
+        const verification = await paystackRequest(
+          `/transaction/verify/${encodeURIComponent(input.reference)}`
+        );
+        const transaction = verification.data as {
+          reference?: string;
+          status?: string;
+          amount?: number;
+          currency?: string;
+        };
+        
+        if (
+          transaction.reference !== input.reference ||
+          transaction.status !== "success" ||
+          transaction.amount !== paymentStage.amountKes * 100 ||
+          transaction.currency !== "KES"
+        ) {
+          throw new TRPCError({ 
+            code: "PAYMENT_REQUIRED", 
+            message: "Payment could not be verified." 
+          });
+        }
+        
+        await updatePreUniMentorshipPaymentStageStatus(paymentStage.id, {
+          status: "paid",
+          paid: true,
+        });
+        
+        const course = await import("../shared/preUniversityMentorshipCourse").then(m => m.getPreUniCourse());
+        try {
+          await sendPaymentReceiptEmail({
+            to: ctx.user.email || "student@profoundiq.com",
+            participantName: ctx.user.name || "Student",
+            reference: input.reference,
+            productName: `Pre-University Mentorship - Stage ${paymentStage.stage}`,
+            amountKes: paymentStage.amountKes,
+            paidAt: new Date(),
+            productType: "pre_uni_mentorship_stage",
+            courseSlug: "pre-university-mentorship",
+            enrollmentId: paymentStage.enrollmentId,
+          });
+        } catch (error) {
+          console.error("[PreUniMentorship] Receipt email failed:", error);
+        }
+        
+        return { verified: true as const, stage: paymentStage.stage };
+      }),
+    
+    issueCertificate: protectedProcedure.mutation(async ({ ctx }) => {
+      const enrollment = await getPreUniMentorshipEnrollment(ctx.user.openId);
+      if (!enrollment) throw new TRPCError({ code: "NOT_FOUND", message: "Not enrolled in the course." });
+      
+      const course = await import("../shared/preUniversityMentorshipCourse").then(m => m.getPreUniCourse());
+      
+      // Check all modules complete
+      const allModulesComplete = course.modules.every((_, mi) => 
+        enrollment.completedModules?.includes(mi)
+      );
+      if (!allModulesComplete) {
+        throw new TRPCError({ 
+          code: "PRECONDITION_FAILED", 
+          message: "Complete all modules before requesting certificate." 
+        });
+      }
+      
+      // Check all quizzes passed
+      const quizAttempts = await getPreUniMentorshipQuizAttempts(enrollment.id);
+      const passedQuizzes = new Set(quizAttempts.filter(q => q.passed).map(q => q.moduleIndex));
+      const allQuizzesPassed = course.modules.every((_, mi) => passedQuizzes.has(mi));
+      if (!allQuizzesPassed) {
+        throw new TRPCError({ 
+          code: "PRECONDITION_FAILED", 
+          message: "Pass all module quizzes before requesting certificate." 
+        });
+      }
+      
+      // Check payment complete
+      const paymentStages = await getPreUniMentorshipPaymentStages(enrollment.id);
+      const allPaid = paymentStages.every(s => s.paymentStatus === "paid");
+      if (!allPaid) {
+        throw new TRPCError({ 
+          code: "PAYMENT_REQUIRED", 
+          message: "Complete all payment stages before requesting certificate." 
+        });
+      }
+      
+      const existingCert = await getPreUniMentorshipCertificateByEnrollmentId(enrollment.id);
+      if (existingCert) {
+        return { certificateNumber: existingCert.certificateNumber, alreadyIssued: true as const };
+      }
+      
+      const certificateNumber = `PIQ-PREUNI-${new Date().getFullYear()}-${randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
+      const originHeader = ctx.req.headers.origin;
+      const origin = typeof originHeader === "string" ? originHeader : PUBLIC_SITE_ORIGIN;
+      const verificationUrl = `${origin}/verify/certificate?certificate=${encodeURIComponent(certificateNumber)}`;
+      
+      const certificateSettings = await getAdminCertificateSettings(
+        ENV.ownerOpenId || ctx.user.openId
+      );
+      
+      const certificateSvg = renderCourseCertificateSvg({
+        recipientName: enrollment.name,
+        recipientEmail: enrollment.email,
+        courseTitle: course.title,
+        certificateNumber,
+        issuedOn: new Date(),
+        verificationUrl,
+        trainerName: certificateSettings.trainerName,
+        trainerTitle: certificateSettings.trainerTitle,
+        signatureDataUri: certificateSettings.signatureDataUri,
+        customElements: (certificateSettings as any).customElements,
+        fieldLayout: certificateSettings.fieldLayout,
+      });
+      
+      const artifactHash = createHash("sha256")
+        .update(certificateSvg)
+        .digest("hex");
+      
+      const uploaded = await storagePut(
+        `pre-uni-certificates/${certificateNumber}.svg`,
+        certificateSvg,
+        "image/svg+xml"
+      );
+      
+      const certificate = await createPreUniMentorshipCertificate({
+        enrollmentId: enrollment.id,
+        recipientName: enrollment.name,
+        courseTitle: course.title,
+        certificateNumber,
+        fileKey: uploaded.key,
+        fileUrl: uploaded.url,
+        artifactHash,
+      });
+      
+      // Save to user's certificate collection
+      await savePreUniMentorshipUserCertificate(ctx.user.openId, certificate.id);
+      
+      // Send email
+      try {
+        await sendCourseCertificateEmail({
+          recipientName: enrollment.name,
+          email: enrollment.email,
+          courseTitle: course.title,
+          certificateNumber,
+          certificateSvg,
+        });
+      } catch (error) {
+        console.error("[PreUniMentorship] Certificate email failed:", error);
+      }
+      
+      // Record delivery event
+      await recordCourseDeliveryEvent({
+        userOpenId: ctx.user.openId,
+        enrollmentId: enrollment.id,
+        certificateId: certificate.id,
+        step: "certificate_issued",
+        status: "success",
+        recipientEmail: enrollment.email,
+      });
+      
+      return { certificateNumber, fileUrl: uploaded.url };
+    }),
+    
+    downloadCertificate: protectedProcedure
+      .input(z.object({ certificateNumber: z.string() }))
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database is not available");
+        
+        const cert = await findPublicPreUniMentorshipCertificate(input.certificateNumber);
+        if (!cert) throw new TRPCError({ code: "NOT_FOUND", message: "Certificate not found." });
+        
+        // Verify user owns this certificate
+        const userCerts = await getPreUniMentorshipUserCertificates(ctx.user.openId);
+        const owns = userCerts.some(uc => uc.certificate.certificateNumber === input.certificateNumber);
+        if (!owns) {
+          // Check if user is the recipient
+          if (cert.recipientName !== (ctx.user.name || "")) {
+            throw new TRPCError({ code: "FORBIDDEN", message: "You don't have access to this certificate." });
+          }
+        }
+        
+        const certificate = await db
+          .select()
+          .from(preUniMentorshipCertificates)
+          .where(eq(preUniMentorshipCertificates.certificateNumber, input.certificateNumber))
+          .limit(1);
+        
+        if (!certificate[0] || !certificate[0].fileKey) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "Certificate file not found." });
+        }
+        
+        const signedUrl = await storageGetSignedUrl(certificate[0].fileKey);
+        if (!signedUrl) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Could not generate download URL." });
+        
+        // Record download
+        await recordCertificateUsageEvent({
+          certificateNumber: input.certificateNumber,
+          enrollmentId: certificate[0].enrollmentId,
+          userOpenId: ctx.user.openId,
+          eventType: "download",
+          platform: "web",
+          artifactHash: certificate[0].artifactHash,
+        });
+        
+        return { downloadUrl: signedUrl };
+      }),
+    
+    saveCertificateToProfile: protectedProcedure
+      .input(z.object({ certificateNumber: z.string() }))
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database is not available");
+        
+        const certificate = await db
+          .select()
+          .from(preUniMentorshipCertificates)
+          .where(eq(preUniMentorshipCertificates.certificateNumber, input.certificateNumber))
+          .limit(1);
+        
+        if (!certificate[0]) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "Certificate not found." });
+        }
+        
+        await savePreUniMentorshipUserCertificate(ctx.user.openId, certificate[0].id);
+        
+        // Also add to user activity events
+        await recordAnalyticsEvent({
+          eventName: "certificate_saved_to_profile",
+          userOpenId: ctx.user.openId,
+          metadata: { certificateNumber: input.certificateNumber },
+        });
+        
+        return { saved: true as const };
+      }),
+    
+    getUserCertificates: protectedProcedure.query(async ({ ctx }) => {
+      return getPreUniMentorshipUserCertificates(ctx.user.openId);
+    }),
   }),
   staff: router({
     assignedInquiries: staffProcedure

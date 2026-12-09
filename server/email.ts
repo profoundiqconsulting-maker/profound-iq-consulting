@@ -685,7 +685,7 @@ export async function sendPaymentReceiptEmail(input: {
   productName: string;
   amountKes: number;
   paidAt: Date | string;
-  productType: "assessment" | "psychometric" | "careerpath" | "course_stage";
+  productType: "assessment" | "psychometric" | "careerpath" | "course_stage" | "pre_uni_mentorship_stage";
   courseSlug?: string;
   enrollmentId?: number;
 }): Promise<void> {

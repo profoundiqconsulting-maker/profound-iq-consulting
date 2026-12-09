@@ -575,6 +575,20 @@
       "when": 1796731203949,
       "tag": "0081_gigantic_wendell_rand",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "5",
+      "when": 1796823689479,
+      "tag": "0082_early_wind_dancer",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "5",
+      "when": 1796831494578,
+      "tag": "0083_hot_satana",
+      "breakpoints": true
     }
   ]
 }

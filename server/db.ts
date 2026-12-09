@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import {
   hashPassword,
   hashSecurityAnswer,
@@ -106,6 +106,12 @@ import {
   communicationTickets,
   surveyResponses,
   surveyAnalysis,
+  preUniMentorshipEnrollments,
+  preUniMentorshipLessonProgress,
+  preUniMentorshipQuizAttempts,
+  preUniMentorshipPaymentStages,
+  preUniMentorshipCertificates,
+  preUniMentorshipUserCertificates,
   type Conversation,
   type Message,
   type MessageNotification,
@@ -8314,3 +8320,394 @@ export async function submitSurveyResponse(id: number, optionIndex: number) {
 }
 
 /* DB contract: "listSavedCoursesPage" "listCourseRecommendationHistory" "comparisonShareTrend" */
+
+/* ============================================================
+ * Pre-University Mentorship Course Database Functions
+ * ============================================================ */
+
+export async function createPreUniMentorshipEnrollment(input: {
+  userOpenId: string;
+  name: string;
+  email: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const result = await db
+    .insert(preUniMentorshipEnrollments)
+    .values({ ...input, status: "active" })
+    .onDuplicateKeyUpdate({
+      set: { name: input.name, email: input.email, status: "active", updatedAt: new Date() },
+    });
+  return Number(result[0].insertId);
+}
+
+export async function getPreUniMentorshipEnrollment(userOpenId: string) {
+  const db = await getDb();
+  if (!db) return null;
+  return (
+    (
+      await db
+        .select()
+        .from(preUniMentorshipEnrollments)
+        .where(eq(preUniMentorshipEnrollments.userOpenId, userOpenId))
+        .limit(1)
+    )[0] ?? null
+  );
+}
+
+export async function getPreUniMentorshipEnrollmentById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  return (
+    (
+      await db
+        .select()
+        .from(preUniMentorshipEnrollments)
+        .where(eq(preUniMentorshipEnrollments.id, id))
+        .limit(1)
+    )[0] ?? null
+  );
+}
+
+export async function updatePreUniMentorshipEnrollment(
+  id: number,
+  input: {
+    currentModule?: number;
+    currentLesson?: string | null;
+    completedModules?: number[];
+    status?: string;
+  }
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db
+    .update(preUniMentorshipEnrollments)
+    .set({ ...input, updatedAt: new Date() })
+    .where(eq(preUniMentorshipEnrollments.id, id));
+  return getPreUniMentorshipEnrollmentById(id);
+}
+
+export async function markPreUniMentorshipLessonComplete(input: {
+  enrollmentId: number;
+  moduleIndex: number;
+  lessonIndex: number;
+  lessonId: string;
+  reflectionSubmitted?: boolean;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db
+    .insert(preUniMentorshipLessonProgress)
+    .values({
+      enrollmentId: input.enrollmentId,
+      moduleIndex: input.moduleIndex,
+      lessonIndex: input.lessonIndex,
+      lessonId: input.lessonId,
+      reflectionSubmitted: input.reflectionSubmitted ?? false,
+    })
+    .onDuplicateKeyUpdate({ set: { completedAt: new Date(), reflectionSubmitted: input.reflectionSubmitted ?? false } });
+
+  // Update enrollment progress
+  const enrollment = await getPreUniMentorshipEnrollmentById(input.enrollmentId);
+  if (enrollment) {
+    const completedModules = enrollment.completedModules ? [...enrollment.completedModules] : [];
+    const currentModuleComplete = await isPreUniMentorshipModuleComplete(input.enrollmentId, input.moduleIndex);
+    if (currentModuleComplete && !completedModules.includes(input.moduleIndex)) {
+      completedModules.push(input.moduleIndex);
+    }
+    await updatePreUniMentorshipEnrollment(input.enrollmentId, {
+      currentModule: Math.max(enrollment.currentModule, input.moduleIndex),
+      currentLesson: input.lessonId,
+      completedModules,
+    });
+  }
+}
+
+export async function isPreUniMentorshipLessonComplete(
+  enrollmentId: number,
+  lessonId: string
+): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  const row = await db
+    .select()
+    .from(preUniMentorshipLessonProgress)
+    .where(
+      and(
+        eq(preUniMentorshipLessonProgress.enrollmentId, enrollmentId),
+        eq(preUniMentorshipLessonProgress.lessonId, lessonId)
+      )
+    )
+    .limit(1);
+  return row.length > 0;
+}
+
+export async function isPreUniMentorshipModuleComplete(
+  enrollmentId: number,
+  moduleIndex: number
+): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  const course = await import("../shared/preUniversityMentorshipCourse").then(m => m.getPreUniCourse());
+  const module = course.modules[moduleIndex];
+  if (!module) return false;
+  const lessons = module.lessons;
+  for (const lesson of lessons) {
+    const complete = await isPreUniMentorshipLessonComplete(enrollmentId, lesson.id);
+    if (!complete) return false;
+  }
+  return true;
+}
+
+export async function getPreUniMentorshipLessonProgress(enrollmentId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(preUniMentorshipLessonProgress)
+    .where(eq(preUniMentorshipLessonProgress.enrollmentId, enrollmentId))
+    .orderBy(asc(preUniMentorshipLessonProgress.moduleIndex), asc(preUniMentorshipLessonProgress.lessonIndex));
+}
+
+export async function recordPreUniMentorshipQuizAttempt(input: {
+  enrollmentId: number;
+  moduleIndex: number;
+  score: number;
+  passed: boolean;
+  answers: unknown;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const result = await db.insert(preUniMentorshipQuizAttempts).values(input);
+  return Number(result[0].insertId);
+}
+
+export async function getPreUniMentorshipQuizAttempts(enrollmentId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(preUniMentorshipQuizAttempts)
+    .where(eq(preUniMentorshipQuizAttempts.enrollmentId, enrollmentId))
+    .orderBy(desc(preUniMentorshipQuizAttempts.createdAt));
+}
+
+export async function getPreUniMentorshipQuizAttempt(enrollmentId: number, moduleIndex: number) {
+  const db = await getDb();
+  if (!db) return null;
+  return (
+    (
+      await db
+        .select()
+        .from(preUniMentorshipQuizAttempts)
+        .where(
+          and(
+            eq(preUniMentorshipQuizAttempts.enrollmentId, enrollmentId),
+            eq(preUniMentorshipQuizAttempts.moduleIndex, moduleIndex)
+          )
+        )
+        .orderBy(desc(preUniMentorshipQuizAttempts.score))
+        .limit(1)
+    )[0] ?? null
+  );
+}
+
+export async function createPreUniMentorshipPaymentStages(enrollmentId: number, stageAmounts: number[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const modulesPerStage = [2, 3, 2]; // Stage 1 unlocks modules 0-1, Stage 2 unlocks 2-4, Stage 3 unlocks 5-6
+  let moduleIndex = 0;
+  for (let i = 0; i < stageAmounts.length; i++) {
+    const unlockedModule = moduleIndex + modulesPerStage[i] - 1;
+    moduleIndex += modulesPerStage[i];
+    await db
+      .insert(preUniMentorshipPaymentStages)
+      .values({
+        enrollmentId,
+        stage: i + 1,
+        amountKes: stageAmounts[i],
+        paymentStatus: "pending",
+        unlockedModule,
+      })
+      .onDuplicateKeyUpdate({
+        set: { amountKes: stageAmounts[i], unlockedModule, updatedAt: new Date() },
+      });
+  }
+}
+
+export async function getPreUniMentorshipPaymentStages(enrollmentId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(preUniMentorshipPaymentStages)
+    .where(eq(preUniMentorshipPaymentStages.enrollmentId, enrollmentId))
+    .orderBy(asc(preUniMentorshipPaymentStages.stage));
+}
+
+export async function getPreUniMentorshipPaymentStage(enrollmentId: number, stage: number) {
+  const db = await getDb();
+  if (!db) return null;
+  return (
+    (
+      await db
+        .select()
+        .from(preUniMentorshipPaymentStages)
+        .where(
+          and(
+            eq(preUniMentorshipPaymentStages.enrollmentId, enrollmentId),
+            eq(preUniMentorshipPaymentStages.stage, stage)
+          )
+        )
+        .limit(1)
+    )[0] ?? null
+  );
+}
+
+export async function getPreUniMentorshipPaymentStageByReference(reference: string) {
+  const db = await getDb();
+  if (!db) return null;
+  return (
+    (
+      await db
+        .select()
+        .from(preUniMentorshipPaymentStages)
+        .where(eq(preUniMentorshipPaymentStages.paystackReference, reference))
+        .limit(1)
+    )[0] ?? null
+  );
+}
+
+export async function setPreUniMentorshipPaymentStageReference(
+  id: number,
+  reference: string
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db
+    .update(preUniMentorshipPaymentStages)
+    .set({ paystackReference: reference, initializedAt: new Date() })
+    .where(eq(preUniMentorshipPaymentStages.id, id));
+}
+
+export async function updatePreUniMentorshipPaymentStageStatus(
+  id: number,
+  input: { status: string; errorMessage?: string | null; paid?: boolean }
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const now = new Date();
+  await db
+    .update(preUniMentorshipPaymentStages)
+    .set({
+      paymentStatus: input.status,
+      lastCheckedAt: now,
+      lastError: input.errorMessage ?? null,
+      paidAt: input.paid ? now : undefined,
+    })
+    .where(eq(preUniMentorshipPaymentStages.id, id));
+  return (
+    (
+      await db
+        .select()
+        .from(preUniMentorshipPaymentStages)
+        .where(eq(preUniMentorshipPaymentStages.id, id))
+        .limit(1)
+    )[0] ?? undefined
+  );
+}
+
+export async function createPreUniMentorshipCertificate(input: {
+  enrollmentId: number;
+  recipientName: string;
+  courseTitle: string;
+  certificateNumber: string;
+  fileKey?: string;
+  fileUrl?: string;
+  artifactHash?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const existing = (
+    await db
+      .select()
+      .from(preUniMentorshipCertificates)
+      .where(eq(preUniMentorshipCertificates.enrollmentId, input.enrollmentId))
+      .limit(1)
+  )[0];
+  if (existing) return existing;
+  const result = await db.insert(preUniMentorshipCertificates).values(input);
+  return (
+    await db
+      .select()
+      .from(preUniMentorshipCertificates)
+      .where(eq(preUniMentorshipCertificates.id, Number(result[0].insertId)))
+      .limit(1)
+  )[0];
+}
+
+export async function getPreUniMentorshipCertificateByEnrollmentId(enrollmentId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  return (
+    (
+      await db
+        .select()
+        .from(preUniMentorshipCertificates)
+        .where(eq(preUniMentorshipCertificates.enrollmentId, enrollmentId))
+        .limit(1)
+    )[0] ?? null
+  );
+}
+
+export async function findPublicPreUniMentorshipCertificate(certificateNumber: string) {
+  const db = await getDb();
+  if (!db) return null;
+  return (
+    (
+      await db
+        .select({
+          certificateNumber: preUniMentorshipCertificates.certificateNumber,
+          recipientName: preUniMentorshipCertificates.recipientName,
+          courseTitle: preUniMentorshipCertificates.courseTitle,
+          status: preUniMentorshipCertificates.status,
+          artifactHash: preUniMentorshipCertificates.artifactHash,
+          createdAt: preUniMentorshipCertificates.createdAt,
+        })
+        .from(preUniMentorshipCertificates)
+        .where(
+          and(
+            eq(preUniMentorshipCertificates.certificateNumber, certificateNumber),
+            eq(preUniMentorshipCertificates.status, "issued")
+          )
+        )
+        .limit(1)
+    )[0] ?? null
+  );
+}
+
+export async function savePreUniMentorshipUserCertificate(userOpenId: string, certificateId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db
+    .insert(preUniMentorshipUserCertificates)
+    .values({ userOpenId, certificateId })
+    .onDuplicateKeyUpdate({ set: { savedAt: new Date() } });
+}
+
+export async function getPreUniMentorshipUserCertificates(userOpenId: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select({
+      certificate: preUniMentorshipCertificates,
+      savedAt: preUniMentorshipUserCertificates.savedAt,
+    })
+    .from(preUniMentorshipUserCertificates)
+    .innerJoin(
+      preUniMentorshipCertificates,
+      eq(preUniMentorshipUserCertificates.certificateId, preUniMentorshipCertificates.id)
+    )
+    .where(eq(preUniMentorshipUserCertificates.userOpenId, userOpenId))
+    .orderBy(desc(preUniMentorshipUserCertificates.savedAt));
+}

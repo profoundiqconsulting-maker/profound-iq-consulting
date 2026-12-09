@@ -341,6 +341,128 @@ export const unipathMilestonePayments = mysqlTable(
   })
 );
 
+/* Pre-University Mentorship Course Tables */
+export const preUniMentorshipEnrollments = mysqlTable(
+  "pre_uni_mentorship_enrollments",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userOpenId: varchar("userOpenId", { length: 64 }).notNull(),
+    name: varchar("name", { length: 160 }).notNull(),
+    email: varchar("email", { length: 320 }).notNull(),
+    status: varchar("status", { length: 32 }).default("active").notNull(),
+    currentModule: int("currentModule").default(0).notNull(),
+    currentLesson: varchar("currentLesson", { length: 180 }),
+    completedModules: json("completedModules").$type<number[]>().default([]),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => ({
+    enrollmentUserUnique: uniqueIndex("pre_uni_enrollment_user_unique").on(
+      table.userOpenId
+    ),
+    userIdx: index("pre_uni_enrollment_user_idx").on(table.userOpenId),
+  })
+);
+
+export const preUniMentorshipLessonProgress = mysqlTable(
+  "pre_uni_mentorship_lesson_progress",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    enrollmentId: int("enrollmentId").notNull(),
+    moduleIndex: int("moduleIndex").notNull(),
+    lessonIndex: int("lessonIndex").notNull(),
+    lessonId: varchar("lessonId", { length: 180 }).notNull(),
+    completedAt: timestamp("completedAt").defaultNow().notNull(),
+    reflectionSubmitted: boolean("reflectionSubmitted").default(false).notNull(),
+  },
+  table => ({
+    enrollmentLessonUnique: uniqueIndex(
+      "pre_uni_mentorship_lesson_unique"
+    ).on(table.enrollmentId, table.lessonId),
+    enrollmentIdx: index("pre_uni_mentorship_progress_enrollment_idx").on(
+      table.enrollmentId
+    ),
+  })
+);
+
+export const preUniMentorshipQuizAttempts = mysqlTable(
+  "pre_uni_mentorship_quiz_attempts",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    enrollmentId: int("enrollmentId").notNull(),
+    moduleIndex: int("moduleIndex").notNull(),
+    score: int("score").notNull(),
+    passed: boolean("passed").default(false).notNull(),
+    answers: json("answers").notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  }
+);
+
+export const preUniMentorshipPaymentStages = mysqlTable(
+  "pre_uni_mentorship_payment_stages",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    enrollmentId: int("enrollmentId").notNull(),
+    stage: int("stage").notNull(),
+    amountKes: int("amountKes").notNull(),
+    paymentStatus: varchar("paymentStatus", { length: 32 })
+      .default("pending")
+      .notNull(),
+    paystackReference: varchar("paystackReference", { length: 120 }).unique(),
+    unlockedModule: int("unlockedModule").notNull(),
+    initializedAt: timestamp("initializedAt"),
+    paidAt: timestamp("paidAt"),
+    lastCheckedAt: timestamp("lastCheckedAt"),
+    lastError: text("lastError"),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => ({
+    enrollmentStageUnique: uniqueIndex(
+      "pre_uni_mentorship_enrollment_stage_unique"
+    ).on(table.enrollmentId, table.stage),
+  })
+);
+
+export const preUniMentorshipCertificates = mysqlTable(
+  "pre_uni_mentorship_certificates",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    enrollmentId: int("enrollmentId").notNull(),
+    certificateNumber: varchar("certificateNumber", { length: 80 })
+      .notNull()
+      .unique(),
+    recipientName: varchar("recipientName", { length: 160 }).notNull(),
+    courseTitle: varchar("courseTitle", { length: 180 }).notNull(),
+    status: varchar("status", { length: 32 }).default("issued").notNull(),
+    fileKey: varchar("fileKey", { length: 512 }),
+    fileUrl: varchar("fileUrl", { length: 512 }),
+    artifactHash: varchar("artifactHash", { length: 64 }),
+    emailStatus: varchar("emailStatus", { length: 32 })
+      .default("pending")
+      .notNull(),
+    emailedAt: timestamp("emailedAt"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  }
+);
+
+export const preUniMentorshipUserCertificates = mysqlTable(
+  "pre_uni_mentorship_user_certificates",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userOpenId: varchar("userOpenId", { length: 64 }).notNull(),
+    certificateId: int("certificateId").notNull(),
+    savedAt: timestamp("savedAt").defaultNow().notNull(),
+  },
+  table => ({
+    userCertificateUnique: uniqueIndex(
+      "pre_uni_mentorship_user_certificate_unique"
+    ).on(table.userOpenId, table.certificateId),
+    userIdx: index("pre_uni_mentorship_user_certificates_user_idx").on(
+      table.userOpenId
+    ),
+  })
+);
+
 export const courseLessonProgress = mysqlTable(
   "course_lesson_progress",
   {
@@ -1026,6 +1148,12 @@ export type PaymentReconciliationLog =
   typeof paymentReconciliationLog.$inferSelect;
 export type CourseActivePosition = typeof courseActivePositions.$inferSelect;
 export type CourseCertificate = typeof courseCertificates.$inferSelect;
+export type PreUniMentorshipEnrollment = typeof preUniMentorshipEnrollments.$inferSelect;
+export type PreUniMentorshipLessonProgress = typeof preUniMentorshipLessonProgress.$inferSelect;
+export type PreUniMentorshipQuizAttempt = typeof preUniMentorshipQuizAttempts.$inferSelect;
+export type PreUniMentorshipPaymentStage = typeof preUniMentorshipPaymentStages.$inferSelect;
+export type PreUniMentorshipCertificate = typeof preUniMentorshipCertificates.$inferSelect;
+export type PreUniMentorshipUserCertificate = typeof preUniMentorshipUserCertificates.$inferSelect;
 export type EmailTemplate = typeof emailTemplates.$inferSelect;
 export type AnalyticsEvent = typeof analyticsEvents.$inferSelect;
 export type ScheduledExport = typeof scheduledExports.$inferSelect;

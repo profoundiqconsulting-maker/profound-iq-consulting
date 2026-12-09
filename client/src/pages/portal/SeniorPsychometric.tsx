@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import {
   BookOpen,
   Award,
+  ArrowRight,
   Download,
   ChevronRight,
   CheckCircle2,
@@ -1758,6 +1759,24 @@ export default function SeniorPsychometric() {
                 Retake Assessment
               </Button>
             </div>
+
+            {/* Roadmap milestone navigation */}
+            <nav
+              className="mt-8 flex items-center justify-between border-t border-[#16243d]/10 pt-6 print:hidden"
+              aria-label="Roadmap milestone navigation"
+            >
+              <Link
+                href="/portal/senior/subject-matcher"
+                className="inline-flex items-center gap-2 text-sm text-[#4a566a] hover:text-[#16243d] hover:underline transition-colors"
+              >
+                <ArrowRight className="h-4 w-4 rotate-180" /> Back: Milestone 3 · Subject Matcher
+              </Link>
+              <Button asChild className="bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e]">
+                <Link href="/portal/senior/university-match">
+                  Next: Milestone 5 · University Match <ArrowRight className="h-4 w-4 ml-1" />
+                </Link>
+              </Button>
+            </nav>
           </Card>
         )}
       </main>

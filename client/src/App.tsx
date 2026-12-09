@@ -39,7 +39,9 @@ const SeniorUniversityMatch = lazy(
 );
 const SeniorProgress = lazy(() => import("./pages/portal/SeniorProgress"));
 const SeniorDashboard = lazy(() => import("./pages/portal/SeniorDashboard"));
+const SeniorClusterPoints = lazy(() => import("./pages/portal/SeniorClusterPoints"));
 const UniPathRoadmap = lazy(() => import("./pages/portal/UniPathRoadmap"));
+const VerifyPayment = lazy(() => import("./pages/portal/senior/VerifyPayment"));
 const UniPathIntroduction = lazy(
   () => import("./pages/portal/UniPathIntroduction")
 );
@@ -239,11 +241,15 @@ function Router() {
           path="/portal/junior"
           component={() => <PortalDashboard portal="junior" />}
         />
-        <Route path="/portal/senior" component={() => <UniPathRoadmap />} />
-        <Route
+<Route
+          path="/portal/senior/cluster-points"
+          component={() => <SeniorClusterPoints />}
+        />
+<Route
           path="/portal/senior/introduction"
           component={() => <UniPathIntroduction />}
         />
+        <Route path="/portal/senior" component={() => <UniPathRoadmap />} />
         <Route
           path="/portal/senior/mentorship"
           component={() => <UniPathMentorship />}
@@ -277,8 +283,8 @@ function Router() {
           component={() => <SeniorAnalytics />}
         />
         <Route
-          path="/portal/senior/:rest*"
-          component={() => <PortalDashboard portal="senior" />}
+          path="/portal/senior/verify-payment"
+          component={() => <VerifyPayment />}
         />
         <Route
           path="/portal/tertiary/:rest*"
