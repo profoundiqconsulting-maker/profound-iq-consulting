@@ -34,6 +34,16 @@ import {
   STANDARD_COURSE_STAGE_AMOUNTS_KES,
 } from "../shared/courseCatalog";
 import { courseEnrollmentApplicationSchema } from "../shared/courseEnrollmentApplication";
+import { assessLessonCompletion } from "../shared/courseProgressIds";
+import {
+  KJSEA_LEVEL_IDS,
+  KJSEA_SUBJECT_IDS,
+  SENIOR_PATHWAYS,
+  type KjseaLevelId,
+  type KjseaPathwayChoice,
+  type KjseaSubjectScore,
+} from "../shared/kjsea";
+import { isPortalSlug } from "../shared/authPortal";
 import { buildCoursePaymentSuccessPath } from "../shared/coursePaymentRouting";
 import { PUBLISHED_SITE_ORIGIN } from "../shared/siteOrigin";
 import { checkoutAmountFromMetadata } from "../shared/paymentInit";
@@ -195,6 +205,8 @@ import {
   getPreUniMentorshipQuizAttempts,
   getPreUniMentorshipQuizAttempt,
   createPreUniMentorshipPaymentStages,
+  getKjseaLearnerRecord,
+  upsertKjseaLearnerRecord,
   getPreUniMentorshipPaymentStages,
   getPreUniMentorshipPaymentStage,
   setPreUniMentorshipPaymentStageReference,
@@ -396,6 +408,7 @@ import {
   renderCourseCertificatePdf,
   renderCourseCertificateSvg,
 } from "./courseCertificate";
+import { renderCareerPathCertificatePdf } from "./careerPathCertificate";
 import { searchRouter } from "./searchRouter";
 import { createHeartbeatJob, updateHeartbeatJob } from "./_core/heartbeat";
 import { WEEKLY_EXPORT_KEY } from "./scheduledEnrollmentExport";
@@ -403,7 +416,6 @@ import { BIWEEKLY_NEWSLETTER_KEY } from "./scheduledNewsletter";
 import { PSYCHOMETRIC_WEEKLY_EXPORT_KEY } from "./scheduledPsychometricAnalytics";
 import { COURSE_REVIEW_WEEKLY_EXPORT_KEY } from "./scheduledCourseLessonReviewAnalytics";
 import { DELIVERY_LOG_EXPORT_KEY } from "./deliveryLogExport";
-import { createHash, randomUUID } from "node:crypto";
 import {
   createNewsletterToken,
   NEWSLETTER_TOKEN_TTL_MS,
@@ -419,6 +431,8 @@ import {
   updateContactInquiryWorkload,
   getStaffPerformanceSummary,
   findUserByLocalIdentifier,
+  enrollUserPortal,
+  getUserPortals,
   setPasswordResetToken,
   setSecurityQuestions,
   verifySecurityQuestions,
@@ -578,7 +592,7 @@ const MILESTONE_DETAILS: Record<
     title: "Pre-University Mentorship",
     subtitle: "Certificate programme",
     description:
-      "Completed the Pre-University Mentorship Certificate programme covering university life, leadership, interpersonal skills, mental health, communication, careers, and entrepreneurship. KES 3,999 in 3 installments.",
+      "Completed the Mentoring Course: Essential Life Skills programme covering money and budgeting, personal healthcare and first aid, social skills and manners, organization and presentation, communication and behaviour, coping with emotions, and problem-solving. KES 3,999 in 3 installments.",
   },
   7: {
     title: "Feedback & Evaluation",
@@ -597,6 +611,79 @@ const MILESTONE_DETAILS: Record<
 export const appRouter = router({
   system: systemRouter,
   search: searchRouter,
+  kjsea: router({
+    getMine: protectedProcedure.query(async ({ ctx }) => {
+      const record = await getKjseaLearnerRecord(ctx.user.openId);
+      return {
+        subjects: (record?.subjects ?? []) as KjseaSubjectScore[],
+        pathways: (record?.pathways ?? []) as KjseaPathwayChoice[],
+        updatedAt: record?.updatedAt ?? null,
+      };
+    }),
+    saveMine: protectedProcedure
+      .input(
+        z.object({
+          subjects: z
+            .array(
+              z.object({
+                subjectId: z.string().min(1).max(64),
+                level: z.enum(KJSEA_LEVEL_IDS as unknown as [KjseaLevelId, ...KjseaLevelId[]]).nullable(),
+              })
+            )
+            .max(20),
+          pathways: z
+            .array(
+              z.object({
+                pathwayId: z.string().min(1).max(64),
+                trackId: z.string().max(64).nullable().optional(),
+                career: z.string().max(160).optional().default(""),
+              })
+            )
+            .max(3),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const knownSubjects = new Set<string>(KJSEA_SUBJECT_IDS);
+        const unknownSubject = input.subjects.find(s => !knownSubjects.has(s.subjectId));
+        if (unknownSubject) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: `Unknown KJSEA subject: ${unknownSubject.subjectId}`,
+          });
+        }
+        const subjectsById = new Map<string, KjseaSubjectScore>();
+        for (const score of input.subjects) {
+          subjectsById.set(score.subjectId, { subjectId: score.subjectId, level: score.level });
+        }
+
+        const pathwaysById = new Map<string, KjseaPathwayChoice>();
+        for (const choice of input.pathways) {
+          const pathway = SENIOR_PATHWAYS.find(p => p.id === choice.pathwayId);
+          if (!pathway || pathwaysById.has(pathway.id)) continue;
+          const trackId =
+            choice.trackId && pathway.tracks.some(t => t.id === choice.trackId)
+              ? choice.trackId
+              : null;
+          pathwaysById.set(pathway.id, {
+            pathwayId: pathway.id,
+            trackId,
+            career: choice.career.trim(),
+          });
+        }
+
+        const saved = await upsertKjseaLearnerRecord({
+          userOpenId: ctx.user.openId,
+          subjects: [...subjectsById.values()],
+          pathways: [...pathwaysById.values()],
+        });
+        return {
+          saved: true as const,
+          subjects: (saved?.subjects ?? []) as KjseaSubjectScore[],
+          pathways: (saved?.pathways ?? []) as KjseaPathwayChoice[],
+          updatedAt: saved?.updatedAt ?? null,
+        };
+      }),
+  }),
   communication: router({
     conversations: router({
       list: protectedProcedure
@@ -1049,6 +1136,11 @@ export const appRouter = router({
           )
       )
       .mutation(async ({ ctx, input }) => {
+        if (input.portal && !isPortalSlug(input.portal))
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Unknown portal.",
+          });
         const identifiers = [
           input.email ? normalizeIdentifier(input.email) : null,
           input.phone ? normalizeIdentifier(input.phone) : null,
@@ -1170,6 +1262,20 @@ export const appRouter = router({
           ...meta,
         });
         ctx.res.cookie(COOKIE_NAME, token, getSessionCookieOptions(ctx.req));
+        const portals = input.portal
+          ? await enrollUserPortal({
+              openId: user.openId,
+              portal: input.portal,
+              role:
+                user.role === "admin"
+                  ? "admin"
+                  : user.role === "staff"
+                    ? "staff"
+                    : "learner",
+              invitedAt: invitation ? new Date() : null,
+              acceptedAt: new Date(),
+            })
+          : await getUserPortals(user.openId);
         return {
           user: {
             id: user.id,
@@ -1177,6 +1283,7 @@ export const appRouter = router({
             email: user.email,
             phone: user.phone,
             username: user.username,
+            portals,
           },
         };
       }),
@@ -1253,6 +1360,7 @@ export const appRouter = router({
           ...meta,
         });
         ctx.res.cookie(COOKIE_NAME, token, getSessionCookieOptions(ctx.req));
+        const portals = await getUserPortals(user.openId);
         return {
           user: {
             id: user.id,
@@ -1260,8 +1368,22 @@ export const appRouter = router({
             email: user.email,
             phone: user.phone,
             username: user.username,
+            portals,
           },
         };
+      }),
+    checkEmailAvailability: publicProcedure
+      .input(z.object({ email: z.string().trim().email().max(320) }))
+      .query(async ({ input }) => {
+        let existing;
+        try {
+          existing = await findUserByLocalIdentifier(
+            normalizeIdentifier(input.email)
+          );
+        } catch {
+          existing = undefined;
+        }
+        return { available: !existing } as const;
       }),
     requestPasswordReset: publicProcedure
       .input(
@@ -1374,7 +1496,13 @@ export const appRouter = router({
         );
         return { success: true } as const;
       }),
-    me: publicProcedure.query(opts => opts.ctx.user),
+    me: publicProcedure.query(async opts => {
+      if (!opts.ctx.user) return null;
+      const portals = await getUserPortals(opts.ctx.user.openId).catch(
+        () => []
+      );
+      return { ...opts.ctx.user, portals };
+    }),
     search: protectedProcedure
       .input(z.object({ query: z.string().trim().min(1).max(120) }))
       .query(async ({ ctx, input }) =>
@@ -2419,7 +2547,7 @@ export const appRouter = router({
         const db = await getDb();
         if (!db) throw new Error("Database is not available");
         const milestone = input.milestone;
-        const freeMilestones = new Set([1, 3, 4, 5, 7, 8]);
+        const freeMilestones = new Set([1, 3, 4, 5, 6, 7, 8]);
         if (!freeMilestones.has(milestone)) {
           throw new TRPCError({
             code: "BAD_REQUEST",
@@ -3723,7 +3851,11 @@ export const appRouter = router({
           );
           if (
             course &&
-            record.lessons.length >= course.modules.length * 7 &&
+            record.lessons.length >=
+              course.modules.reduce(
+                (sum, module) => sum + module.lessons.length,
+                0
+              ) &&
             passed.size >= course.modules.length &&
             !record.certificates.length
           ) {
@@ -3856,7 +3988,11 @@ export const appRouter = router({
           );
           if (
             course &&
-            record.lessons.length >= course.modules.length * 7 &&
+            record.lessons.length >=
+              course.modules.reduce(
+                (sum, module) => sum + module.lessons.length,
+                0
+              ) &&
             passed.size >= course.modules.length &&
             !record.certificates.length
           ) {
@@ -3952,6 +4088,57 @@ export const appRouter = router({
             code: "NOT_FOUND",
             message: "Course enrollment not found.",
           });
+        const existingCertificate = record.certificates?.[0];
+        if (existingCertificate) {
+          return {
+            certificateNumber: existingCertificate.certificateNumber,
+            fileUrl: existingCertificate.fileUrl ?? undefined,
+            certificateSvg: undefined,
+            email: record.enrollment.email,
+            emailed: false as const,
+          };
+        }
+        // Completion check is grandfathering-aware: credit lessons recorded
+        // under the legacy mentorship id scheme, and freeze the denominator
+        // at the enrolment-time snapshot so later curriculum additions
+        // never block existing learners from their certificate.
+        const requiredLessonIds = course.modules.flatMap(module =>
+          module.lessons.map(lesson => lesson.id)
+        );
+        const completedIds: string[] = (record.lessons ?? []).map(
+          lesson => lesson.lessonId
+        );
+        if (record.enrollment.courseSlug === "pre-university-mentorship") {
+          const legacyEnrollment = await getPreUniMentorshipEnrollment(
+            ctx.user.openId
+          );
+          if (legacyEnrollment) {
+            const legacyProgress = await getPreUniMentorshipLessonProgress(
+              legacyEnrollment.id
+            );
+            completedIds.push(...legacyProgress.map(p => p.lessonId));
+          }
+        }
+        const completion = assessLessonCompletion({
+          requiredLessonIds,
+          completedIds,
+          snapshotTotalLessons: record.enrollment.totalLessonsAtEnrolment,
+        });
+        if (!completion.isComplete) {
+          throw new TRPCError({
+            code: "PRECONDITION_FAILED",
+            message: `Complete all ${completion.totalRequired} lessons before requesting a certificate (${completion.completedCount}/${completion.totalRequired} complete).`,
+          });
+        }
+        if (
+          record.stages.length === 0 ||
+          record.stages.some(stage => stage.paymentStatus !== "paid")
+        ) {
+          throw new TRPCError({
+            code: "PAYMENT_REQUIRED",
+            message: "Complete all payment stages before requesting a certificate.",
+          });
+        }
         const certificateNumber = `PIQ-${new Date().getFullYear()}-${randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
         const originHeader = ctx.req.headers.origin;
         const origin =
@@ -4053,12 +4240,12 @@ export const appRouter = router({
         if (
           !accessOverride &&
           record.stages.filter(stage => stage.paymentStatus === "paid").length <
-            4
+            record.stages.length
         )
           throw new TRPCError({
             code: "PAYMENT_REQUIRED",
             message:
-              "Complete all four payment stages before downloading your certificate.",
+              "Complete all payment stages before downloading your certificate.",
           });
         const settings = await getAdminCertificateSettings(
           ENV.ownerOpenId || ctx.user.openId
@@ -4195,7 +4382,14 @@ export const appRouter = router({
       const completedLessons = new Set(progress.map(p => p.lessonId));
       const quizAttempts = await getPreUniMentorshipQuizAttempts(enrollment.id);
       const passedQuizzes = new Set(quizAttempts.filter(q => q.passed).map(q => q.moduleIndex));
-      const paymentStages = await getPreUniMentorshipPaymentStages(enrollment.id);
+      let paymentStages = await getPreUniMentorshipPaymentStages(enrollment.id);
+      if (paymentStages.length === 0) {
+        // Enrollments created before staged payments were wired up have no
+        // stage rows yet — create the three-stage plan (KES 1,333 x 3).
+        const mentorshipCourse = await import("../shared/preUniversityMentorshipCourse").then(m => m.getPreUniCourse());
+        await createPreUniMentorshipPaymentStages(enrollment.id, [...mentorshipCourse.stageAmountsKes]);
+        paymentStages = await getPreUniMentorshipPaymentStages(enrollment.id);
+      }
       const certificate = await getPreUniMentorshipCertificateByEnrollmentId(enrollment.id);
       const userCertificates = await getPreUniMentorshipUserCertificates(ctx.user.openId);
       
@@ -4208,7 +4402,7 @@ export const appRouter = router({
         const module = course.modules[mi];
         const moduleUnlocked = paymentStages.some(stage => 
           stage.paymentStatus === "paid" && stage.unlockedModule >= mi
-        ) || mi === 0; // Module 0 (first module) is free
+        );
         
         if (!moduleUnlocked) continue;
         
@@ -4223,10 +4417,13 @@ export const appRouter = router({
         }
       }
       
-      // Check if all modules are complete and all quizzes passed
-      const allModulesComplete = course.modules.every((_, mi) => 
-        enrollment.completedModules?.includes(mi)
+      // A module counts as finished only when every lesson in it is
+      // complete; derive from lesson evidence rather than the stored
+      // snapshot so the two can never disagree.
+      const derivedCompletedModules = course.modules.flatMap((mod, mi) =>
+        mod.lessons.every(lesson => completedLessons.has(lesson.id)) ? [mi] : []
       );
+      const allModulesComplete = derivedCompletedModules.length === course.modules.length;
       const allQuizzesPassed = course.modules.every((_, mi) => 
         passedQuizzes.has(mi)
       );
@@ -4236,7 +4433,7 @@ export const appRouter = router({
         enrollment,
         progress: {
           completedLessons: Array.from(completedLessons),
-          completedModules: enrollment.completedModules ?? [],
+          completedModules: derivedCompletedModules,
           passedQuizModules: Array.from(passedQuizzes),
         },
         paymentStages: paymentStages.map(s => ({
@@ -4262,8 +4459,17 @@ export const appRouter = router({
     }),
     
     enroll: protectedProcedure.mutation(async ({ ctx }) => {
+      const mentorshipCourse = await import("../shared/preUniversityMentorshipCourse").then(m => m.getPreUniCourse());
+      const ensurePaymentStages = async (enrollmentId: number) => {
+        const existingStages = await getPreUniMentorshipPaymentStages(enrollmentId);
+        if (existingStages.length === 0) {
+          await createPreUniMentorshipPaymentStages(enrollmentId, [...mentorshipCourse.stageAmountsKes]);
+        }
+      };
+
       const existing = await getPreUniMentorshipEnrollment(ctx.user.openId);
       if (existing) {
+        await ensurePaymentStages(existing.id);
         return { enrollmentId: existing.id, alreadyEnrolled: true as const };
       }
       
@@ -4279,6 +4485,7 @@ export const appRouter = router({
         email: ctx.user.email,
         name: ctx.user.name,
       });
+      await ensurePaymentStages(enrollmentId);
       
       return { enrollmentId, alreadyEnrolled: false as const };
     }),
@@ -4304,7 +4511,7 @@ export const appRouter = router({
         const paymentStages = await getPreUniMentorshipPaymentStages(enrollment.id);
         const moduleUnlocked = paymentStages.some(stage => 
           stage.paymentStatus === "paid" && stage.unlockedModule >= input.moduleIndex
-        ) || input.moduleIndex === 0;
+        );
         
         if (!moduleUnlocked) {
           throw new TRPCError({ 
@@ -4325,7 +4532,12 @@ export const appRouter = router({
           }
         } else if (input.moduleIndex > 0) {
           // Check if previous module is complete
-          const prevModuleComplete = enrollment.completedModules?.includes(input.moduleIndex - 1);
+          const storedProgressIds = new Set(
+            (await getPreUniMentorshipLessonProgress(enrollment.id)).map(p => p.lessonId)
+          );
+          const prevModuleComplete = course.modules[input.moduleIndex - 1]?.lessons.every(prevLesson =>
+            storedProgressIds.has(prevLesson.id)
+          );
           if (!prevModuleComplete) {
             throw new TRPCError({ 
               code: "PRECONDITION_FAILED", 
@@ -4367,7 +4579,7 @@ export const appRouter = router({
         const paymentStages = await getPreUniMentorshipPaymentStages(enrollment.id);
         const moduleUnlocked = paymentStages.some(stage => 
           stage.paymentStatus === "paid" && stage.unlockedModule >= input.moduleIndex
-        ) || input.moduleIndex === 0;
+        );
         
         if (!moduleUnlocked) {
           throw new TRPCError({ 
@@ -4387,7 +4599,12 @@ export const appRouter = router({
             });
           }
         } else if (input.moduleIndex > 0) {
-          const prevModuleComplete = enrollment.completedModules?.includes(input.moduleIndex - 1);
+          const storedProgressIds = new Set(
+            (await getPreUniMentorshipLessonProgress(enrollment.id)).map(p => p.lessonId)
+          );
+          const prevModuleComplete = course.modules[input.moduleIndex - 1]?.lessons.every(prevLesson =>
+            storedProgressIds.has(prevLesson.id)
+          );
           if (!prevModuleComplete) {
             throw new TRPCError({ 
               code: "PRECONDITION_FAILED", 
@@ -4426,7 +4643,7 @@ export const appRouter = router({
         const paymentStages = await getPreUniMentorshipPaymentStages(enrollment.id);
         const moduleUnlocked = paymentStages.some(stage => 
           stage.paymentStatus === "paid" && stage.unlockedModule >= input.moduleIndex
-        ) || input.moduleIndex === 0;
+        );
         
         if (!moduleUnlocked) {
           throw new TRPCError({ 
@@ -4575,7 +4792,7 @@ export const appRouter = router({
             to: ctx.user.email || "student@profoundiq.com",
             participantName: ctx.user.name || "Student",
             reference: input.reference,
-            productName: `Pre-University Mentorship - Stage ${paymentStage.stage}`,
+            productName: `Mentoring Course - Stage ${paymentStage.stage}`,
             amountKes: paymentStage.amountKes,
             paidAt: new Date(),
             productType: "pre_uni_mentorship_stage",
@@ -4595,9 +4812,13 @@ export const appRouter = router({
       
       const course = await import("../shared/preUniversityMentorshipCourse").then(m => m.getPreUniCourse());
       
-      // Check all modules complete
-      const allModulesComplete = course.modules.every((_, mi) => 
-        enrollment.completedModules?.includes(mi)
+      // Check all modules complete — derived from lesson evidence so a
+      // module only counts once every lesson in it is finished.
+      const completedLessonIds = new Set(
+        (await getPreUniMentorshipLessonProgress(enrollment.id)).map(p => p.lessonId)
+      );
+      const allModulesComplete = course.modules.every(mod =>
+        mod.lessons.every(lesson => completedLessonIds.has(lesson.id))
       );
       if (!allModulesComplete) {
         throw new TRPCError({ 
@@ -4619,7 +4840,9 @@ export const appRouter = router({
       
       // Check payment complete
       const paymentStages = await getPreUniMentorshipPaymentStages(enrollment.id);
-      const allPaid = paymentStages.every(s => s.paymentStatus === "paid");
+      const allPaid =
+        paymentStages.length > 0 &&
+        paymentStages.every(s => s.paymentStatus === "paid");
       if (!allPaid) {
         throw new TRPCError({ 
           code: "PAYMENT_REQUIRED", 
@@ -4652,7 +4875,7 @@ export const appRouter = router({
         trainerTitle: certificateSettings.trainerTitle,
         signatureDataUri: certificateSettings.signatureDataUri,
         customElements: (certificateSettings as any).customElements,
-        fieldLayout: certificateSettings.fieldLayout,
+        fieldLayout: (certificateSettings as any).fieldLayout,
       });
       
       const artifactHash = createHash("sha256")
@@ -4743,7 +4966,7 @@ export const appRouter = router({
           userOpenId: ctx.user.openId,
           eventType: "download",
           platform: "web",
-          artifactHash: certificate[0].artifactHash,
+          artifactHash: certificate[0].artifactHash ?? undefined,
         });
         
         return { downloadUrl: signedUrl };
@@ -9011,6 +9234,7 @@ export const appRouter = router({
           name: z.string().trim().min(2).max(160),
           answers: z.any(),
           report: z.any(),
+          paystackReference: z.string().min(15).max(140).optional(),
         })
       )
       .mutation(async ({ ctx, input }) => {
@@ -9027,6 +9251,39 @@ export const appRouter = router({
           consentedAt: new Date(),
         });
         await markPsychometricPaid(attemptId, input.report);
+        if (input.paystackReference) {
+          const existingAttempt = await getPsychometricAttemptByReference(
+            input.paystackReference
+          );
+          if (!existingAttempt || existingAttempt.id === attemptId) {
+            await setPsychometricPaystackReference(
+              attemptId,
+              input.paystackReference
+            );
+          }
+        }
+        if (input.testSlug === "senior-psychometric") {
+          const db = await getDb();
+          if (db) {
+            const now = new Date();
+            await db
+              .insert(unipathMilestones)
+              .values({
+                userOpenId: ctx.user.openId,
+                milestone: 4,
+                status: "completed",
+                paidAt: now,
+                completedAt: now,
+              })
+              .onDuplicateKeyUpdate({
+                set: {
+                  status: "completed",
+                  paidAt: now,
+                  completedAt: now,
+                },
+              });
+          }
+        }
         await recordAnalyticsEvent({
           eventName: "assessment_completed",
           attemptId,
@@ -9142,6 +9399,48 @@ export const appRouter = router({
         const origin =
           typeof originHeader === "string" ? originHeader : PUBLIC_SITE_ORIGIN;
         const verificationUrl = `${origin}/verify/psychometric?reference=${encodeURIComponent(input.reference)}`;
+        const pdf = await renderPsychometricReportPdf({
+          attemptId: attempt.id,
+          participantName: attempt.name,
+          email: attempt.email,
+          createdAt: attempt.createdAt,
+          report,
+          verificationUrl,
+        });
+        await recordAnalyticsEvent({
+          eventName: "report_downloaded",
+          attemptId: attempt.id,
+          metadata: { product: report.testSlug, reportType: "psychometric" },
+        });
+        return {
+          filename: `profound-iq-${report.testSlug}-${attempt.id}.pdf`,
+          contentType: "application/pdf",
+          data: pdf.toString("base64"),
+        };
+      }),
+    downloadOwnReport: protectedProcedure
+      .input(z.object({ attemptId: z.number().int().positive() }))
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user.email)
+          throw new TRPCError({
+            code: "PRECONDITION_FAILED",
+            message: "A verified account email is required.",
+          });
+        const attempts = await listPsychometricAttemptsByEmail(ctx.user.email);
+        const attempt = attempts.find(item => item.id === input.attemptId);
+        if (!attempt || attempt.paymentStatus !== "paid" || !attempt.report)
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message:
+              "A completed paid psychometric report is required to download this PDF.",
+          });
+        const report = attempt.report as PsychometricReport;
+        const originHeader = ctx.req.headers.origin;
+        const origin =
+          typeof originHeader === "string" ? originHeader : PUBLIC_SITE_ORIGIN;
+        const verificationUrl = attempt.paystackReference
+          ? `${origin}/verify/psychometric?reference=${encodeURIComponent(attempt.paystackReference)}`
+          : `${origin}/portal/senior/analytics`;
         const pdf = await renderPsychometricReportPdf({
           attemptId: attempt.id,
           participantName: attempt.name,
@@ -9461,6 +9760,35 @@ export const appRouter = router({
         });
         return {
           filename: `profound-iq-payment-receipt-${attempt.id}.pdf`,
+          contentType: "application/pdf",
+          data: pdf.toString("base64"),
+        };
+      }),
+    downloadCertificate: publicProcedure
+      .input(z.object({ reference: z.string().min(10).max(120) }))
+      .mutation(async ({ input, ctx }) => {
+        const attempt = await getCareerPathAttemptByReference(input.reference);
+        if (!attempt || attempt.paymentStatus !== "paid" || !attempt.report)
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message:
+              "A verified CareerPath payment is required to download this certificate.",
+          });
+        const originHeader = ctx.req.headers.origin;
+        const origin =
+          typeof originHeader === "string" ? originHeader : PUBLIC_SITE_ORIGIN;
+        const certificateNumber = `PIQ-${new Date().getFullYear()}-${crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
+        const verificationUrl = `${origin}/verify/certificate?certificate=${encodeURIComponent(certificateNumber)}`;
+        const pdf = await renderCareerPathCertificatePdf({
+          recipientName: attempt.name,
+          recipientEmail: attempt.email,
+          report: attempt.report as CareerPathReport,
+          certificateNumber,
+          issuedOn: attempt.paidAt ?? attempt.createdAt,
+          verificationUrl,
+        });
+        return {
+          filename: `profound-iq-careerpath-certificate-${attempt.id}.pdf`,
           contentType: "application/pdf",
           data: pdf.toString("base64"),
         };

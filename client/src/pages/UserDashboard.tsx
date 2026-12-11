@@ -852,6 +852,10 @@ export default function UserDashboard() {
     onError: error =>
       toast.error("CareerPath download failed", { description: error.message }),
   });
+  const careerPathCertificateDownload = trpc.careerPath.downloadCertificate.useMutation({
+    onError: error =>
+      toast.error("CareerPath certificate download failed", { description: error.message }),
+  });
   const buildLatestTrackVisual = () =>
     buildTrackComparisonSvg({
       rows: (latestCareerPathReport?.tracks ?? []).map(item => ({
@@ -907,6 +911,27 @@ export default function UserDashboard() {
       anchor.remove();
       URL.revokeObjectURL(url);
       toast.success("CareerPath report downloaded");
+    } catch {
+      /* Mutation callback provides the user-facing error. */
+    }
+  };
+  const downloadCareerPathCertificate = async (reference: string) => {
+    try {
+      const result = await careerPathCertificateDownload.mutateAsync({ reference });
+      const bytes = Uint8Array.from(atob(result.data), character =>
+        character.charCodeAt(0)
+      );
+      const url = URL.createObjectURL(
+        new Blob([bytes], { type: result.contentType })
+      );
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = result.filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      toast.success("CareerPath certificate downloaded");
     } catch {
       /* Mutation callback provides the user-facing error. */
     }
@@ -3862,6 +3887,25 @@ export default function UserDashboard() {
                               <Download size={13} />
                             )}{" "}
                             Download PDF
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              item.paystackReference &&
+                              downloadCareerPathCertificate(item.paystackReference)
+                            }
+                            disabled={
+                              !item.paystackReference ||
+                              careerPathCertificateDownload.isPending
+                            }
+                            className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#16243d] hover:bg-[#f7f3e8]"
+                          >
+                            {careerPathCertificateDownload.isPending ? (
+                              <Loader2 className="animate-spin" size={13} />
+                            ) : (
+                              <Award size={13} />
+                            )}{" "}
+                            Download Certificate
                           </button>
                           <CoachingVisualPreview
                             svg={buildLatestTrackVisual()}

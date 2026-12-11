@@ -119,9 +119,8 @@ function CareerPathProgressRing({
   const getProgress = () => {
     if (stage === "preview") return 0;
     if (stage === "assessment") {
-      const moduleProgress = (modulePage / totalModules) * 0.7;
       const questionProgress = (answeredCount / totalQuestions) * 0.7;
-      return Math.round(Math.max(moduleProgress * 100, questionProgress * 100));
+      return Math.round(questionProgress * 100);
     }
     if (stage === "checkout") return 85;
     if (stage === "reports") return 100;
@@ -131,7 +130,7 @@ function CareerPathProgressRing({
   const progress = getProgress();
   const stageLabels = {
     preview: "Getting started",
-    assessment: `Module ${modulePage + 1} of ${totalModules}`,
+    assessment: `Assessment in progress`,
     checkout: "Secure checkout",
     reports: "Report ready",
   };
@@ -692,19 +691,16 @@ function AssessmentPage({
             </div>
           </div>
 
-          {/* Question card */}
-          <Card className="border-[var(--border)] bg-[var(--card)] overflow-hidden">
-            {/* Question header */}
-            <div className="px-6 pt-6 pb-4 border-b border-[var(--border)]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[var(--brand)] sm:text-sm">
-                  Q{currentIndex + 1} of {allQuestions.length}
-                </span>
-                <span className="text-xs text-[var(--muted-foreground)]">
-                  {currentQuestion?.module}
-                </span>
-              </div>
-            </div>
+           {/* Question card */}
+           <Card className="border-[var(--border)] bg-[var(--card)] overflow-hidden">
+             {/* Question header */}
+             <div className="px-6 pt-6 pb-4 border-b border-[var(--border)]">
+               <div className="flex items-center justify-between">
+                 <span className="text-xs font-bold text-[var(--brand)] sm:text-sm">
+                   Q{currentIndex + 1} of {allQuestions.length}
+                 </span>
+               </div>
+             </div>
 
             {/* Question content */}
             <CardContent className="p-6 sm:p-8">
