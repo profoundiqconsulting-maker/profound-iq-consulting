@@ -105,14 +105,10 @@ const pathwayColors = {
 
 function CareerPathProgressRing({
   stage,
-  modulePage,
-  totalModules,
   answeredCount,
   totalQuestions,
 }: {
   stage: Page;
-  modulePage: number;
-  totalModules: number;
   answeredCount: number;
   totalQuestions: number;
 }) {
@@ -1575,8 +1571,6 @@ export default function CareerPath() {
         </a>
         <CareerPathProgressRing
           stage="reports"
-          modulePage={0}
-          totalModules={1}
           answeredCount={0}
           totalQuestions={0}
         />
