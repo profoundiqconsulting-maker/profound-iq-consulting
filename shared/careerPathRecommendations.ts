@@ -1,4 +1,4 @@
-import type { CareerPathReport, CareerSubPathwayKey } from "./careerPath";
+import type { CareerPathReport, CareerTrackKey } from "./careerPath";
 
 export type CareerPathSubjectCombination = {
   subjects: string[];
@@ -7,7 +7,7 @@ export type CareerPathSubjectCombination = {
 };
 
 export type CareerPathEducationRecommendation = {
-  key: CareerSubPathwayKey;
+  key: CareerTrackKey;
   label: string;
   score: number;
   band: string;
@@ -22,8 +22,8 @@ type RecommendationGuideEntry = Omit<
   "key" | "label" | "score" | "band"
 >;
 
-const guidanceBySubPathway: Record<
-  CareerSubPathwayKey,
+const guidanceByTrack: Record<
+  CareerTrackKey,
   RecommendationGuideEntry
 > = {
   pureSciences: {
@@ -180,18 +180,18 @@ const guidanceBySubPathway: Record<
 };
 
 export function getCareerPathEducationRecommendations(
-  report: Pick<CareerPathReport, "subPathways">,
+  report: Pick<CareerPathReport, "tracks">,
   limit = 3
 ): CareerPathEducationRecommendation[] {
-  return [...report.subPathways]
+  return [...report.tracks]
     .sort((a, b) => b.score - a.score || a.label.localeCompare(b.label))
     .slice(0, Math.max(0, limit))
-    .map(subPathway => ({
-      key: subPathway.key,
-      label: subPathway.label,
-      score: subPathway.score,
-      band: subPathway.band,
-      ...guidanceBySubPathway[subPathway.key],
+    .map(track => ({
+      key: track.key,
+      label: track.label,
+      score: track.score,
+      band: track.band,
+      ...guidanceByTrack[track.key],
     }));
 }
 

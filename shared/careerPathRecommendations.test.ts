@@ -5,7 +5,7 @@ import {
 } from "./careerPathRecommendations";
 
 const report = {
-  subPathways: [
+  tracks: [
     {
       key: "arts",
       label: "Arts",
@@ -38,7 +38,7 @@ const report = {
 } as const;
 
 describe("CareerPath education recommendations", () => {
-  it("orders subject and career ideas by the learner's strongest sub-pathways", () => {
+  it("orders subject and career ideas by the learner's strongest Tracks", () => {
     const recommendations = getCareerPathEducationRecommendations(report);
 
     expect(recommendations.map(item => item.key)).toEqual([
@@ -61,10 +61,10 @@ describe("CareerPath education recommendations", () => {
     expect(getCareerPathEducationRecommendations(report, 0)).toEqual([]);
   });
 
-  it("provides sourced combinations for every senior-school sub-pathway", () => {
+  it("provides sourced combinations for every senior-school Track", () => {
     const completeReport = {
-      subPathways: [
-        ...report.subPathways,
+      tracks: [
+        ...report.tracks,
         {
           key: "appliedSciences",
           label: "Applied Sciences",

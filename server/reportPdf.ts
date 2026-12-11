@@ -264,10 +264,10 @@ export async function renderCareerPathReportPdf(
   );
   y = drawCareerPathScoreBars(
     doc,
-    copy.subPathwayScores,
-    input.report.subPathways.map(subPathway => ({
-      label: subPathway.label,
-      score: subPathway.score,
+    copy.trackScores,
+    input.report.tracks.map(track => ({
+      label: track.label,
+      score: track.score,
     })),
     y
   );
@@ -283,6 +283,49 @@ export async function renderCareerPathReportPdf(
     );
   addFooter(doc);
 
+  // Page 3: Enhanced Pathway Profiles with charts & statistics
+  doc.addPage();
+  y = 58;
+  doc
+    .fillColor(GOLD)
+    .font("Helvetica-Bold")
+    .fontSize(10)
+    .text("PATHWAY PROFILES", 52, y, { characterSpacing: 1.1 });
+  y += 25;
+
+  for (const recommendation of getCareerPathEducationRecommendations(input.report)) {
+    y = drawPathwayProfileChart(doc, {
+      label: recommendation.label,
+      score: recommendation.score,
+      track: recommendation.track,
+      subjects: recommendation.combinations.flatMap(c => c.subjects).filter((v, i, a) => a.indexOf(v) === i),
+      careers: recommendation.careerDirections,
+      combinations: recommendation.combinations.length,
+    }, y);
+  }
+
+  // Track (sub-pathway) detailed readouts
+  y = ensurePageSpace(doc, y, 50);
+  doc
+    .fillColor(GOLD)
+    .font("Helvetica-Bold")
+    .fontSize(10)
+    .text("TRACK READOUTS", 52, y, { characterSpacing: 1.1 });
+  y += 25;
+
+  for (const track of input.report.tracks) {
+    y = drawTrackReadoutChart(doc, {
+      label: track.label,
+      score: track.score,
+      subjects: track.subjects,
+      careers: track.prospectiveCareers,
+      rationale: track.rationale,
+    }, y);
+  }
+
+  addFooter(doc);
+
+  // Page 4: Subject Combinations & Career Directions
   doc.addPage();
   y = 58;
   doc
@@ -341,41 +384,25 @@ export async function renderCareerPathReportPdf(
     );
     y += 12;
   }
-  y = writeText(
-    doc,
-    "Subject combinations are taken from the supplied senior-school guide. Career directions are broad exploration ideas, not eligibility advice or predictions. Confirm current subject availability and entry requirements with the learner's school and official guidance.",
-    52,
-    y + 2,
-    491,
-    8.5,
-    MUTED,
-    4
-  );
-  y += 12;
-  y = ensurePageSpace(doc, y, 95);
-  doc
-    .fillColor(GOLD)
-    .font("Helvetica-Bold")
-    .fontSize(10)
-    .text(copy.explorationPlan.toUpperCase(), 52, y, { characterSpacing: 1.2 });
-  y += 20;
-  y = writeBullets(doc, input.report.explorationPlan, y, 9.5, NAVY) + 14;
-  y = ensurePageSpace(doc, y, 70);
-  doc
-    .fillColor(GOLD)
-    .font("Helvetica-Bold")
-    .fontSize(10)
-    .text(copy.explorationPlan.toUpperCase(), 52, y, { characterSpacing: 1.2 });
-  y += 21;
-  y = writeBullets(doc, input.report.explorationPlan, y, 9.8, NAVY) + 18;
-  y = ensurePageSpace(doc, y, 70);
-  doc
-    .fillColor(GOLD)
-    .font("Helvetica-Bold")
-    .fontSize(10)
-    .text(copy.importantContext.toUpperCase(), 52, y, {
-      characterSpacing: 1.2,
-    });
+   y = writeText(
+     doc,
+     "Subject combinations are taken from the supplied senior-school guide. Career directions are broad exploration ideas, not eligibility advice or predictions. Confirm current subject availability and entry requirements with the learner's school and official guidance.",
+     52,
+     y + 2,
+     491,
+     8.5,
+     MUTED,
+     4
+   );
+   y += 12;
+   y = ensurePageSpace(doc, y, 70);
+   doc
+     .fillColor(GOLD)
+     .font("Helvetica-Bold")
+     .fontSize(10)
+     .text(copy.importantContext.toUpperCase(), 52, y, {
+       characterSpacing: 1.2,
+     });
   y += 20;
   y = writeBullets(doc, input.report.importantContext, y, 9, MUTED);
   y += 8;
@@ -870,6 +897,121 @@ function drawRadarChart(
   traceData();
   doc.fillOpacity(1).strokeColor(GOLD).lineWidth(1.5).stroke();
   doc.restore();
+}
+
+function drawPathwayProfileChart(
+  doc: PDFKit.PDFDocument,
+  pathway: { label: string; score: number; track: string; subjects: string[]; careers: string[]; combinations: number },
+  y: number
+): number {
+  const startX = 52;
+  const contentWidth = 491;
+  const cardHeight = 140;
+
+  y = ensurePageSpace(doc, y, cardHeight + 20);
+
+  // Card background
+  doc.roundedRect(startX, y, contentWidth, cardHeight, 6).fill("#faf9f6").stroke("#e8e3d9");
+
+  // Header with pathway name and score
+  doc.fillColor(NAVY).font("Helvetica-Bold").fontSize(12).text(pathway.label, startX + 16, y + 14);
+  doc.fillColor(GOLD).font("Helvetica-Bold").fontSize(28).text(`${pathway.score}`, startX + 16, y + 34);
+  doc.fillColor(MUTED).font("Helvetica").fontSize(9).text("/ 100", startX + 60, y + 48);
+  doc.fillColor(MUTED).font("Helvetica-Oblique").fontSize(8.5).text(`Track: ${pathway.track}`, startX + 16, y + 66);
+
+  // Mini radial gauge (simplified - use circle segment approach)
+  const gaugeCx = startX + contentWidth - 60;
+  const gaugeCy = y + 70;
+  const gaugeR = 32;
+  // Background circle
+  doc.lineWidth(6).strokeColor("#e7ebf0");
+  doc.circle(gaugeCx, gaugeCy, gaugeR).stroke();
+  // Progress arc - draw using path
+  const startAngle = -Math.PI / 2;
+  const endAngle = startAngle + (Math.PI * 2 * pathway.score) / 100;
+  doc.lineWidth(6).strokeColor(GOLD).lineCap("round");
+  // Use moveTo and lineTo to approximate an arc
+  const steps = 20;
+  doc.moveTo(gaugeCx + Math.cos(startAngle) * gaugeR, gaugeCy + Math.sin(startAngle) * gaugeR);
+  for (let i = 1; i <= steps; i++) {
+    const angle = startAngle + (endAngle - startAngle) * (i / steps);
+    doc.lineTo(gaugeCx + Math.cos(angle) * gaugeR, gaugeCy + Math.sin(angle) * gaugeR);
+  }
+  doc.stroke();
+  doc.fillColor(GOLD).font("Helvetica-Bold").fontSize(11).text(`${pathway.score}`, gaugeCx - 12, gaugeCy - 8);
+
+  // Statistics row
+  const statsY = y + 100;
+  const statItems = [
+    { label: "Subjects", value: pathway.subjects.length },
+    { label: "Careers", value: pathway.careers.length },
+    { label: "Combinations", value: pathway.combinations },
+  ];
+  const statWidth = (contentWidth - 48) / statItems.length;
+  statItems.forEach((stat, i) => {
+    const sx = startX + 16 + i * statWidth;
+    doc.fillColor(MUTED).font("Helvetica").fontSize(7.5).text(stat.label.toUpperCase(), sx, statsY, { width: statWidth - 4, align: "center", characterSpacing: 0.8 });
+    doc.fillColor(NAVY).font("Helvetica-Bold").fontSize(14).text(String(stat.value), sx, statsY + 12, { width: statWidth - 4, align: "center" });
+  });
+
+  return y + cardHeight + 16;
+}
+
+function drawTrackReadoutChart(
+  doc: PDFKit.PDFDocument,
+  track: { label: string; score: number; subjects: string[]; careers: string[]; rationale: string },
+  y: number
+): number {
+  const startX = 52;
+  const contentWidth = 491;
+  const cardHeight = 110;
+
+  y = ensurePageSpace(doc, y, cardHeight + 15);
+
+  // Card background
+  doc.roundedRect(startX, y, contentWidth, cardHeight, 6).fill("#faf9f6").stroke("#e8e3d9");
+
+  // Header
+  doc.fillColor(NAVY).font("Helvetica-Bold").fontSize(11).text(track.label, startX + 16, y + 12);
+  doc.fillColor(GOLD).font("Helvetica-Bold").fontSize(24).text(`${track.score}`, startX + 16, y + 30);
+  doc.fillColor(MUTED).font("Helvetica").fontSize(8.5).text("/ 100", startX + 55, y + 40);
+
+  // Horizontal progress bar with segments
+  const barX = startX + 16;
+  const barY = y + 62;
+  const barW = contentWidth - 32;
+  doc.roundedRect(barX, barY, barW, 10, 5).fill("#e7ebf0");
+  if (track.score > 0) {
+    const fillW = (barW * track.score) / 100;
+    doc.roundedRect(barX, barY, fillW, 10, 5).fill(GOLD);
+  }
+  doc.fillColor(NAVY).font("Helvetica-Bold").fontSize(8).text(`${track.score}%`, barX + barW + 8, barY - 2);
+
+  // Subject & career chips
+  const chipsY = barY + 18;
+  let chipX = barX;
+  [...track.subjects.slice(0, 3)].forEach(s => {
+    const w = Math.min(100, doc.widthOfString(s) + 10);
+    if (chipX + w > barX + barW - 10) return;
+    doc.roundedRect(chipX, chipsY, w, 16, 8).fill("#eef0f3").stroke("#d0d5dd");
+    doc.fillColor(NAVY).font("Helvetica").fontSize(7).text(s, chipX + 5, chipsY + 3, { width: w - 10 });
+    chipX += w + 6;
+  });
+  [...track.careers.slice(0, 2)].forEach(c => {
+    const w = Math.min(110, doc.widthOfString(c) + 10);
+    if (chipX + w > barX + barW - 10) return;
+    doc.roundedRect(chipX, chipsY, w, 16, 8).fill("#fef3e2").stroke("#f5c17b");
+    doc.fillColor("#b54708").font("Helvetica").fontSize(7).text(c, chipX + 5, chipsY + 3, { width: w - 10 });
+    chipX += w + 6;
+  });
+
+  // Rationale (truncated)
+  const rationaleY = chipsY + 22;
+  if (track.rationale) {
+    doc.fillColor(MUTED).font("Helvetica-Oblique").fontSize(7.5).text(track.rationale.slice(0, 160) + (track.rationale.length > 160 ? "…" : ""), barX, rationaleY, { width: barW, align: "left" });
+  }
+
+  return y + cardHeight + 12;
 }
 
 function addFooter(doc: PDFKit.PDFDocument): void {
@@ -1668,7 +1810,7 @@ export async function renderPsychometricReportPdf(
     .fillColor(GOLD)
     .font("Helvetica-Bold")
     .fontSize(10)
-    .text(copy.explorationPlan.toUpperCase(), 52, y, { characterSpacing: 1.2 });
+    .text(copy.practicalReflection.toUpperCase(), 52, y, { characterSpacing: 1.2 });
   y += 21;
   y = writeBullets(doc, input.report.recommendations, y, 9.6, NAVY) + 16;
   doc

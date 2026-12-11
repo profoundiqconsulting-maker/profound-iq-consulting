@@ -4,7 +4,7 @@ import { getTopCareerPathStrengths } from "./careerPath";
 describe("CareerPath top strengths summary", () => {
   it("returns the highest signals first and remains bounded", () => {
     const report = {
-      subPathways: [
+      tracks: [
         {
           key: "arts",
           label: "Arts",
@@ -45,7 +45,7 @@ describe("CareerPath top strengths summary", () => {
 
   it("uses a stable alphabetical tie-break", () => {
     const report = {
-      subPathways: [
+      tracks: [
         {
           key: "sports",
           label: "Sports",

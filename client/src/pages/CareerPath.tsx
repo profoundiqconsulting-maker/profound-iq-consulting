@@ -350,7 +350,7 @@ function ValuePreviewPage({
               <ul className="mt-3 grid gap-2 sm:grid-cols-2 text-sm opacity-90">
                 {[
                   "Three pathway scores with fit bands",
-                  "Sub-pathway breakdown (9 areas)",
+                  "Track breakdown (7 areas)",
                   "Evidence & exploration plan",
                   "Coaching-ready certificate (SVG)",
                   "Shareable achievement badge",
@@ -1279,56 +1279,56 @@ function ReportsPage({
                 ),
               },
             {
-              id: "subpathways",
-              label: "Sub-Pathways",
+              id: "tracks",
+              label: "Tracks",
               content: (
                 <section className="mt-8 border border-[var(--border)] bg-[var(--card)] p-5 sm:p-8">
                   <p className="eyebrow text-[var(--brand)]">
-                    Sub-pathway readout
+                    Track readout
                   </p>
                   <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {report.subPathways.map(subPathway => (
+                    {report.tracks.map(track => (
                       <article
-                        key={subPathway.key}
+                        key={track.key}
                         className="border border-[var(--border)] bg-[var(--card)] p-5 transition-transform hover:shadow-sm"
                       >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-sm font-bold">
-                        {subPathway.label}
-                      </h3>
-                      <span className="text-lg font-semibold text-[var(--brand)]">
-                        {subPathway.score}
-                      </span>
-                      <p className="mt-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
-                        {subPathway.band}
-                      </p>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-sm font-bold">
+                          {track.label}
+                        </h3>
+                        <span className="text-lg font-semibold text-[var(--brand)]">
+                          {track.score}
+                        </span>
+                        <p className="mt-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+                          {track.band}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  {subPathway.subjects.length > 0 && (
-                    <div className="mt-3">
-                      <p className="text-[9px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1">
-                        Subjects
-                      </p>
-                      <p className="text-sm leading-5 text-[var(--foreground)]">
-                        {subPathway.subjects.join(", ")}
-                      </p>
-                    </div>
-                  )}
-                  {subPathway.prospectiveCareers.length > 0 && (
-                    <div className="mt-2 mb-3">
-                      <p className="text-[9px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1">
-                        Prospective Careers
-                      </p>
-                      <p className="text-sm leading-5 text-[var(--muted-foreground)]">
-                        {subPathway.prospectiveCareers.join(", ")}
-                      </p>
-                    </div>
-                  )}
-                  <p className="mt-3 text-xs leading-5 text-[var(--muted-foreground)]">
-                    {subPathway.rationale}
-                  </p>
-                      </article>
+                    {track.subjects.length > 0 && (
+                      <div className="mt-3">
+                        <p className="text-[9px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1">
+                          Subjects
+                        </p>
+                        <p className="text-sm leading-5 text-[var(--foreground)]">
+                          {track.subjects.join(", ")}
+                        </p>
+                      </div>
+                    )}
+                    {track.prospectiveCareers.length > 0 && (
+                      <div className="mt-2 mb-3">
+                        <p className="text-[9px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1">
+                          Prospective Careers
+                        </p>
+                        <p className="text-sm leading-5 text-[var(--muted-foreground)]">
+                          {track.prospectiveCareers.join(", ")}
+                        </p>
+                      </div>
+                    )}
+                    <p className="mt-3 text-xs leading-5 text-[var(--muted-foreground)]">
+                      {track.rationale}
+                    </p>
+                        </article>
                     ))}
                   </div>
                 </section>
@@ -1357,17 +1357,6 @@ function ReportsPage({
                         />
                         <span>{item}</span>
                       </div>
-                    ))}
-                    <h3 className="mt-8 text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
-                      Recommended next steps
-                    </h3>
-                    {report.explorationPlan.map((item: string) => (
-                      <p
-                        key={item}
-                        className="mt-3 border-l border-[var(--brand)] pl-3 text-sm leading-6 text-[var(--muted-foreground)]"
-                      >
-                        {item}
-                      </p>
                     ))}
                   </article>
                   <article className="border-l-4 border-[var(--brand)] bg-[var(--gold-muted)] p-5 text-[var(--navy-deep)] sm:p-8">

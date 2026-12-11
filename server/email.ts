@@ -4,7 +4,7 @@ import {
   getTopCareerPathStrengths,
   type CareerPathReport,
 } from "../shared/careerPath";
-import { buildSubPathwayComparisonSvg } from "../shared/reportComparisonVisual";
+import { buildTrackComparisonSvg } from "../shared/reportComparisonVisual";
 import {
   renderEmailTemplate,
   renderEmailTemplateHtml,
@@ -366,8 +366,8 @@ export async function sendCareerPathReportEmail(input: {
     report: input.report,
   });
   const coachingVisual = Buffer.from(
-    buildSubPathwayComparisonSvg({
-      rows: input.report.subPathways.map(item => ({
+    buildTrackComparisonSvg({
+      rows: input.report.tracks.map(item => ({
         label: item.label,
         score: item.score,
       })),

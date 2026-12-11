@@ -207,13 +207,13 @@ export function CareerPathReportInsights({
       })),
     [report.pathways]
   );
-  const subPathwayData = useMemo(
+  const trackData = useMemo(
     () =>
-      report.subPathways.map(subPathway => ({
-        label: subPathway.label,
-        score: subPathway.score,
+      report.tracks.map(track => ({
+        label: track.label,
+        score: track.score,
       })),
-    [report.subPathways]
+    [report.tracks]
   );
   const recommendations = useMemo(
     () => getCareerPathEducationRecommendations(report),
@@ -236,7 +236,7 @@ export function CareerPathReportInsights({
             Turn your signals into informed next steps
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-200">
-            Compare your pathway and sub-pathway responses, then use the subject
+            Compare your pathway and Track responses, then use the subject
             combinations and career directions below as starting points for a
             conversation with your school or career counsellor.
           </p>
@@ -411,14 +411,14 @@ export function CareerPathReportInsights({
               A visual comparison of seven areas for reflection.
             </p>
           </CardHeader>
-          <CardContent>
-            <div
-              role="img"
-              aria-label="Radar chart showing relative fit signals across seven sub-pathways"
-              className="h-64 w-full"
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <RadarChart data={subPathwayData} outerRadius="70%">
+      <CardContent>
+        <div
+          role="img"
+          aria-label="Radar chart showing relative fit signals across seven Tracks"
+          className="h-64 w-full"
+        >
+        <ResponsiveContainer width="100%" height="100%">
+          <RadarChart data={trackData} outerRadius="70%">
                   <PolarGrid stroke="#cbd5e1" />
                   <PolarAngleAxis
                     dataKey="label"
@@ -448,20 +448,20 @@ export function CareerPathReportInsights({
         </Card>
       </div>
 
-      {/* Sub-pathway mini-bars */}
-      {subPathwayData.length > 0 && (
+      {/* Track mini-bars */}
+      {trackData.length > 0 && (
         <Card className="border border-border bg-card">
           <CardHeader>
             <CardTitle className="text-base">
-              Sub-pathway detail
+              Track detail
             </CardTitle>
             <p className="text-sm leading-5 text-muted-foreground">
-              Granular breakdown of each sub-pathway score with progress bands.
+              Granular breakdown of each Track score with progress bands.
             </p>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {subPathwayData.map((sp, i) => {
+              {trackData.map((sp, i) => {
                 const color = pathwayColors[stemKey(sp.label)];
                 return (
                   <div key={i} className="group flex items-center gap-3">
@@ -512,7 +512,7 @@ export function CareerPathReportInsights({
         </div>
         <p className="mb-5 max-w-3xl text-sm leading-6 text-muted-foreground">
           Subject combinations below are drawn from the supplied senior-school
-          guide and matched to your strongest sub-pathway signals. Career
+          guide and matched to your strongest Track signals. Career
           directions are broad exploration ideas, not guarantees or proof of
           eligibility. Confirm current subject availability and entry
           requirements with your school and official guidance.

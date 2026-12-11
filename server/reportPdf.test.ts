@@ -51,7 +51,7 @@ const careerPathReport = {
     nextSteps: ["Build a portfolio"],
   },
   pathways: [],
-  subPathways: [
+  tracks: [
     "Pure Sciences",
     "Applied Sciences",
     "Technical Studies",
@@ -65,9 +65,10 @@ const careerPathReport = {
     score: 60 + index,
     band: "Good Potential Fit",
     rationale: `Evidence relevant to ${label} exploration and development.`,
+    subjects: ["Subject A", "Subject B"],
+    prospectiveCareers: ["Career 1", "Career 2"],
   })),
   learnerProfile: ["A multidimensional developmental profile."],
-  explorationPlan: ["Choose a low-risk project and record what you learn."],
   importantContext: ["This is educational guidance, not a diagnosis."],
   disclaimer: "This report does not determine a career.",
 };

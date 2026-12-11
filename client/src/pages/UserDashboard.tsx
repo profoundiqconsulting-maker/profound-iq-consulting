@@ -73,7 +73,7 @@ import {
   YAxis,
 } from "recharts";
 import {
-  buildSubPathwayComparisonSvg,
+  buildTrackComparisonSvg,
   svgToDownloadUrl,
 } from "@shared/reportComparisonVisual";
 import {
@@ -265,6 +265,18 @@ export default function UserDashboard() {
     refetchInterval: 30000,
     refetchOnWindowFocus: true,
   });
+  const preUniState = trpc.preUniMentorship.state.useQuery(undefined, {
+    enabled: Boolean(user),
+    retry: false,
+    refetchInterval: 30000,
+    refetchOnWindowFocus: true,
+  });
+  const preUniSavedCertificates =
+    trpc.preUniMentorship.getUserCertificates.useQuery(undefined, {
+      enabled: Boolean(user),
+      retry: false,
+      refetchOnWindowFocus: true,
+    });
   const savedCourses = trpc.course.savedCoursesPage.useQuery(
     { page: savedCoursePage, pageSize: 6 },
     { enabled: Boolean(user), retry: false, refetchOnWindowFocus: true }
@@ -840,29 +852,29 @@ export default function UserDashboard() {
     onError: error =>
       toast.error("CareerPath download failed", { description: error.message }),
   });
-  const buildLatestSubPathwayVisual = () =>
-    buildSubPathwayComparisonSvg({
-      rows: (latestCareerPathReport?.subPathways ?? []).map(item => ({
+  const buildLatestTrackVisual = () =>
+    buildTrackComparisonSvg({
+      rows: (latestCareerPathReport?.tracks ?? []).map(item => ({
         label: item.label,
         score: item.score,
       })),
       generatedAt: new Date().toLocaleDateString(),
     });
-  const downloadSubPathwayVisual = () => {
+  const downloadTrackVisual = () => {
     const anchor = document.createElement("a");
-    anchor.href = svgToDownloadUrl(buildLatestSubPathwayVisual());
-    anchor.download = "profound-iq-careerpath-sub-pathways.svg";
+    anchor.href = svgToDownloadUrl(buildLatestTrackVisual());
+    anchor.download = "profound-iq-careerpath-tracks.svg";
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
     toast.success("SVG coaching visual downloaded");
   };
-  const downloadSubPathwayPng = async () => {
+  const downloadTrackPng = async () => {
     setPngDownloading(true);
     try {
       triggerDownload(
-        await svgToPngBlob(buildLatestSubPathwayVisual()),
-        "profound-iq-careerpath-sub-pathways.png"
+        await svgToPngBlob(buildLatestTrackVisual()),
+        "profound-iq-careerpath-tracks.png"
       );
       toast.success("PNG coaching visual downloaded", {
         description: "A broadly compatible coaching image is ready to share.",
@@ -1248,13 +1260,27 @@ export default function UserDashboard() {
             value={
               courseHistory.isError
                 ? "Unavailable"
-                : courseHistory.isLoading
+                : courseHistory.isLoading || preUniState.isLoading
                   ? "—"
-                  : courseRecords.reduce(
-                      (total, record) =>
-                        total + (record.certificates?.length ?? 0),
-                      0
-                    )
+                  : (() => {
+                      const numbers = new Set<string>();
+                      for (const record of courseRecords) {
+                        for (const certificate of record.certificates ?? []) {
+                          numbers.add(certificate.certificateNumber);
+                        }
+                      }
+                      if (preUniState.data?.certificate) {
+                        numbers.add(
+                          preUniState.data.certificate.certificateNumber
+                        );
+                      }
+                      for (const saved of preUniSavedCertificates.data ?? []) {
+                        if (saved.certificate) {
+                          numbers.add(saved.certificate.certificateNumber);
+                        }
+                      }
+                      return numbers.size;
+                    })()
             }
             icon={<Award size={18} />}
             href="/dashboard/certificates"
@@ -3743,7 +3769,7 @@ export default function UserDashboard() {
               <h2 className="display text-3xl">Your pathway history.</h2>
               <p className="mt-2 max-w-xl text-sm leading-6 text-[#16243d]">
                 Paid CareerPath reports are preserved here so you can revisit
-                your sub-pathway signals and download a branded copy when
+                your Track signals and download a branded copy when
                 needed.
               </p>
             </div>
@@ -3838,10 +3864,10 @@ export default function UserDashboard() {
                             Download PDF
                           </button>
                           <CoachingVisualPreview
-                            svg={buildLatestSubPathwayVisual()}
+                            svg={buildLatestTrackVisual()}
                             pngLoading={pngDownloading}
-                            onDownloadSvg={downloadSubPathwayVisual}
-                            onDownloadPng={downloadSubPathwayPng}
+                            onDownloadSvg={downloadTrackVisual}
+                            onDownloadPng={downloadTrackPng}
                           />
                           <span className="inline-flex items-center gap-2 text-xs text-[#16243d]">
                             <Mail size={13} />{" "}

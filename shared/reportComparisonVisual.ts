@@ -1,12 +1,12 @@
-export type SubPathwayVisualRow = {
+export type TrackVisualRow = {
   label: string;
   score: number;
 };
 
-export type SubPathwayVisualInput = {
+export type TrackVisualInput = {
   title?: string;
   subtitle?: string;
-  rows: SubPathwayVisualRow[];
+  rows: TrackVisualRow[];
   generatedAt?: string;
 };
 
@@ -24,14 +24,14 @@ function escapeXml(value: string): string {
   );
 }
 
-export function buildSubPathwayComparisonSvg(
-  input: SubPathwayVisualInput
+export function buildTrackComparisonSvg(
+  input: TrackVisualInput
 ): string {
   const width = 1200;
   const rowHeight = 78;
   const top = 210;
   const height = Math.max(560, top + input.rows.length * rowHeight + 90);
-  const title = escapeXml(input.title ?? "CareerPath sub-pathway comparison");
+  const title = escapeXml(input.title ?? "CareerPath Track comparison");
   const subtitle = escapeXml(
     input.subtitle ?? "Profound IQ Consulting · learner coaching visual"
   );

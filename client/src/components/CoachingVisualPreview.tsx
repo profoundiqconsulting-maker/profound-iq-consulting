@@ -69,14 +69,14 @@ export function CoachingVisualPreview({
               Review your coaching visual
             </DialogTitle>
             <DialogDescription className="text-[var(--fg-muted)]">
-              Check the sub-pathway signals before downloading a copy for a
+              Check the Track signals before downloading a copy for a
               learner coaching conversation.
             </DialogDescription>
           </DialogHeader>
           <div className="overflow-hidden border border-[#16243d]/15 bg-white shadow-sm">
             <img
               src={svgToDownloadUrl(svg)}
-              alt="CareerPath sub-pathway comparison visual"
+              alt="CareerPath Track comparison visual"
               className="h-auto w-full"
             />
           </div>

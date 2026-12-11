@@ -6,8 +6,8 @@ import {
 } from "../shared/careerPath";
 
 describe("CareerPath assessment", () => {
-  it("uses the requested KES 399 price", () => {
-    expect(CAREER_PATH_PRICE_KES).toBe(399);
+  it("uses the requested KES 100 price", () => {
+    expect(CAREER_PATH_PRICE_KES).toBe(100);
   });
 
   it("exposes the documented 180-item architecture", () => {
@@ -30,24 +30,24 @@ describe("CareerPath assessment", () => {
         pathway => pathway.score >= 0 && pathway.score <= 100
       )
     ).toBe(true);
-    expect(report.subPathways).toHaveLength(7);
-    expect(report.subPathways.map(pathway => pathway.label)).toEqual(
+    expect(report.tracks).toHaveLength(7);
+    expect(report.tracks.map(track => track.label)).toEqual(
       expect.arrayContaining([
         "Pure Sciences",
         "Applied Sciences",
         "Technical Studies",
-        "Languages",
-        "Humanities",
+        "Languages and Literature",
+        "Humanities and Business Studies",
         "Arts",
-        "Sports",
+        "Sports Science",
       ])
     );
     expect(
-      report.subPathways.every(
-        pathway =>
-          pathway.score >= 0 &&
-          pathway.score <= 100 &&
-          pathway.rationale.length > 20
+      report.tracks.every(
+        track =>
+          track.score >= 0 &&
+          track.score <= 100 &&
+          track.rationale.length > 20
       )
     ).toBe(true);
     expect(report.primary.score).toBeGreaterThanOrEqual(report.secondary.score);
@@ -69,6 +69,5 @@ describe("CareerPath assessment", () => {
       )
     ).toBe(true);
     expect(report.primary.evidence.length).toBeGreaterThan(0);
-    expect(report.explorationPlan.length).toBeGreaterThan(0);
   });
 });

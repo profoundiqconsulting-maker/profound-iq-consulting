@@ -13,9 +13,8 @@ export type GeneratedCopy = {
   importantContext: string;
   pathwaySignal: string;
   primaryRelativeFit: string;
-  subPathwayScores: string;
+  trackScores: string;
   pathwayComparison: string;
-  explorationPlan: string;
   overallScore: string;
   generated: string;
   issued: string;
@@ -51,9 +50,8 @@ const english: GeneratedCopy = {
   importantContext: "Important context",
   pathwaySignal: "Pathway signal",
   primaryRelativeFit: "primary relative fit / 100",
-  subPathwayScores: "Sub-pathway scores",
+  trackScores: "Track scores",
   pathwayComparison: "Pathway comparison",
-  explorationPlan: "Exploration plan",
   overallScore: "overall score / 100",
   generated: "Generated",
   issued: "Issued",

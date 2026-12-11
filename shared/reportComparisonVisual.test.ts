@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildSubPathwayComparisonSvg } from "./reportComparisonVisual";
+import { buildTrackComparisonSvg } from "./reportComparisonVisual";
 import {
   reportComparisonPreview,
   reportComparisonPreviewHistory,
 } from "./reportComparisonFixture";
 
-describe("sub-pathway coaching visual", () => {
-  it("renders all seven sub-pathways with safe XML escaping and bounded scores", () => {
-    const svg = buildSubPathwayComparisonSvg({
+describe("Track coaching visual", () => {
+  it("renders all seven Tracks with safe XML escaping and bounded scores", () => {
+    const svg = buildTrackComparisonSvg({
       rows: [
         { label: "Pure Sciences", score: 86 },
         { label: "Arts & Sports", score: 112 },

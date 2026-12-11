@@ -1,7 +1,7 @@
 export const CAREER_PATH_PRICE_KES = 100;
 
 export type CareerPathwayKey = "stem" | "socialSciences" | "artsSports";
-export type CareerSubPathwayKey =
+export type CareerTrackKey =
   | "pureSciences"
   | "appliedSciences"
   | "technicalStudies"
@@ -24,8 +24,8 @@ export type CareerPathwayResult = {
   evidence: string[];
   nextSteps: string[];
 };
-export type CareerSubPathwayResult = {
-  key: CareerSubPathwayKey;
+export type CareerTrackResult = {
+  key: CareerTrackKey;
   label: string;
   score: number;
   band: string;
@@ -39,18 +39,17 @@ export type CareerPathReport = {
   secondary: CareerPathwayResult;
   alternative: CareerPathwayResult;
   pathways: CareerPathwayResult[];
-  subPathways: CareerSubPathwayResult[];
+  tracks: CareerTrackResult[];
   learnerProfile: string[];
-  explorationPlan: string[];
   importantContext: string[];
   disclaimer: string;
 };
 
 export function getTopCareerPathStrengths(
-  report: Pick<CareerPathReport, "subPathways">,
+  report: Pick<CareerPathReport, "tracks">,
   limit = 3
-): CareerSubPathwayResult[] {
-  return [...report.subPathways]
+): CareerTrackResult[] {
+  return [...report.tracks]
     .sort((a, b) => b.score - a.score || a.label.localeCompare(b.label))
     .slice(0, Math.max(0, limit));
 }
@@ -335,8 +334,8 @@ const fitBand = (score: number) =>
         : score >= 55
           ? "Possible Fit"
           : "Lower Relative Fit";
-const subPathwayMeta: Record<
-  CareerSubPathwayKey,
+const trackMeta: Record<
+  CareerTrackKey,
   {
     label: string;
     rationale: string;
@@ -578,7 +577,7 @@ export function buildCareerPathReport(
       nextSteps: pathwayMeta[key].nextSteps,
     }))
     .sort((a, b) => b.score - a.score);
-  const subScores: Record<CareerSubPathwayKey, number> = {
+  const trackScores: Record<CareerTrackKey, number> = {
     pureSciences: Math.round(
       average([
         ...interests.slice(0, 10),
@@ -641,15 +640,15 @@ export function buildCareerPathReport(
       ])
     ),
   };
-  const subPathways = (Object.keys(subScores) as CareerSubPathwayKey[])
+  const tracks = (Object.keys(trackScores) as CareerTrackKey[])
     .map(key => ({
       key,
-      label: subPathwayMeta[key].label,
-      score: subScores[key],
-      band: fitBand(subScores[key]),
-      rationale: subPathwayMeta[key].rationale,
-      subjects: subPathwayMeta[key].subjects,
-      prospectiveCareers: subPathwayMeta[key].prospectiveCareers,
+      label: trackMeta[key].label,
+      score: trackScores[key],
+      band: fitBand(trackScores[key]),
+      rationale: trackMeta[key].rationale,
+      subjects: trackMeta[key].subjects,
+      prospectiveCareers: trackMeta[key].prospectiveCareers,
     }))
     .sort((a, b) => b.score - a.score);
   const primary = pathways[0];
@@ -661,24 +660,19 @@ export function buildCareerPathReport(
     secondary,
     alternative,
     pathways,
-    subPathways,
+    tracks,
     learnerProfile: [
       "Your profile combines interests, aptitude preferences, learning style, behavioural tendencies, competencies, values, creativity, aspirations and situational judgement.",
       `Your strongest current evidence points toward ${primary.label}, but the result is a relative fit signal rather than a fixed label.`,
       "Your next decision should be informed by real projects, subject performance, exposure and conversations with qualified adults.",
     ],
-    explorationPlan: [
-      "Choose one low-risk project in your primary pathway and document what you enjoyed, learned and produced.",
-      "Compare the subject combinations, learning demands and real work environments of your primary and secondary pathways.",
-      "Review this profile with a parent, teacher or career counsellor before making a major subject or pathway decision.",
-    ],
     importantContext: [
       "This is a developmental self-report for Competency Based Education learners, not a diagnosis or a prediction of career success.",
       "Scores indicate relative fit within this assessment and can change as interests, competencies, exposure and confidence develop.",
       "Do not choose a pathway from one score alone; combine this profile with school evidence, practical experience and qualified guidance.",
-      "Subject combinations and progression requirements should be confirmed with the learner’s school and current official education guidance.",
+      "Subject combinations and progression requirements should be confirmed with the learner's school and current official education guidance.",
     ],
     disclaimer:
-      "The Profound IQ CareerPath Assessment is an educational guidance tool. It does not determine a learner’s career, replace a parent, teacher or counsellor, or guarantee future performance or employment.",
+      "The Profound IQ CareerPath Assessment is an educational guidance tool. It does not determine a learner's career, replace a parent, teacher or counsellor, or guarantee future performance or employment.",
   };
 }
