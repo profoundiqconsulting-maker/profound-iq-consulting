@@ -40,7 +40,6 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
   ProgressMotionBar,
-  ProgressMotionRing,
   EncouragementMessage,
   ProgressMilestone,
 } from "@/components/ProgressMotion";
@@ -111,113 +110,89 @@ function CareerPathProgressRing({
   answeredCount: number;
   totalQuestions: number;
 }) {
-  const getProgress = () => {
-    if (stage === "preview") return 0;
-    if (stage === "assessment") {
-      const questionProgress = (answeredCount / totalQuestions) * 0.7;
-      return Math.round(questionProgress * 100);
-    }
-    if (stage === "checkout") return 85;
-    if (stage === "reports") return 100;
-    return 0;
-  };
-
-  const progress = getProgress();
-  const stageLabels = {
-    preview: "Getting started",
-    assessment: `Assessment in progress`,
-    checkout: "Secure checkout",
-    reports: "Report ready",
-  };
-  const stageDetails = {
-    preview: "Explore your CareerPath preview",
-    assessment: `${answeredCount} of ${totalQuestions} questions answered`,
-    checkout: "Complete payment to unlock your report",
-    reports: "Assessment complete",
-  };
-
   return (
     <nav
       aria-label="CareerPath progress"
       className="sticky top-16 z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)] py-4 px-4 sm:px-6"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="flex items-center gap-4 mb-4">
-          <ProgressMotionRing
-            value={progress}
-            size={56}
-            strokeWidth={5}
-            label={`${progress}%`}
-            className="flex-shrink-0"
-          />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-[var(--foreground)]">
-              {stageLabels[stage]}
-            </p>
-            <p className="text-xs text-[var(--muted-foreground)]">
-              {stageDetails[stage]}
-            </p>
-          </div>
-        </div>
-        <ol className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0">
+        <ol className="flex items-center gap-0" role="tablist">
           {[
-            { id: "preview", label: "Preview", icon: "📋" },
-            { id: "assessment", label: "Assessment", icon: "📝" },
-            { id: "checkout", label: "Checkout", icon: "💳" },
-            { id: "reports", label: "Report", icon: "📊" },
-          ].map((step, index) => (
-            <li
-              key={step.id}
-              className={cn(
-                "flex items-center gap-2 whitespace-nowrap transition-all duration-300",
-                stage === step.id
-                  ? "text-[var(--brand)]"
-                  : [
-                      "preview",
-                      "assessment",
-                      "checkout",
-                      "reports",
-                    ].indexOf(stage) > index
-                    ? "text-[var(--success)]"
-                    : "text-[var(--muted-foreground)]"
-              )}
-            >
-              <span
-                className={cn(
-                  "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-[10px] font-black transition-all duration-300",
-                  stage === step.id
-                    ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--navy-deep)]"
-                : [
-                      "preview",
-                      "assessment",
-                      "checkout",
-                      "reports",
-                    ].indexOf(stage) > index
-                  ? "border-[var(--success)] bg-[var(--success)] text-white"
-                  : "border-[var(--border)] text-[var(--muted-foreground)]"
+            { id: "preview", label: "Preview", href: getCareerPathBase() },
+            { id: "assessment", label: "Assessment", href: `${getCareerPathBase()}/assessment` },
+            { id: "checkout", label: "Checkout", href: `${getCareerPathBase()}/checkout` },
+            { id: "reports", label: "Report", href: `${getCareerPathBase()}/reports` },
+          ].map((step, index, arr) => {
+            const isCurrent = stage === step.id;
+            const isComplete = [
+              "preview",
+              "assessment",
+              "checkout",
+              "reports",
+            ].indexOf(stage) > index;
+            const isFirst = index === 0;
+            const isLast = index === arr.length - 1;
+
+            return (
+              <li key={step.id} className="flex-1 flex flex-col items-center relative">
+                {/* Connecting line (except first) */}
+                {!isFirst && (
+                  <div
+                    className="absolute top-4 left-0 w-full h-0.5 -translate-x-1/2 z-0"
+                    style={{
+                      backgroundColor: isComplete
+                        ? "var(--success)"
+                        : "var(--border)",
+                    }}
+                  />
                 )}
-              >
-                {[
-                  "preview",
-                  "assessment",
-                  "checkout",
-                  "reports",
-                ].indexOf(stage) > index ? (
-                  <CheckCircle2 size={12} />
-                ) : (
-                  index + 1
-                )}
-              </span>
-              <span
-                className={cn(
-                  "hidden sm:inline-block text-xs font-semibold uppercase tracking-[.1em]",
-                  stage === step.id ? "text-[var(--foreground)]" : ""
-                )}
-              >
-                {step.label}
-              </span>
-            </li>
-          ))}
+                <button
+                  role="tab"
+                  aria-selected={isCurrent}
+                  aria-current={isCurrent ? "step" : undefined}
+                  onClick={() => {
+                    if (isCurrent || isComplete) {
+                      window.location.href = step.href;
+                    }
+                  }}
+                  className={cn(
+                    "relative z-10 flex flex-col items-center gap-2 w-full py-2 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-elevated)] rounded-lg",
+                    isCurrent
+                      ? "text-[var(--brand)]"
+                      : isComplete
+                      ? "text-[var(--success)] hover:text-[var(--brand)]"
+                      : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  )}
+                  disabled={!isCurrent && !isComplete}
+                >
+                  <div
+                    className={cn(
+                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-[10px] font-black transition-all duration-300",
+                      isCurrent
+                        ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--navy-deep)] shadow-[0_0_0_4px_rgba(201,163,78,0.2)]"
+                        : isComplete
+                        ? "border-[var(--success)] bg-[var(--success)] text-white"
+                        : "border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--muted-foreground)]"
+                    )}
+                  >
+                    {isComplete ? (
+                      <CheckCircle2 size={12} />
+                    ) : (
+                      index + 1
+                    )}
+                  </div>
+                  <span
+                    className={cn(
+                      "text-[11px] font-semibold uppercase tracking-[.1em] whitespace-nowrap",
+                      isCurrent ? "text-[var(--foreground)]" : ""
+                    )}
+                  >
+                    {step.label}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </nav>
@@ -1536,11 +1511,6 @@ export default function CareerPath() {
         >
           Skip to main content
         </a>
-        <CareerPathProgressRing
-          stage="reports"
-          answeredCount={0}
-          totalQuestions={0}
-        />
         <ReportsPage
           reference={checkoutReference}
           onBack={() =>
@@ -1559,6 +1529,11 @@ export default function CareerPath() {
       >
         Skip to main content
       </a>
+      <CareerPathProgressRing
+        stage={page}
+        answeredCount={completedAssessment?.answers?.length ?? 0}
+        totalQuestions={180}
+      />
       <div
         id="main-content"
         tabIndex={-1}
