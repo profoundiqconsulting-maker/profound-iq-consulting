@@ -10,6 +10,10 @@ import { SeoHead } from "./components/SeoHead";
 import { RoleBasedRedirect } from "./components/RoleBasedRedirect";
 import { AdminRouteGuard } from "./components/AdminRouteGuard";
 import { useAuth } from "@/_core/hooks/useAuth";
+import {
+  isSeniorMilestonePath,
+  seniorLastMilestoneStorageKey,
+} from "@/lib/seniorResume";
 
 const Toaster = lazy(() =>
   import("@/components/ui/sonner").then(({ Toaster }) => ({
@@ -22,6 +26,9 @@ const PortalDashboard = lazy(() =>
   import("@/components/portal/PortalDashboard").then(m => ({
     default: m.PortalDashboard,
   }))
+);
+const KJSEASubjects = lazy(() =>
+  import("@/pages/portal/junior/KJSEASubjects")
 );
 const PortalHome = lazy(() =>
   import("@/components/portal/PortalHome").then(m => ({
@@ -62,6 +69,7 @@ const InsightArticle = lazy(() => import("./pages/InsightArticle"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Assessment = lazy(() => import("./pages/Assessment"));
 const CareerPath = lazy(() => import("./pages/CareerPath"));
+const Discover = lazy(() => import("./pages/Discover"));
 const Psychometrics = lazy(() => import("./pages/Psychometrics"));
 const CourseComparison = lazy(() => import("./pages/CourseComparison"));
 const CoursePaymentSuccess = lazy(() => import("./pages/CoursePaymentSuccess"));
@@ -142,9 +150,23 @@ function AuthAliasRedirect() {
     );
     const returnTo = params.get("returnTo");
     const invite = params.get("invite");
+    const course = params.get("course");
+    const portal = params.get("portal");
     if (returnTo) query.set("returnTo", returnTo);
     if (invite) query.set("invite", invite);
+    if (course) query.set("course", course);
+    if (portal) query.set("portal", portal);
     navigate(`/auth?${query.toString()}`, { replace: true });
+  }, [navigate]);
+
+  return null;
+}
+
+function JuniorAssessmentsRedirect() {
+  const [, navigate] = useLocation();
+
+  useEffect(() => {
+    navigate("/portal/junior/careerpath", { replace: true });
   }, [navigate]);
 
   return null;
@@ -195,6 +217,26 @@ function RouteLoading() {
 }
 
 function Router() {
+  const [location] = useLocation();
+  const { user } = useAuth();
+  const userKey =
+    (user as { openId?: string; id?: string | number } | null)?.openId ??
+    (user as { id?: string | number } | null)?.id ??
+    user?.email ??
+    null;
+
+  useEffect(() => {
+    if (!isSeniorMilestonePath(location)) return;
+    try {
+      localStorage.setItem(
+        seniorLastMilestoneStorageKey(userKey ? String(userKey) : null),
+        location,
+      );
+    } catch {
+      return;
+    }
+  }, [location, userKey]);
+
   return (
     <Suspense fallback={<RouteLoading />}>
       <Switch>
@@ -221,6 +263,11 @@ function Router() {
         <Route path="/careerpath/assessment" component={CareerPath} />
         <Route path="/careerpath/checkout" component={CareerPath} />
         <Route path="/careerpath/reports" component={CareerPath} />
+        <Route path="/discover" component={Discover} />
+        <Route path="/riasec" component={CareerPath} />
+        <Route path="/riasec/assessment" component={CareerPath} />
+        <Route path="/riasec/checkout" component={CareerPath} />
+        <Route path="/riasec/reports" component={CareerPath} />
         <Route path="/psychometrics" component={Psychometrics} />
         <Route path="/psychometrics/:slug" component={Psychometrics} />
         <Route path="/courses" component={Courses} />
@@ -233,6 +280,30 @@ function Router() {
 
         {/* Portal routes */}
         <Route path="/portal" component={() => <PortalHome />} />
+        <Route
+          path="/portal/junior/KJSEASubjects"
+          component={KJSEASubjects}
+        />
+        <Route
+          path="/portal/junior/careerpath"
+          component={CareerPath}
+        />
+        <Route
+          path="/portal/junior/careerpath/assessment"
+          component={CareerPath}
+        />
+        <Route
+          path="/portal/junior/careerpath/checkout"
+          component={CareerPath}
+        />
+        <Route
+          path="/portal/junior/careerpath/reports"
+          component={CareerPath}
+        />
+        <Route
+          path="/portal/junior/assessments"
+          component={JuniorAssessmentsRedirect}
+        />
         <Route
           path="/portal/junior/:rest*"
           component={() => <PortalDashboard portal="junior" />}

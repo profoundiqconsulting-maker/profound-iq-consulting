@@ -48,7 +48,6 @@ import {
 import { CareerPathCertificate } from "@/components/CareerPathCertificate";
 import { CareerPathDownloadAllButton } from "@/components/CareerPathDownloadAllButton";
 import { CheckoutForm } from "@/components/CheckoutForm";
-import { TransformationNav } from "@/components/TransformationNav";
 import { ReportSectionTabs } from "@/components/ReportSectionTabs";
 import { CareerPathReportInsights } from "@/components/CareerPathReportInsights";
 import { LikertScale } from "@/components/LikertScale";
@@ -70,6 +69,15 @@ import {
 } from "recharts";
 
 type Page = "preview" | "assessment" | "checkout" | "reports";
+
+function getCareerPathBase() {
+  if (typeof window === "undefined") return "/careerpath";
+  const pathname = window.location.pathname;
+  if (pathname.startsWith("/portal/junior/careerpath"))
+    return "/portal/junior/careerpath";
+  if (pathname.startsWith("/riasec")) return "/riasec";
+  return "/careerpath";
+}
 
 const pathwayColors = {
   primary: {
@@ -1034,7 +1042,7 @@ function ReportsPage({
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
-              href="/careerpath"
+              href={getCareerPathBase()}
               className="bg-[var(--brand)] px-5 py-3 text-sm font-bold text-[var(--navy-deep)]"
             >
               Start Assessment
@@ -1420,10 +1428,10 @@ function ReportsPage({
                         </div>
                         {Boolean(item.report) && item.paystackReference && (
                           <a
-                            href={`/careerpath/reports?reference=${encodeURIComponent(item.paystackReference)}`}
+                            href={`${getCareerPathBase()}/reports?reference=${encodeURIComponent(item.paystackReference)}`}
                             onClick={e => {
                               e.preventDefault();
-                              window.location.href = `/careerpath/reports?reference=${encodeURIComponent(item.paystackReference)}`;
+                              window.location.href = `${getCareerPathBase()}/reports?reference=${encodeURIComponent(item.paystackReference)}`;
                             }}
                             className="mt-5 inline-flex items-center justify-center gap-1.5 text-xs font-black uppercase tracking-[.1em] text-[#c9a34e] hover:text-[#c9a34e] hover:underline underline-offset-2"
                             aria-label={`View certificate for ${item.receiptTitle || "CareerPath Assessment"}`}
@@ -1497,9 +1505,9 @@ export default function CareerPath() {
 
   useEffect(() => {
     const pathname = window.location.pathname;
-    if (pathname === "/careerpath/assessment") setPage("assessment");
-    else if (pathname === "/careerpath/checkout") setPage("checkout");
-    else if (pathname === "/careerpath/reports") setPage("reports");
+    if (pathname.endsWith("/careerpath/assessment") || pathname === "/riasec/assessment") setPage("assessment");
+    else if (pathname.endsWith("/careerpath/checkout") || pathname === "/riasec/checkout") setPage("checkout");
+    else if (pathname.endsWith("/careerpath/reports") || pathname === "/riasec/reports") setPage("reports");
 
     const query = new URLSearchParams(window.location.search);
     const reference = query.get("reference");
@@ -1543,7 +1551,7 @@ export default function CareerPath() {
     setCompletedAssessment(data);
     setCheckoutReference(null);
     setPage("checkout");
-    setLocation("/careerpath/checkout");
+    setLocation(`${getCareerPathBase()}/checkout`);
   };
 
   const handleCheckoutSuccess = (
@@ -1580,7 +1588,6 @@ export default function CareerPath() {
         >
           Skip to main content
         </a>
-        <TransformationNav active="careerpath" />
         <CareerPathProgressRing
           stage="reports"
           modulePage={0}
@@ -1590,7 +1597,9 @@ export default function CareerPath() {
         />
         <ReportsPage
           reference={checkoutReference}
-          onBack={() => navigateTo("checkout", "/careerpath/checkout")}
+          onBack={() =>
+            navigateTo("checkout", `${getCareerPathBase()}/checkout`)
+          }
         />
       </div>
     );
@@ -1604,7 +1613,6 @@ export default function CareerPath() {
       >
         Skip to main content
       </a>
-      <TransformationNav active="careerpath" />
       <div
         id="main-content"
         tabIndex={-1}
@@ -1618,7 +1626,10 @@ export default function CareerPath() {
                 "careerpath-participant",
                 JSON.stringify(data)
               );
-              navigateTo("assessment", "/careerpath/assessment");
+              navigateTo(
+                "assessment",
+                `${getCareerPathBase()}/assessment`
+              );
             }}
             prefilledName={currentUser?.name ?? completedAssessment?.name}
             prefilledEmail={currentUser?.email ?? completedAssessment?.email}
@@ -1627,7 +1638,7 @@ export default function CareerPath() {
         {page === "assessment" && (
           <AssessmentPage
             onComplete={handleAssessmentComplete}
-            onBack={() => navigateTo("preview", "/careerpath")}
+            onBack={() => navigateTo("preview", getCareerPathBase())}
             defaultName={completedAssessment?.name}
             defaultEmail={completedAssessment?.email}
           />
@@ -1640,7 +1651,12 @@ export default function CareerPath() {
               email: currentUser?.email ?? completedAssessment.email,
             }}
             onVerified={handleCheckoutSuccess}
-            onBack={() => navigateTo("assessment", "/careerpath/assessment")}
+            onBack={() =>
+              navigateTo(
+                "assessment",
+                `${getCareerPathBase()}/assessment`
+              )
+            }
           />
         )}
       </div>
