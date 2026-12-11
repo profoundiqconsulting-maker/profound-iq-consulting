@@ -32,7 +32,6 @@ import { SocialIcon } from "@/components/SocialMediaIcons";
 import { SocialSharing, type SocialPlatform } from "@/components/SocialSharing";
 import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { downloadCertificatePng } from "@/lib/certificatePng";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -931,75 +930,31 @@ function ReportsPage({
     );
   };
 
+  const careerPathCertificatePngDownload = trpc.careerPath.downloadCertificatePng.useMutation({
+    onError: error =>
+      toast.error("Certificate download failed", { description: error.message }),
+  });
+
   const downloadCertificate = async () => {
-    if (!reportReference || !report) return;
-    const issued = new Date();
-    const certificateNumber = `PIQ-${issued.getFullYear()}-${reportReference.replace(/[^A-Za-z0-9]/g, "").slice(0, 10).toUpperCase()}`;
-    const dateIssued = issued.toLocaleDateString("en-KE", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-
-    const logoDataUrl = await fetchLogoAsDataUrl("/assets/logo/piq-logo.png");
-
-    const svg = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="778" viewBox="0 0 1100 778">
-        <rect width="1100" height="778" fill="#ffffff" />
-        <rect x="5" y="5" width="1090" height="768" fill="none" stroke="#101d35" stroke-width="5" />
-        <rect x="12" y="12" width="1076" height="754" fill="none" stroke="#c9a34e" stroke-width="2.5" />
-        <image href="${logoDataUrl}" x="40" y="30" width="60" height="60" />
-        <rect x="40" y="114" width="1020" height="10" fill="#c9a34e" />
-        <text x="116" y="72" font-family="system-ui, sans-serif" font-weight="900" font-size="17" letter-spacing="4" fill="#c9a34e">PROFOUND IQ CONSULTING</text>
-        <text x="116" y="94" font-family="system-ui, sans-serif" font-weight="700" font-size="11.5" letter-spacing="1.2" fill="#657084">CareerPath · Talent Fit Assessment</text>
-        <text x="550" y="148" font-family="system-ui, sans-serif" font-weight="900" font-size="14" letter-spacing="6" text-anchor="middle" fill="#c9a34e">CERTIFICATE OF COMPLETION</text>
-        <text x="550" y="188" font-family="Georgia, serif" font-weight="700" font-size="44" text-anchor="middle" fill="#101d35">Career Pathway Assessment</text>
-        <text x="550" y="218" font-family="system-ui, sans-serif" font-weight="600" font-size="14" text-anchor="middle" fill="#101d35">Profound IQ CareerPath Talent Fit Assessment</text>
-        <text x="550" y="276" font-family="system-ui, sans-serif" font-weight="600" font-size="15" text-anchor="middle" fill="#657084">This is to certify that</text>
-        <text x="550" y="340" font-family="Georgia, serif" font-weight="800" font-size="54" text-anchor="middle" fill="#101d35">${currentUser?.name ?? "Learner"}</text>
-        <text x="550" y="394" font-family="system-ui, sans-serif" font-weight="500" font-size="13.5" text-anchor="middle" fill="#657084">has successfully completed the CareerPath Talent Fit Assessment and demonstrated a</text>
-        <rect x="40" y="422" width="500" height="172" fill="#f7f3e8" stroke="#101d35" stroke-width="1.5" />
-        <rect x="40" y="422" width="500" height="4" fill="#c9a34e" />
-        <text x="74" y="456" font-family="system-ui, sans-serif" font-weight="900" font-size="11.5" letter-spacing="2.5" fill="#c9a34e">PRIMARY PATHWAY</text>
-        <text x="74" y="494" font-family="Georgia, serif" font-weight="800" font-size="30" fill="#101d35">${report.primary?.label ?? "—"}</text>
-        <text x="74" y="524" font-family="system-ui, sans-serif" font-weight="700" font-size="11" letter-spacing="1.2" fill="#c9a34e">${report.primary?.band ?? "—"}</text>
-        <rect x="560" y="422" width="500" height="172" fill="#f7f3e8" stroke="#101d35" stroke-width="1.5" />
-        <rect x="560" y="422" width="500" height="4" fill="#c9a34e" />
-        <text x="594" y="456" font-family="system-ui, sans-serif" font-weight="900" font-size="11.5" letter-spacing="2.5" fill="#c9a34e">FIT SCORE</text>
-        <text x="594" y="498" font-family="Georgia, serif" font-weight="900" font-size="64" fill="#101d35">${report.primary?.score ?? "—"}</text>
-        <text x="742" y="512" font-family="system-ui, sans-serif" font-weight="700" font-size="17" fill="#657084">/ 100</text>
-        <text x="594" y="536" font-family="system-ui, sans-serif" font-weight="700" font-size="11" letter-spacing="1.2" fill="#c9a34e">${report.primary?.band ?? "—"}</text>
-        <text x="40" y="646" font-family="system-ui, sans-serif" font-weight="900" font-size="10.5" letter-spacing="2.5" fill="#c9a34e">AUTHORIZED SIGNATURE</text>
-        <line x1="40" y1="664" x2="240" y2="664" stroke="#101d35" stroke-width="1.5" />
-        <text x="40" y="690" font-family="Georgia, serif" font-weight="700" font-size="15" fill="#101d35">Profound IQ Consulting</text>
-        <text x="900" y="656" font-family="system-ui, sans-serif" font-weight="900" font-size="10.5" letter-spacing="2.5" text-anchor="end" fill="#c9a34e">DATE ISSUED</text>
-        <text x="1060" y="674" font-family="Georgia, serif" font-weight="700" font-size="15" text-anchor="end" fill="#101d35">${dateIssued}</text>
-        <rect x="40" y="712" width="1020" height="40" fill="#101d35" />
-        <text x="62" y="738" font-family="system-ui, sans-serif" font-weight="900" font-size="10.5" letter-spacing="2.5" fill="#c9a34e">Certificate No.</text>
-        <text x="204" y="738" font-family="system-ui, sans-serif" font-weight="900" font-size="11.5" letter-spacing="1.2" fill="#ffffff">${certificateNumber}</text>
-        <text x="980" y="768" font-family="system-ui, sans-serif" font-weight="900" font-size="8" letter-spacing="1.5" text-anchor="middle" fill="#c9a34e">SCAN TO VERIFY</text>
-      </svg>
-    `;
+    if (!reportReference) return;
     try {
-      await downloadCertificatePng(svg, `profound-iq-careerpath-certificate-${certificateNumber}`);
+      const result = await careerPathCertificatePngDownload.mutateAsync({ reference: reportReference });
+      const bytes = Uint8Array.from(atob(result.data), character =>
+        character.charCodeAt(0)
+      );
+      const url = URL.createObjectURL(
+        new Blob([bytes], { type: result.contentType })
+      );
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = result.filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
       toast.success("Certificate downloaded");
     } catch {
-      toast.error("Unable to generate certificate PNG. Please try printing instead.");
-    }
-  };
-
-  const fetchLogoAsDataUrl = async (href: string): Promise<string> => {
-    try {
-      const response = await fetch(href);
-      const blob = await response.blob();
-      return await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    } catch {
-      return "";
+      toast.error("Unable to download certificate. Please try again.");
     }
   };
 
@@ -1074,12 +1029,12 @@ function ReportsPage({
 
         {/* Actions */}
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button variant="brand" size="lg" onClick={downloadReport}>
-            <Download size={15} className="mr-2" />
+          <Button variant="brand" size="lg" onClick={downloadReport} className="gap-2">
+            <Download size={16} />
             Download Full Report
           </Button>
-          <Button variant="outline" size="lg" onClick={downloadCertificate}>
-            <Download size={15} className="mr-2" />
+          <Button variant="outline" size="lg" onClick={downloadCertificate} className="gap-2 border-[var(--brand)] text-[var(--brand)] hover:bg-[var(--brand)]/5">
+            <Award size={16} />
             Download Certificate
           </Button>
           <SocialSharing
@@ -1102,18 +1057,26 @@ function ReportsPage({
         </div>
 
         {/* Overview at a glance — graphical summary */}
-        <section className="mt-12 border border-[var(--border)] bg-[var(--card)] rounded-3xl p-8 sm:p-12 shadow-sm">
-          <div className="mb-8">
-            <p className="eyebrow text-[var(--brand)]">
-              Pathway Fit Overview
-            </p>
-            <h2 className="text-display mt-2 text-3xl font-semibold text-[var(--foreground)]">
-              Your scores at a glance
-            </h2>
+        <section className="mt-12 border border-[var(--border)] bg-gradient-to-br from-[var(--card)] to-[var(--bg-elevated)] rounded-3xl p-8 sm:p-12 shadow-sm">
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <p className="eyebrow text-[var(--brand)]">
+                Pathway Fit Overview
+              </p>
+              <h2 className="text-display mt-2 text-3xl font-semibold text-[var(--foreground)]">
+                Your scores at a glance
+              </h2>
+            </div>
+            <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#f7f3e8] text-[var(--brand)] font-medium">
+                <BarChart3 size={12} />
+                Radar + Bars
+              </span>
+            </div>
           </div>
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 items-start">
             <div className="col-span-2 lg:col-span-1">
-              <div className="h-[300px] w-full">
+              <div className="h-[300px] w-full rounded-xl bg-[var(--bg-elevated)] p-4">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart
                     data={[
@@ -1136,37 +1099,40 @@ function ReportsPage({
                       dataKey="pathway"
                       tickLine={false}
                       axisLine={false}
-                      tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                      tick={{ fontSize: 13, fill: "var(--muted-foreground)", fontWeight: 500 }}
                     />
                     <PolarRadiusAxis
                       domain={[0, 100]}
-                      tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+                      tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                       axisLine={false}
                       tickLine={false}
                     />
-                    <Radar name="score" stroke="#c9a34e" strokeWidth={2} fill="#c9a34e" fillOpacity={0.15} />
+                    <Radar name="score" stroke="#c9a34e" strokeWidth={2.5} fill="#c9a34e" fillOpacity={0.18} />
                   </RadarChart>
                 </ResponsiveContainer>
               </div>
             </div>
             <div className="col-span-1 lg:col-span-2 flex flex-col gap-4">
               {report.pathways.map((pathway, index) => {
-                const colors = index === 0 ? pathwayColors.primary : index === 1 ? pathwayColors.secondary : pathwayColors.alternative;
+                const isPrimary = index === 0;
+                const accentColor = isPrimary ? "var(--brand)" : "#c9a34e";
+                const bgColor = isPrimary ? "rgba(var(--brand-rgb), 0.08)" : "rgba(201, 163, 78, 0.08)";
+                const borderColor = isPrimary ? "var(--brand)" : "#c9a34e";
                 return (
-                  <article key={pathway.key} className="flex items-center gap-4 p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[#c9a34e]/50 transition-colors">
-                    <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: index === 0 ? "var(--brand)" : "var(--muted-foreground)" }}>
-                      <span className="text-[10px] font-black text-white">{index + 1}</span>
+                  <article key={pathway.key} className="flex items-center gap-4 p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--brand)]/30 hover:shadow-md transition-all duration-200">
+                    <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: accentColor }}>
+                      <span className="text-[11px] font-black text-white">{index + 1}</span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-semibold text-[var(--foreground)]">{pathway.label}</span>
-                        <span className="text-xs font-bold" style={{ color: index === 0 ? "var(--brand)" : "var(--muted-foreground)" }}>{pathway.score}/100</span>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-base font-semibold text-[var(--foreground)]">{pathway.label}</span>
+                        <span className="text-sm font-bold" style={{ color: accentColor }}>{pathway.score}/100</span>
                       </div>
-                      <div className="h-2 w-full rounded-full bg-[#e7ebf0] overflow-hidden">
-                        <div className="h-full" style={{ width: `${pathway.score}%`, backgroundColor: index === 0 ? "var(--brand)" : "#c9a34e" }} />
+                      <div className="h-2.5 w-full rounded-full bg-[#e7ebf0] overflow-hidden">
+                        <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pathway.score}%`, backgroundColor: accentColor }} />
                       </div>
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">{pathway.band}</span>
+                    <span className="text-[10px] font-black uppercase tracking-[.1em] shrink-0" style={{ color: accentColor }}>{pathway.band}</span>
                   </article>
                 );
               })}
@@ -1175,34 +1141,34 @@ function ReportsPage({
         </section>
 
         {/* Cross-sell: Recommended Psychometric */}
-        <div className="mt-10 rounded-2xl border-l-4 border-[var(--success)] bg-[var(--success-muted)] p-6">
-          <div className="flex items-start gap-4">
-            <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-[var(--success)] flex items-center justify-center">
-              <Sparkles className="w-6 h-6 text-white" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-semibold text-[var(--foreground)]">
-                Deep dive: Your profile suggests{" "}
-                <strong>Leadership Psychometric</strong>
-              </p>
-              <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-                Explore cognitive reasoning, emotional intelligence, and
-                leadership style in 15 minutes.
-              </p>
+        <section className="mt-10 rounded-2xl border border-[var(--success)]/20 bg-gradient-to-r from-[var(--success-muted)] via-[var(--card)] to-[var(--card)] p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-[var(--success)]/10 flex items-center justify-center border border-[var(--success)]/20">
+                <Sparkles className="w-6 h-6 text-[var(--success)]" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-[var(--foreground)]">
+                  Deep dive: Your profile suggests <strong>Leadership Psychometric</strong>
+                </p>
+                <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+                  Explore cognitive reasoning, emotional intelligence, and leadership style in 15 minutes.
+                </p>
+              </div>
             </div>
             <Button
               variant="brand"
               size="sm"
               onClick={() =>
-                (window.location.href =
-                  "/psychometrics/leadership-psychometric")
+                (window.location.href = "/psychometrics/leadership-psychometric")
               }
+              className="shrink-0"
             >
               <ArrowRight size={14} className="mr-1" />
               Explore
             </Button>
           </div>
-        </div>
+        </section>
 
         {/* Full Report Tabs */}
         <ReportSectionTabs
@@ -1214,53 +1180,31 @@ function ReportsPage({
                   <section className="mt-8 grid gap-6 md:grid-cols-3">
                     {report.pathways.map(
                       (pathway: CareerPathwayResult, index: number) => {
-                        const colors =
-                          index === 0
-                            ? pathwayColors.primary
-                            : index === 1
-                              ? pathwayColors.secondary
-                              : pathwayColors.alternative;
+                        const isPrimary = index === 0;
+                        const accentColor = isPrimary ? "var(--brand)" : "#c9a34e";
+                        const borderColor = isPrimary ? "var(--brand)" : "#c9a34e";
+                        const bgColor = isPrimary ? "rgba(var(--brand-rgb), 0.06)" : "rgba(201, 163, 78, 0.06)";
+                        const labelText = index === 0 ? "Primary pathway" : index === 1 ? "Secondary pathway" : "Alternative pathway";
                         return (
-                          <article
-                            key={pathway.key}
-                            className={cn(
-                              "border p-6 transition-transform sm:p-8 hover:shadow-lg rounded-2xl",
-                              colors.border,
-                              colors.bg,
-                              colors.text,
-                              colors.accent,
-                              colors.scoreColor
-                            )}
-                          >
-                            <div className="flex flex-col items-center text-center mb-4">
-                              <div className="w-20 h-20 rounded-full flex items-center justify-center mb-3 border-4" style={{ borderColor: index === 0 ? "var(--brand)" : "#c9a34e", backgroundColor: "rgba(201, 163, 78, 0.1)" }}>
-                                <span className="text-3xl font-black" style={{ color: index === 0 ? "var(--brand)" : "#c9a34e" }}>{pathway.score}</span>
+                          <article key={pathway.key} className="border border-[var(--border)] bg-[var(--card)] rounded-2xl p-6 sm:p-8 hover:shadow-xl hover:border-[var(--brand)]/30 transition-all duration-300">
+                            <div className="flex flex-col items-center text-center mb-5">
+                              <div className="w-24 h-24 rounded-full flex items-center justify-center mb-4 border-4" style={{ borderColor: accentColor, backgroundColor: bgColor }}>
+                                <span className="text-4xl font-black" style={{ color: accentColor }}>{pathway.score}</span>
                               </div>
-                              <span className="text-[10px] font-black uppercase tracking-[.16em] opacity-70">
-                                {index === 0
-                                  ? "Primary pathway"
-                                  : index === 1
-                                    ? "Secondary pathway"
-                                    : "Alternative pathway"}
-                              </span>
+                              <span className="text-[10px] font-black uppercase tracking-[.16em] text-[var(--muted-foreground)]">{labelText}</span>
                             </div>
-                            <h2 className="text-display mt-4 text-3xl text-center">
+                            <h2 className="text-display mt-4 text-3xl text-center text-[var(--foreground)]">
                               {pathway.label}
                             </h2>
-                            <p className="mt-3 text-xs font-bold uppercase tracking-[.12em] text-center">
+                            <p className="mt-3 text-xs font-bold uppercase tracking-[.12em] text-center" style={{ color: accentColor }}>
                               {pathway.band}
                             </p>
-                            <p className="mt-5 text-sm leading-6 opacity-80 text-center">
-                              {pathway.evidence[0] ||
-                                "Your pathway reflects your interests and abilities."}
+                            <p className="mt-6 text-sm leading-7 text-[var(--muted-foreground)] text-center">
+                              {pathway.evidence[0] || "Your pathway reflects your interests and abilities."}
                             </p>
-                            <div className="mt-6 flex items-center justify-center gap-2">
+                            <div className="mt-8 flex items-center justify-center gap-2.5">
                               {[...Array(5)].map((_, i) => (
-                                <div
-                                  key={i}
-                                  className="w-1.5 h-1.5 rounded-full"
-                                  style={{ backgroundColor: i < Math.floor(pathway.score / 20) ? (index === 0 ? "var(--brand)" : "#c9a34e") : "#e7ebf0" }}
-                                />
+                                <div key={i} className="w-2 h-2 rounded-full transition-colors" style={{ backgroundColor: i < Math.floor(pathway.score / 20) ? accentColor : "#e7ebf0" }} />
                               ))}
                             </div>
                           </article>
@@ -1274,53 +1218,62 @@ function ReportsPage({
               id: "tracks",
               label: "Tracks",
               content: (
-                <section className="mt-8 border border-[var(--border)] bg-[var(--card)] p-5 sm:p-8">
-                  <p className="eyebrow text-[var(--brand)]">
-                    Track readout
-                  </p>
-                  <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {report.tracks.map(track => (
-                      <article
-                        key={track.key}
-                        className="border border-[var(--border)] bg-[var(--card)] p-5 transition-transform hover:shadow-sm"
-                      >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-sm font-bold">
-                          {track.label}
-                        </h3>
-                        <span className="text-lg font-semibold text-[var(--brand)]">
-                          {track.score}
-                        </span>
-                        <p className="mt-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
-                          {track.band}
-                        </p>
-                      </div>
+                <section className="mt-8">
+                  <div className="flex items-center justify-between mb-6">
+                    <div>
+                      <p className="eyebrow text-[var(--brand)]">
+                        Track readout
+                      </p>
+                      <h2 className="text-display mt-1 text-2xl font-semibold text-[var(--foreground)]">
+                        Detailed track breakdown
+                      </h2>
                     </div>
-                    {track.subjects.length > 0 && (
-                      <div className="mt-3">
-                        <p className="text-[9px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1">
-                          Subjects
+                    <span className="text-sm text-[var(--muted-foreground)]">
+                      {report.tracks.length} tracks analyzed
+                    </span>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {report.tracks.map(track => (
+                      <article key={track.key} className="border border-[var(--border)] bg-[var(--card)] rounded-xl p-5 sm:p-6 hover:shadow-lg hover:border-[var(--brand)]/30 transition-all duration-200">
+                        <div className="flex items-start justify-between gap-3 mb-4">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-base font-bold text-[var(--foreground)]">
+                              {track.label}
+                            </h3>
+                            <div className="mt-1.5 flex items-center gap-2">
+                              <span className="text-2xl font-bold text-[var(--brand)]">{track.score}</span>
+                              <span className="text-sm font-medium text-[var(--muted-foreground)]">/ 100</span>
+                            </div>
+                          </div>
+                          <span className="text-[10px] font-black uppercase tracking-[.1em] shrink-0 px-2 py-1 rounded-full bg-[var(--brand)]/10 text-[var(--brand)]">{track.band}</span>
+                        </div>
+                        <div className="h-2 w-full rounded-full bg-[#e7ebf0] overflow-hidden mb-4">
+                          <div className="h-full rounded-full transition-all duration-500" style={{ width: `${track.score}%`, backgroundColor: "var(--brand)" }} />
+                        </div>
+                        {track.subjects.length > 0 && (
+                          <div className="mb-4">
+                            <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1.5">
+                              Subjects
+                            </p>
+                            <p className="text-sm leading-6 text-[var(--foreground)] line-clamp-2">
+                              {track.subjects.join(", ")}
+                            </p>
+                          </div>
+                        )}
+                        {track.prospectiveCareers.length > 0 && (
+                          <div className="mb-4">
+                            <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1.5">
+                              Prospective Careers
+                            </p>
+                            <p className="text-sm leading-6 text-[var(--muted-foreground)] line-clamp-2">
+                              {track.prospectiveCareers.join(", ")}
+                            </p>
+                          </div>
+                        )}
+                        <p className="text-xs leading-5 text-[var(--muted-foreground)]">
+                          {track.rationale}
                         </p>
-                        <p className="text-sm leading-5 text-[var(--foreground)]">
-                          {track.subjects.join(", ")}
-                        </p>
-                      </div>
-                    )}
-                    {track.prospectiveCareers.length > 0 && (
-                      <div className="mt-2 mb-3">
-                        <p className="text-[9px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1">
-                          Prospective Careers
-                        </p>
-                        <p className="text-sm leading-5 text-[var(--muted-foreground)]">
-                          {track.prospectiveCareers.join(", ")}
-                        </p>
-                      </div>
-                    )}
-                    <p className="mt-3 text-xs leading-5 text-[var(--muted-foreground)]">
-                      {track.rationale}
-                    </p>
-                        </article>
+                      </article>
                     ))}
                   </div>
                 </section>
@@ -1331,37 +1284,41 @@ function ReportsPage({
               label: "Evidence & Plan",
               content: (
                 <section className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
-                  <article className="border border-[var(--border)] bg-[var(--card)] p-5 sm:p-8">
-                    <p className="eyebrow text-[var(--brand)]">
-                      Why this signal matters
-                    </p>
-                    <h2 className="text-display mt-3 text-3xl">
-                      Evidence to explore.
-                    </h2>
-                    {report.primary.evidence.map((item: string) => (
-                      <div
-                        key={item}
-                        className="mt-5 flex gap-3 text-sm leading-6"
-                      >
-                        <CheckCircle2
-                          size={17}
-                          className="mt-1 shrink-0 text-[var(--brand)]"
-                        />
-                        <span>{item}</span>
+                  <article className="border border-[var(--border)] bg-[var(--card)] rounded-2xl p-6 sm:p-8 hover:border-[var(--brand)]/20 transition-colors">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-8 h-8 rounded-lg bg-[var(--brand)]/10 flex items-center justify-center">
+                        <CheckCircle2 size={18} className="text-[var(--brand)]" />
                       </div>
-                    ))}
+                      <div>
+                        <p className="eyebrow text-[var(--brand)]">Why this signal matters</p>
+                        <h2 className="text-display mt-1 text-2xl font-semibold text-[var(--foreground)]">Evidence to explore</h2>
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      {report.primary.evidence.map((item: string) => (
+                        <div key={item} className="flex gap-3 text-sm leading-6 p-4 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)]/50">
+                          <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[var(--brand)]" />
+                          <span className="text-[var(--foreground)]">{item}</span>
+                        </div>
+                      ))}
+                    </div>
                   </article>
-                  <article className="border-l-4 border-[var(--brand)] bg-[var(--gold-muted)] p-5 text-[var(--navy-deep)] sm:p-8">
-                    <Sparkles size={19} className="text-[var(--brand)]" />
-                    <h2 className="text-display mt-3 text-3xl text-[var(--navy-deep)]">
-                      Important context.
-                    </h2>
-                    {report.importantContext.map((item: string) => (
-                      <p key={item} className="mt-4 text-sm leading-6">
-                        {item}
-                      </p>
-                    ))}
-                    <p className="mt-7 border-t border-[var(--brand)]/20 pt-5 text-xs leading-5 text-[var(--muted-foreground)]">
+                  <article className="border border-[var(--border)] bg-gradient-to-br from-[var(--gold-muted)] to-[var(--card)] rounded-2xl p-6 sm:p-8 text-[var(--navy-deep)]">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 rounded-lg bg-[var(--brand)] flex items-center justify-center">
+                        <Sparkles size={20} className="text-white" />
+                      </div>
+                      <div>
+                        <p className="eyebrow text-[var(--brand)]">Important context</p>
+                        <h2 className="text-display mt-1 text-2xl font-semibold text-[var(--navy-deep)]">Guidance & disclaimer</h2>
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      {report.importantContext.map((item: string) => (
+                        <p key={item} className="text-sm leading-7 text-[var(--navy-deep)]/80">{item}</p>
+                      ))}
+                    </div>
+                    <p className="mt-7 border-t border-[var(--brand)]/20 pt-5 text-xs leading-6 text-[var(--muted-foreground)]">
                       {report.disclaimer}
                     </p>
                   </article>
@@ -1372,58 +1329,68 @@ function ReportsPage({
               id: "history",
               label: "History",
               content: (
-                <section
-                  className="mt-8 border border-[var(--border)] bg-[var(--card)] p-5 sm:p-7"
-                  aria-label="Past CareerPath reports and certificates"
-                >
-                  <p className="eyebrow text-[var(--brand)]">Your history</p>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {careerHistory.slice(0, 6).map((item: any) => (
-                      <article
-                        key={item.id}
-                        className="border border-[var(--border)] bg-[var(--card)] p-5 rounded-2xl hover:border-[var(--brand)]/30 transition-colors"
-                      >
-                        <div className="mb-4">
-                          <p className="text-[9px] font-black uppercase tracking-[.16em] text-[#a27e2e] mb-2">
-                            CareerPath Certificate
-                          </p>
-                          <p className="text-lg font-bold text-[var(--foreground)] leading-snug">
-                            {item.receiptTitle || "CareerPath Assessment"}
-                          </p>
-                          <p className="mt-2 text-xs text-[var(--muted-foreground)]">
-                            {new Date(item.createdAt).toLocaleDateString(
-                              "en-KE",
-                              { year: "numeric", month: "long", day: "numeric" }
-                            )}
-                          </p>
-                        </div>
-                        <div className="mt-4">
-                          <span className={cn(
-                            "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-[.1em]",
-                            item.paymentStatus === "paid"
-                              ? "border-[#c9a34e]/50 bg-[#c9a34e]/10 text-[#c9a34e]"
-                              : "border-[#16243d]/20 bg-[#16243d]/10 text-[#657084]"
-                          )} aria-label={`Payment status: ${item.paymentStatus === "paid" ? "Paid" : item.paymentStatus}`}>
-                            {item.paymentStatus === "paid" ? "Paid" : item.paymentStatus}
-                          </span>
-                        </div>
-                        {Boolean(item.report) && item.paystackReference && (
-                          <a
-                            href={`${getCareerPathBase()}/reports?reference=${encodeURIComponent(item.paystackReference)}`}
-                            onClick={e => {
-                              e.preventDefault();
-                              window.location.href = `${getCareerPathBase()}/reports?reference=${encodeURIComponent(item.paystackReference)}`;
-                            }}
-                            className="mt-5 inline-flex items-center justify-center gap-1.5 text-xs font-black uppercase tracking-[.1em] text-[#c9a34e] hover:text-[#c9a34e] hover:underline underline-offset-2"
-                            aria-label={`View certificate for ${item.receiptTitle || "CareerPath Assessment"}`}
-                          >
-                            <ArrowUpRight size={12} />
-                            View certificate
-                          </a>
-                        )}
-                      </article>
-                    ))}
+                <section className="mt-8">
+                  <div className="flex items-center justify-between mb-6">
+                    <div>
+                      <p className="eyebrow text-[var(--brand)]">Your history</p>
+                      <h2 className="text-display mt-1 text-2xl font-semibold text-[var(--foreground)]">Past CareerPath reports</h2>
+                    </div>
+                    {careerHistory.length > 6 && (
+                      <span className="text-sm text-[var(--muted-foreground)]">
+                        Showing latest 6 of {careerHistory.length}
+                      </span>
+                    )}
                   </div>
+                  {careerHistory.length === 0 ? (
+                    <div className="border-2 border-dashed border-[var(--border)] bg-[var(--card)] rounded-2xl p-12 text-center">
+                      <Award className="w-12 h-12 mx-auto text-[var(--muted-foreground)]/40 mb-4" />
+                      <p className="font-medium text-[var(--foreground)]">No reports yet</p>
+                      <p className="mt-1 text-sm text-[var(--muted-foreground)]">Complete your CareerPath assessment to see history here</p>
+                    </div>
+                  ) : (
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {careerHistory.slice(0, 6).map((item: any) => (
+                        <article key={item.id} className="border border-[var(--border)] bg-[var(--card)] rounded-2xl p-5 hover:shadow-lg hover:border-[var(--brand)]/30 transition-all duration-200">
+                          <div className="flex items-center gap-3 mb-4">
+                            <div className="w-10 h-10 rounded-lg bg-[#f7f3e8] flex items-center justify-center shrink-0">
+                              <Award className="w-5 h-5 text-[#c9a34e]" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[10px] font-black uppercase tracking-[.16em] text-[#a27e2e]">CareerPath Certificate</p>
+                              <p className="text-base font-bold text-[var(--foreground)] truncate">{item.receiptTitle || "CareerPath Assessment"}</p>
+                            </div>
+                          </div>
+                          <p className="text-sm text-[var(--muted-foreground)] mb-3">
+                            {new Date(item.createdAt).toLocaleDateString("en-KE", { year: "numeric", month: "long", day: "numeric" })}
+                          </p>
+                          <div className="flex items-center justify-between">
+                            <span className={cn(
+                              "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-[.1em]",
+                              item.paymentStatus === "paid"
+                                ? "border-[#c9a34e]/50 bg-[#c9a34e]/10 text-[#c9a34e]"
+                                : "border-[#16243d]/20 bg-[#16243d]/10 text-[#657084]"
+                            )} aria-label={`Payment status: ${item.paymentStatus === "paid" ? "Paid" : item.paymentStatus}`}>
+                              {item.paymentStatus === "paid" ? "Paid" : item.paymentStatus}
+                            </span>
+                            {Boolean(item.report) && item.paystackReference && (
+                              <a
+                                href={`${getCareerPathBase()}/reports?reference=${encodeURIComponent(item.paystackReference)}`}
+                                onClick={e => {
+                                  e.preventDefault();
+                                  window.location.href = `${getCareerPathBase()}/reports?reference=${encodeURIComponent(item.paystackReference)}`;
+                                }}
+                                className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[.1em] text-[#c9a34e] hover:underline underline-offset-2"
+                                aria-label={`View certificate for ${item.receiptTitle || "CareerPath Assessment"}`}
+                              >
+                                <ArrowUpRight size={11} />
+                                View
+                              </a>
+                            )}
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
                 </section>
               ),
             },

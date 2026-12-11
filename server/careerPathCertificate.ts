@@ -218,3 +218,9 @@ export async function renderCareerPathCertificatePdf(input: CareerPathCertificat
   doc.end();
   return finished;
 }
+
+export async function renderCareerPathCertificatePng(input: CareerPathCertificateInput): Promise<Buffer> {
+  const svg = renderCareerPathCertificateSvg(input);
+  const sharp = (await import("sharp")).default;
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}

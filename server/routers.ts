@@ -408,7 +408,7 @@ import {
   renderCourseCertificatePdf,
   renderCourseCertificateSvg,
 } from "./courseCertificate";
-import { renderCareerPathCertificatePdf } from "./careerPathCertificate";
+import { renderCareerPathCertificatePdf, renderCareerPathCertificatePng } from "./careerPathCertificate";
 import { searchRouter } from "./searchRouter";
 import { createHeartbeatJob, updateHeartbeatJob } from "./_core/heartbeat";
 import { WEEKLY_EXPORT_KEY } from "./scheduledEnrollmentExport";
@@ -9791,6 +9791,35 @@ export const appRouter = router({
           filename: `profound-iq-careerpath-certificate-${attempt.id}.pdf`,
           contentType: "application/pdf",
           data: pdf.toString("base64"),
+        };
+      }),
+    downloadCertificatePng: publicProcedure
+      .input(z.object({ reference: z.string().min(10).max(120) }))
+      .mutation(async ({ input, ctx }) => {
+        const attempt = await getCareerPathAttemptByReference(input.reference);
+        if (!attempt || attempt.paymentStatus !== "paid" || !attempt.report)
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message:
+              "A verified CareerPath payment is required to download this certificate.",
+          });
+        const originHeader = ctx.req.headers.origin;
+        const origin =
+          typeof originHeader === "string" ? originHeader : PUBLIC_SITE_ORIGIN;
+        const certificateNumber = `PIQ-${new Date().getFullYear()}-${crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
+        const verificationUrl = `${origin}/verify/certificate?certificate=${encodeURIComponent(certificateNumber)}`;
+        const png = await renderCareerPathCertificatePng({
+          recipientName: attempt.name,
+          recipientEmail: attempt.email,
+          report: attempt.report as CareerPathReport,
+          certificateNumber,
+          issuedOn: attempt.paidAt ?? attempt.createdAt,
+          verificationUrl,
+        });
+        return {
+          filename: `profound-iq-careerpath-certificate-${attempt.id}.png`,
+          contentType: "image/png",
+          data: png.toString("base64"),
         };
       }),
     verify: publicProcedure
