@@ -1,10 +1,11 @@
 /* Profound IQ — Portal Dashboard Template */
 import { Link } from "wouter";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, BookOpen, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/BrandLogo";
 import { SiteNavigation } from "@/components/SiteNavigation";
 import { PORTAL_CONFIG, type PortalTier } from "@/lib/portalConfig";
+import { KemiNavButtons } from "@/components/portal/KemiNavButton";
 
 type PortalDashboardProps = {
   portal: PortalTier;
@@ -27,7 +28,27 @@ export function PortalDashboard({ portal }: PortalDashboardProps) {
               {config.cta}
             </Button>
           </div>
+          {portal === "junior" ? (
+            <div className="mt-3">
+              <Button
+                asChild
+                variant="outline"
+                className="border-[#c9a34e] text-[#5d4613] hover:bg-[#f7f3e8]"
+              >
+                <Link href="/portal/junior/KJSEASubjects">
+                  <BookOpen size={16} aria-hidden="true" />
+                  Update KJSEA Scores
+                </Link>
+              </Button>
+            </div>
+          ) : null}
         </div>
+
+        {portal === "junior" ? (
+          <div className="mb-8">
+            <KemiNavButtons />
+          </div>
+        ) : null}
 
         <h2 className="mb-3 text-xl font-semibold text-[#16243d]">AI-Powered Features</h2>
         <ul className="mb-8 grid grid-cols-1 gap-2 sm:grid-cols-2">
