@@ -25,7 +25,7 @@ export function MilestoneGuard({ milestone, children }: MilestoneGuardProps) {
       m => m.milestone < milestone && m.status === "completed"
     );
     if (isLocked && !previousCompleted) {
-      window.location.href = "/portal/senior";
+      window.location.href = "/portal/senior?view=roadmap";
     }
   }, [user, state.data, milestone, state.isLoading]);
 
@@ -54,7 +54,7 @@ export function MilestoneGuard({ milestone, children }: MilestoneGuardProps) {
             {milestone}.
           </p>
           <Link
-            href="/portal/senior"
+            href="/portal/senior?view=roadmap"
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#16243d] hover:text-[#c9a34e]"
           >
             Back to Roadmap

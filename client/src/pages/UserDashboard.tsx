@@ -509,8 +509,9 @@ export default function UserDashboard() {
   );
   const completedCourseRecords = courseRecords.filter(
     record =>
-      record.certificates?.length &&
-      record.stages?.filter(stage => stage.paymentStatus === "paid").length >= 4
+      !!record.certificates?.length &&
+      (record.stages?.length ?? 0) > 0 &&
+      record.stages?.every(stage => stage.paymentStatus === "paid")
   );
   const activeDelivery =
     completedCourseRecords.find(

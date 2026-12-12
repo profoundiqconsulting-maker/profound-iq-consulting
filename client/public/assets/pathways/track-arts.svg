@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Illustration of a painting on an easel with a palette and brush">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0f8f3"/>
+      <stop offset="1" stop-color="#ddefe6"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="3" fill="#2e8b57" opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="700" cy="60" r="185" fill="#2e8b57" opacity="0.10"/>
+  <circle cx="70" cy="460" r="155" fill="#c9a34e" opacity="0.12"/>
+  <rect x="616" y="24" width="160" height="104" fill="url(#dots)" opacity="0.5"/>
+  <rect x="24" y="360" width="156" height="112" fill="url(#dots)" opacity="0.45"/>
+  <!-- easel + canvas -->
+  <g>
+    <path d="M332 330 L288 442" stroke="#9c6b3c" stroke-width="13" stroke-linecap="round"/>
+    <path d="M468 330 L512 442" stroke="#9c6b3c" stroke-width="13" stroke-linecap="round"/>
+    <path d="M400 330 V452" stroke="#9c6b3c" stroke-width="13" stroke-linecap="round"/>
+    <rect x="292" y="138" width="216" height="196" rx="6" fill="#fff7ea" stroke="#9c6b3c" stroke-width="10"/>
+    <circle cx="352" cy="196" r="24" fill="#c9a34e"/>
+    <path d="M302 334 V288 C340 258 380 258 414 284 C442 305 468 300 498 282 V334 Z" fill="#7cc0e4"/>
+    <path d="M302 334 V306 C350 282 410 286 458 308 C478 317 490 314 498 306 V334 Z" fill="#2e8b57"/>
+    <path d="M368 286 L392 262 L416 286 Z" fill="#073f63"/>
+    <rect x="312" y="338" width="176" height="12" rx="5" fill="#9c6b3c"/>
+  </g>
+  <!-- palette -->
+  <g transform="translate(196 378)">
+    <path d="M0 -52 C38 -52 58 -26 52 -4 C47 15 23 13 11 25 C-1 37 -7 52 -23 46 C-49 37 -55 5 -42 -22 C-32 -42 -20 -52 0 -52 Z" fill="#2e8b57"/>
+    <circle cx="-20" cy="-22" r="10" fill="#ffffff"/>
+    <circle cx="16" cy="-26" r="11" fill="#c9a34e"/>
+    <circle cx="-4" cy="4" r="11" fill="#7cc0e4"/>
+    <circle cx="3" cy="27" r="7" fill="#e2f0e8"/>
+  </g>
+  <!-- brush -->
+  <g transform="translate(616 330) rotate(32)">
+    <rect x="-9" y="-92" width="18" height="104" rx="8" fill="#073f63"/>
+    <rect x="-11" y="-12" width="22" height="26" rx="4" fill="#c9a34e"/>
+    <path d="M-11 14 H11 L5 46 Q0 54 -5 46 Z" fill="#e8b4b8"/>
+  </g>
+  <!-- music note deco -->
+  <g transform="translate(668 150) scale(0.9)" fill="#073f63">
+    <ellipse rx="15" ry="11" transform="rotate(-20)"/>
+    <rect x="12" y="-56" width="5.5" height="56"/>
+    <path d="M17.5 -56 Q42 -46 36 -22 Q29 -39 17.5 -41 Z"/>
+  </g>
+  <path d="M0 448 Q200 422 400 444 T800 440 V500 H0 Z" fill="#2e8b57" opacity="0.12"/>
+</svg>

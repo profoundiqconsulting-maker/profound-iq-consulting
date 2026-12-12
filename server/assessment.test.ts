@@ -49,9 +49,13 @@ describe("professional course curriculum", () => {
       expect(course.modules.every(module => Array.isArray(module.quiz))).toBe(
         true
       );
-      expect(course.modules.every(module => module.quiz.length === 15)).toBe(
-        true
-      );
+      expect(
+        course.modules.every(
+          module =>
+            module.quiz.length ===
+            (course.slug === "pre-university-mentorship" ? 10 : 15)
+        )
+      ).toBe(true);
       expect(
         course.modules.every(module =>
           module.lessons.every(
@@ -119,7 +123,7 @@ describe("course discovery and student dashboard", () => {
 describe("timed course lessons", () => {
   it("exposes a 30-minute countdown, required responses, quiz locking, and sequential next-lesson gate", () => {
     expect(courseWorkspaceSource).toMatch(
-      /Lesson access opens only after payment verification/
+      /lesson access opens right after payment verification/
     );
     expect(courseWorkspaceSource).toMatch(/function EnrollButton/);
     expect(courseWorkspaceSource).toMatch(/canAccessCourseLessons/);
@@ -225,7 +229,7 @@ describe("assessment scoring", () => {
     expect(assessmentPageSource).toMatch(/toast\.dismiss\(\)/);
     expect(assessmentPageSource).toMatch(/piq-assessment-skip-resume-prompt/);
     expect(assessmentPageSource).toMatch(
-      /Don’t show this again; always start fresh/
+      /Don't show this again; always start fresh/
     );
     expect(assessmentPageSource).toMatch(/modules completed/);
     expect(assessmentPageSource).toMatch(/resume-celebration/);
@@ -263,7 +267,7 @@ describe("assessment scoring", () => {
     expect(careerPathSource).toMatch(/LinkedIn/);
   });
 
-  it("uses one shared navigation across Transformation Services", () => {
+  it("omits the site header menu from Transformation Services journeys", () => {
     const navSource = readFileSync(
       resolve(process.cwd(), "client/src/components/TransformationNav.tsx"),
       "utf8"
@@ -281,12 +285,8 @@ describe("assessment scoring", () => {
     expect(navSource).toMatch(/Psychometrics/);
     expect(navSource).toMatch(/Profile/);
     expect(navSource).toMatch(/Mobile transformation services navigation/);
-    expect(assessmentSource).toMatch(
-      /<TransformationNav active="assessment" \/>/
-    );
-    expect(careerPathSource).toMatch(
-      /<TransformationNav active="careerpath" \/>/
-    );
+    expect(assessmentSource).not.toMatch(/<TransformationNav/);
+    expect(careerPathSource).not.toMatch(/<TransformationNav/);
     expect(navSource).toMatch(/aria-label="Breadcrumb"/);
     expect(assessmentSource).toMatch(/sticky top-14 z-10/);
     expect(assessmentSource).toMatch(
@@ -314,7 +314,7 @@ describe("assessment scoring", () => {
     expect(assessmentSource).toMatch(/High potential/);
     expect(assessmentSource).toMatch(/Press Ctrl\+M/);
     expect(assessmentSource).toMatch(/mobile-review-mode/);
-    expect(careerPathSource).toMatch(/TransformationNav active="careerpath"/);
+    expect(careerPathSource).not.toMatch(/TransformationNav active="careerpath"/);
     expect(assessmentSource).toMatch(/mobileReviewMode/);
     expect(assessmentSource).toMatch(/Focused review mode/);
     expect(assessmentSource).toMatch(/Potential improvement/);
@@ -473,7 +473,7 @@ describe("course quiz variation and completion delivery", () => {
       /initializeStageInlinePayment\.useMutation/
     );
     expect(workspaceSource).toMatch(
-      /Lesson access opens only after payment verification/
+      /lesson access opens right after payment verification/
     );
     expect(workspaceSource).toMatch(/canAccessCourseLessons/);
     expect(workspaceSource).toMatch(/function readProgress/);

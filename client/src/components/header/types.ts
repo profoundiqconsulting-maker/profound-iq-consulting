@@ -43,4 +43,5 @@ export type PaystackInlineProductType =
   | "careerpath"
   | "course"
   | "course_stage"
+  | "pre_uni_mentorship_stage"
   | "resource";

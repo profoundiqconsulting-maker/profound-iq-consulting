@@ -14,6 +14,10 @@ type PublicPageShellProps = {
   children: React.ReactNode;
   cta?: { label: string; href: string };
   darkHero?: boolean;
+  /** Skip the built-in hero block (eyebrow/title/intro/CTA) — the page supplies its own heading. */
+  hideHero?: boolean;
+  /** Skip the promo MarketingBanner above the hero. */
+  hideBanner?: boolean;
   banner?: {
     headline: string;
     offer: string;
@@ -30,6 +34,8 @@ export function PublicPageShell({
   children,
   cta,
   darkHero = true,
+  hideHero = false,
+  hideBanner = false,
   banner,
 }: PublicPageShellProps) {
   /* Primary public journey links include href="/contact" */
@@ -40,7 +46,8 @@ export function PublicPageShell({
       </a>
       <SiteNavigation variant="public" />
 
-      <MarketingBanner
+      {!hideBanner && (
+        <MarketingBanner
         headline={
           banner?.headline ??
           "Enrollment is open for the next cohort"
@@ -51,9 +58,11 @@ export function PublicPageShell({
         }
         ctaLabel={banner?.ctaLabel ?? "View courses"}
         ctaHref={banner?.ctaHref ?? "/courses"}
-      />
+        />
+      )}
 
       <main id="main-content" className="scroll-mt-24">
+        {!hideHero && (
         <section
           className={`${darkHero ? "dark bg-[#101d35] text-[#f7f3e8]" : "surface text-[var(--fg)]"} relative overflow-hidden border-b border-[var(--border-strong)] py-20 sm:py-24 lg:py-32`}
         >
@@ -136,6 +145,7 @@ export function PublicPageShell({
             </div>
           </div>
         </section>
+        )}
         {children}
       </main>
     </div>

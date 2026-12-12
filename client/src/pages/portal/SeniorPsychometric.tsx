@@ -1,6 +1,5 @@
 /* UniPath Psychometric — Senior Portal Assessment (Independent) */
 import { useState, useEffect, useRef } from "react";
-import { SiteNavigation } from "@/components/SiteNavigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -21,7 +20,9 @@ import {
   Folder,
   FileText,
 } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useSeniorNextCompletion } from "@/lib/seniorNextCompletion";
+import { SeniorHomeButton } from "@/components/portal/SeniorHomeButton";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -35,6 +36,8 @@ import {
 } from "@/lib/questionBank";
 
 export default function SeniorPsychometric() {
+  const [, navigate] = useLocation();
+  const { completeMilestoneOnNext } = useSeniorNextCompletion();
   const [stage, setStage] = useState<Stage>("intro");
   const [cogAnswers, setCogAnswers] = useState<Record<string, string>>({});
   const [interests, setInterests] = useState<Record<string, number>>({});
@@ -48,12 +51,52 @@ export default function SeniorPsychometric() {
   const [savedSubjects, setSavedSubjects] = useState<any[]>([]);
 
   const { user } = useAuth();
-  const saveAssessment = trpc.psychometric.saveAssessment.useMutation();
   const saveAttemptedRef = useRef(false);
+  const advanceTimerRef = useRef<number | null>(null);
+  const saveAssessment = trpc.psychometric.saveAssessment.useMutation({
+    onSuccess: () => {
+      advanceTimerRef.current = window.setTimeout(() => {
+        window.location.href = "/portal/senior/university-match";
+      }, 2000);
+    },
+    onError: error => {
+      setPayError(
+        `Payment confirmed, but saving your report failed (${error.message}). Your results are shown below — use Next to continue, or retake to retry.`,
+      );
+    },
+  });
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [stage, page]);
+
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(
+        localStorage.getItem("kuccps_subjects") || "[]",
+      ) as Array<{ subject?: string; grade?: string }>;
+      const canonical: Record<string, string> = {
+        "Mathematics A": "Mathematics",
+        "Mathematics B": "Mathematics",
+        "Business Studies": "Business",
+        "Computer Studies": "Computer Science",
+        "Art & Design": "Art and Design",
+        "History & Govt": "History",
+      };
+      if (Array.isArray(raw)) {
+        setSavedSubjects(
+          raw
+            .filter(s => s?.subject)
+            .map(s => ({
+              subject: canonical[s.subject as string] ?? s.subject,
+              grade: s.grade,
+            })),
+        );
+      }
+    } catch {
+      return;
+    }
+  }, []);
 
   const candidateName =
     user?.name || localStorage.getItem("psychometric_candidate") || "Candidate";
@@ -84,7 +127,10 @@ export default function SeniorPsychometric() {
     return answers;
   };
 
-  const reportRef = "PIQ-" + Math.floor(Math.random() * 90000 + 10000);
+  const reportRefRef = useRef(
+    "PIQ-" + Math.floor(Math.random() * 90000 + 10000),
+  );
+  const reportRef = reportRefRef.current;
   const reportDate = new Date().toLocaleDateString("en-KE", {
     day: "numeric",
     month: "long",
@@ -139,9 +185,9 @@ export default function SeniorPsychometric() {
       return `Strong performance in ${key}. Your results indicate consistent command of this domain — leverage it as a competitive advantage in programme selection.`;
     }
     if (pct >= 60) {
-      return `Moderate performance in ${key} ({pct}%). You show functional capability but would benefit from targeted practice to reach stronger standing.`;
+      return `Moderate performance in ${key} (${pct}%). You show functional capability but would benefit from targeted practice to reach stronger standing.`;
     }
-    return `Developing performance in ${key} ({pct}%). Prioritise foundational work here — this is your lowest-scoring area and may limit programme options if not addressed.`;
+    return `Developing performance in ${key} (${pct}%). Prioritise foundational work here — this is your lowest-scoring area and may limit programme options if not addressed.`;
   };
 
   /* ---------- Interest scoring ---------- */
@@ -247,15 +293,33 @@ export default function SeniorPsychometric() {
       key: d.prefix,
       label: d.label,
       score: d.pct,
-      reliability: 0,
+      reliability: d.total ? Math.round((d.correct / d.total) * 100) / 100 : 0,
       band: d.pct >= 80 ? "strong" : d.pct >= 60 ? "developing" : "emerging",
-      readout: "",
-      developmentActions: [],
+      readout: interpretDomain(d.label, d.pct),
+      developmentActions:
+        d.pct < 60
+          ? [
+              `Daily targeted practice on ${d.label.toLowerCase()} fundamentals`,
+              `Work through past-paper items for ${d.label.toLowerCase()}`,
+            ]
+          : [],
     })),
-    strengths: topInterests,
+    strengths: [
+      `${cognitiveStrength.label} (${cognitiveStrength.pct}%)`,
+      ...topInterests.map(d => `${d} interest`),
+    ],
     developmentPriorities: cognitiveWeakness ? [cognitiveWeakness.label] : [],
-    recommendations: [],
-    disclaimer: "",
+    recommendations: [
+      `Leverage your strongest domain, ${cognitiveStrength.label} (${cognitiveStrength.pct}%), in programme selection.`,
+      cognitiveWeakness
+        ? `Prioritise ${cognitiveWeakness.label} (${cognitiveWeakness.pct}%) in your 90-day practice plan.`
+        : "",
+      topInterests.length
+        ? `Explore programmes aligned with your top interests: ${topInterests.join(", ")}.`
+        : "",
+    ].filter(Boolean),
+    disclaimer:
+      "This report provides educational guidance based on your assessment. It does not guarantee admission, placement, or employment.",
     interests: rankedInterests,
     stemFit,
     preferences: preferenceResults,
@@ -269,16 +333,26 @@ export default function SeniorPsychometric() {
   useEffect(() => {
     if (stage === "report" && !saveAttemptedRef.current) {
       saveAttemptedRef.current = true;
+      const paystackReference = localStorage.getItem(
+        "psychometric_report_ref",
+      );
       saveAssessment
         .mutateAsync({
           testSlug: reportPayload.testSlug,
           name: candidateName,
           answers: flattenAnswers(),
           report: reportPayload,
+          paystackReference:
+            paystackReference &&
+            paystackReference.length >= 15 &&
+            paystackReference.length <= 140
+              ? paystackReference
+              : undefined,
         })
         .then(() => {
           saveChannel?.postMessage({ type: "psychometric-assessment-saved" });
-        });
+        })
+        .catch(() => {});
     }
   }, [stage, saveAssessment, candidateName, flattenAnswers, reportPayload]);
 
@@ -287,6 +361,14 @@ export default function SeniorPsychometric() {
       saveChannel?.close();
     };
   }, [saveChannel]);
+
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current != null) {
+        window.clearTimeout(advanceTimerRef.current);
+      }
+    };
+  }, []);
 
   /* ---------- Programme matching engine ---------- */
   type Programme = {
@@ -546,13 +628,7 @@ export default function SeniorPsychometric() {
       {!false && null}
       <main className="container mx-auto px-4 py-8 sm:px-6">
         <div className="mb-4 flex items-center gap-3">
-          <Link
-            href="/portal/senior"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#16243d]/10 bg-white text-[#16243d] hover:bg-[#f7f3e8]"
-            aria-label="Home"
-          >
-            <BookOpen className="h-4 w-4" />
-          </Link>
+          <SeniorHomeButton iconOnly />
           <h1 className="text-3xl font-bold text-[#16243d]">
             🧠 UniPath Psychometric Assessment
           </h1>
@@ -581,6 +657,10 @@ export default function SeniorPsychometric() {
             </p>
             <Button
               onClick={() => {
+                if (advanceTimerRef.current != null) {
+                  window.clearTimeout(advanceTimerRef.current);
+                }
+                saveAttemptedRef.current = false;
                 setCogAnswers({});
                 setInterests({});
                 setPrefs({});
@@ -971,6 +1051,10 @@ export default function SeniorPsychometric() {
             <div className="mt-4 flex gap-2">
               <Button
                 onClick={() => {
+                  if (paid) {
+                    setStage("report");
+                    return;
+                  }
                   const pk = (import.meta as any).env?.VITE_PAYSTACK_PUBLIC_KEY;
                   if (!pk || !(window as any).PaystackPop) {
                     setPayError("Paystack not available");
@@ -1044,6 +1128,15 @@ export default function SeniorPsychometric() {
               </div>
             </div>
 
+            {payError && (
+              <p
+                role="alert"
+                className="mb-6 rounded-lg border border-[#c0392b]/30 bg-[#c0392b]/10 p-3 text-sm font-medium text-[#c0392b]"
+              >
+                {payError}
+              </p>
+            )}
+
             {/* Executive summary */}
             <div className="rounded-lg border border-[#c9a34e]/30 bg-[#c9a34e]/10 p-4 mb-6">
               <p className="text-sm font-semibold text-[#16243d]">
@@ -1086,6 +1179,11 @@ export default function SeniorPsychometric() {
                     Mathematics, Technology, Engineering, and Science domains.
                   </li>
                 )}
+                <li>
+                  Learning preferences — {preferenceResults.length} of{" "}
+                  {PREF_ITEMS.length} recorded; saved subjects:{" "}
+                  <strong>{savedSubjects.length}</strong>.
+                </li>
               </ul>
             </div>
 
@@ -1171,33 +1269,66 @@ export default function SeniorPsychometric() {
                   </h4>
                   <svg viewBox="0 0 200 200" className="mx-auto mt-2 h-48 w-48">
                     {(() => {
-                      const domains = rankedInterests.slice(0, 8);
+                      const orderedDomains = Array.from(
+                        new Set(INTEREST_ITEMS.map(i => i.domain)),
+                      );
+                      const domains = orderedDomains
+                        .map(domain => ({
+                          domain,
+                          rating:
+                            rankedInterests.find(d => d.domain === domain)
+                              ?.rating ?? 0,
+                        }))
+                        .slice(0, 8);
                       const n = domains.length || 1;
                       const cx = 100,
                         cy = 100,
-                        r = 80;
+                        r = 68;
+                      const angleFor = (i: number) =>
+                        (i / n) * 2 * Math.PI - Math.PI / 2;
                       const pts = domains
                         .map((d, i) => {
-                          const ang = (i / n) * 2 * Math.PI - Math.PI / 2;
+                          const ang = angleFor(i);
                           const val = (d.rating || 0) / 5;
                           return `${cx + r * val * Math.cos(ang)},${cy + r * val * Math.sin(ang)}`;
                         })
                         .join(" ");
                       return (
                         <>
-                          <circle
-                            cx={cx}
-                            cy={cy}
-                            r={r}
-                            fill="none"
-                            stroke="#16243d20"
-                          />
+                          {[0.33, 0.66, 1].map(f => (
+                            <circle
+                              key={f}
+                              cx={cx}
+                              cy={cy}
+                              r={r * f}
+                              fill="none"
+                              stroke="#16243d20"
+                            />
+                          ))}
                           <polygon
                             points={pts}
                             fill="#c9a34e33"
                             stroke="#c9a34e"
                             strokeWidth="2"
                           />
+                          {domains.map((d, i) => {
+                            const ang = angleFor(i);
+                            const lx = cx + (r + 12) * Math.cos(ang);
+                            const ly = cy + (r + 12) * Math.sin(ang);
+                            return (
+                              <text
+                                key={d.domain}
+                                x={lx}
+                                y={ly}
+                                textAnchor="middle"
+                                dominantBaseline="middle"
+                                fontSize="7.5"
+                                fill="#16243d"
+                              >
+                                {d.domain}
+                              </text>
+                            );
+                          })}
                         </>
                       );
                     })()}
@@ -1293,18 +1424,14 @@ export default function SeniorPsychometric() {
                 <div className="relative mx-auto mt-2 h-48 w-48 border border-[#16243d]/20">
                   <div className="absolute left-1/2 top-0 h-full w-px bg-[#16243d]/20" />
                   <div className="absolute top-1/2 left-0 h-px w-full bg-[#16243d]/20" />
-                  <div className="absolute top-1/2 left-0 h-[20px] w-[20px] flex items-center justify-center pointer-events-none">
-                    <div
-                      className="absolute -translate-x-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-[#c9a34e]"
-                      style={{ left: `${taskAvg}%` }}
-                    />
-                  </div>
-                  <div className="absolute top-0 left-1/2 h-[20px] w-[20px] flex items-center justify-center pointer-events-none">
-                    <div
-                      className="absolute -translate-x-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-[#c9a34e]"
-                      style={{ top: `${100 - peopleAvg}%` }}
-                    />
-                  </div>
+                  <div
+                    className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#c9a34e]"
+                    style={{ left: `${taskAvg}%` }}
+                  />
+                  <div
+                    className="absolute left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#16243d]"
+                    style={{ top: `${100 - peopleAvg}%` }}
+                  />
                   <div className="absolute bottom-0 left-1/2 -translate-x-1/2 text-[10px] text-[#4a566a]">
                     Task focus
                   </div>
@@ -1744,6 +1871,10 @@ export default function SeniorPsychometric() {
               <Button
                 variant="outline"
                 onClick={() => {
+                  if (advanceTimerRef.current != null) {
+                    window.clearTimeout(advanceTimerRef.current);
+                  }
+                  saveAttemptedRef.current = false;
                   localStorage.removeItem("psychometric_paid");
                   setPaid(false);
                   localStorage.removeItem("psychometric_report_ref");
@@ -1753,8 +1884,7 @@ export default function SeniorPsychometric() {
                   setPage(0);
                   setStage("intro");
                 }}
-                flex-1
-                sm:flex-auto
+                className="flex-1 sm:flex-auto"
               >
                 Retake Assessment
               </Button>
@@ -1771,11 +1901,12 @@ export default function SeniorPsychometric() {
               >
                 <ArrowRight className="h-4 w-4 rotate-180" /> Back: Milestone 3 · Subject Matcher
               </Link>
-              <Button asChild className="bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e]">
-                <Link href="/portal/senior/university-match">
+              <Button
+              onClick={() => { void completeMilestoneOnNext(4).then(() => navigate("/portal/senior/university-match")); }}
+              className="bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e]"
+            >
                   Next: Milestone 5 · University Match <ArrowRight className="h-4 w-4 ml-1" />
-                </Link>
-              </Button>
+                </Button>
             </nav>
           </Card>
         )}

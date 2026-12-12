@@ -118,7 +118,7 @@ describe("report email delivery", () => {
       createdAt: new Date(),
       personalNotes: "Discuss subject choices with my mentor.",
       report: {
-        subPathways: [
+        tracks: [
           { label: "Pure Sciences", score: 82 },
           { label: "Languages", score: 64 },
         ],

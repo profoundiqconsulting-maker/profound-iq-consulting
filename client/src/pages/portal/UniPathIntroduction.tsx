@@ -7,6 +7,11 @@ import { Button } from "@/components/ui/button";
 import { BookOpen, ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Link } from "wouter";
 import { SiteNavigation } from "@/components/SiteNavigation";
+import { SeniorHomeButton } from "@/components/portal/SeniorHomeButton";
+import {
+  isAlreadyPaidPaymentError,
+  isAlreadyPaidPaymentResponse,
+} from "@/lib/paymentAlreadyPaid";
 
 const MILESTONES = [
   { id: 1, label: "Introduction", subtitle: "you are here" },
@@ -24,13 +29,31 @@ export default function UniPathIntroduction() {
   const [isPaying, setIsPaying] = useState(false);
 
   const initPayment = trpc.unipath.initializePayment.useMutation({
-    onError: error => setPayError(error.message || "Payment failed"),
+    onError: error => {
+      if (isAlreadyPaidPaymentError(error)) {
+        void finishIntroduction("/portal/senior/cluster-points");
+        return;
+      }
+      setPayError(error.message || "Payment failed");
+    },
     onSettled: () => setIsPaying(false),
   });
+  const completeMilestone = trpc.unipath.completeMilestone.useMutation();
+  // Hitting "next" past the introduction (payment confirmed) records
+  // Milestone 1 as completed so roadmap analytics update.
+  const finishIntroduction = async (destination: string) => {
+    try {
+      await completeMilestone.mutateAsync({ milestone: 1 });
+    } catch {
+      // Already completed — continue regardless.
+    }
+    window.location.href = destination;
+  };
+
   const verifyPayment = trpc.unipath.verifyPayment.useMutation({
     onError: error => setPayError(error.message || "Verification failed"),
     onSuccess: () => {
-      window.location.href = "/portal/senior";
+      void finishIntroduction("/portal/senior");
     },
   });
 
@@ -42,10 +65,12 @@ export default function UniPathIntroduction() {
 
   useEffect(() => {
     if (refParam && milestoneParam) {
-      verifyPayment.mutateAsync({
-        milestone: Number(milestoneParam),
-        reference: refParam,
-      });
+      verifyPayment
+        .mutateAsync({
+          milestone: Number(milestoneParam),
+          reference: refParam,
+        })
+        .catch(() => {});
     }
   }, [refParam, milestoneParam, verifyPayment]);
 
@@ -58,9 +83,14 @@ export default function UniPathIntroduction() {
     setPayError(null);
     initPayment
       .mutateAsync({ milestone: 1, amountKes: 100 })
-      .then(({ authorizationUrl }) => {
-        window.location.href = authorizationUrl;
-      });
+      .then(data => {
+        if (isAlreadyPaidPaymentResponse(data)) {
+          void finishIntroduction("/portal/senior/cluster-points");
+          return;
+        }
+        window.location.href = data.authorizationUrl;
+      })
+      .catch(() => {});
   };
 
   if (!user) {
@@ -96,13 +126,14 @@ export default function UniPathIntroduction() {
       {!user && <SiteNavigation variant="public" />}
       <main className="container mx-auto px-4 py-8 sm:px-6 max-w-2xl">
         {/* Back link — demoted, below fold */}
-        <div className="flex items-center gap-2 text-sm text-[#4a566a] mb-8">
+        <div className="flex items-center justify-between gap-2 text-sm text-[#4a566a] mb-8">
           <Link
-            href="/portal/senior"
+            href="/portal/senior?view=roadmap"
             className="inline-flex items-center gap-2 hover:text-[#16243d] hover:underline transition-colors"
           >
             <ArrowRight className="h-4 w-4 rotate-180" /> Back to Roadmap
           </Link>
+          <SeniorHomeButton />
         </div>
 
         <Card className="p-6 sm:p-8">
@@ -246,7 +277,7 @@ export default function UniPathIntroduction() {
         {/* Back link repeated below fold for mobile */}
         <div className="mt-8 flex justify-center">
           <Link
-            href="/portal/senior"
+            href="/portal/senior?view=roadmap"
             className="inline-flex items-center gap-2 text-sm text-[#4a566a] hover:text-[#16243d] hover:underline transition-colors"
           >
             <ArrowRight className="h-4 w-4 rotate-180" /> Back to Roadmap

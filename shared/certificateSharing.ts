@@ -3,7 +3,7 @@ export const CERTIFICATE_DOWNLOAD_PLATFORMS = {
   png: "png",
 } as const;
 export type CertificateSharePlatform =
-  "linkedin" | "facebook" | "whatsapp" | "twitter";
+  "facebook" | "whatsapp" | "tiktok" | "linkedin";
 
 export function buildCertificateShareUrl(
   platform: CertificateSharePlatform,
@@ -20,7 +20,7 @@ export function buildCertificateShareUrl(
     return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(certificateUrl)}&quote=${encodeURIComponent(shareMessage)}`;
   if (platform === "whatsapp")
     return `https://wa.me/?text=${encodeURIComponent(`${shareMessage} ${certificateUrl}`)}`;
-  return `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareMessage)}&url=${encodeURIComponent(certificateUrl)}`;
+  return `https://www.tiktok.com/share/video?url=${encodeURIComponent(certificateUrl)}&text=${encodeURIComponent(shareMessage)}`;
 }
 
 export function buildCertificateLinkedInPost(

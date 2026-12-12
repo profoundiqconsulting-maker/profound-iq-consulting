@@ -24,7 +24,7 @@ export function PrimaryNav({ onSectionOpen, isOpen }: PrimaryNavProps) {
 
   return (
     <nav
-      className="hidden w-full justify-between text-[11px] font-semibold uppercase tracking-[.09em] md:flex md:gap-4"
+      className="hidden items-center gap-1.5 md:flex"
       aria-label="Primary navigation"
     >
       {navItems.map(item => {
@@ -38,7 +38,7 @@ export function PrimaryNav({ onSectionOpen, isOpen }: PrimaryNavProps) {
               trackNavHover(item.label, item.section ?? "primary")
             }
             onClick={() => track("nav_link_click", { label: item.label, href: item.href })}
-            className={`flex-1 relative text-center py-2 transition-colors hover:text-white ${active ? "text-[#ffe3a3] after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:h-0.5 after:w-[50%] after:bg-[#c9a34e]" : "text-[#e1e7f0]"}`}
+            className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[.09em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0c967] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101d35] ${active ? "bg-[#c9a34e] text-[#16243d] shadow-sm" : "text-[#e1e7f0] hover:bg-white/10 hover:text-white"}`}
           >
             {item.label}
           </Link>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Illustration of an artist palette, paintbrush, musical notes and a trophy">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0f8f3"/>
+      <stop offset="1" stop-color="#ddefe6"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="3" fill="#2e8b57" opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <circle cx="700" cy="55" r="175" fill="#2e8b57" opacity="0.10"/>
+  <circle cx="75" cy="425" r="150" fill="#c9a34e" opacity="0.12"/>
+  <rect x="600" y="300" width="170" height="118" fill="url(#dots)" opacity="0.5"/>
+  <rect x="28" y="24" width="150" height="100" fill="url(#dots)" opacity="0.45"/>
+  <!-- palette -->
+  <g>
+    <path d="M330 118 C432 118 484 190 462 262 C446 316 388 318 356 350 C331 375 320 408 274 397 C198 380 162 290 194 208 C220 142 266 118 330 118 Z" fill="#2e8b57"/>
+    <circle cx="262" cy="188" r="21" fill="#ffffff"/>
+    <circle cx="352" cy="162" r="23" fill="#c9a34e"/>
+    <circle cx="412" cy="216" r="19" fill="#7cc0e4"/>
+    <circle cx="300" cy="288" r="25" fill="#e8b4b8"/>
+    <circle cx="392" cy="302" r="15" fill="#ffffff"/>
+    <circle cx="345" cy="255" r="13" fill="#e2f0e8"/>
+  </g>
+  <!-- brush -->
+  <g transform="translate(538 196) rotate(38)">
+    <rect x="-10" y="-100" width="20" height="112" rx="9" fill="#073f63"/>
+    <rect x="-12" y="-14" width="24" height="28" rx="4" fill="#c9a34e"/>
+    <path d="M-12 14 H12 L6 48 Q0 57 -6 48 Z" fill="#0f6ea8"/>
+  </g>
+  <!-- music notes -->
+  <g fill="#073f63">
+    <g transform="translate(632 150)">
+      <ellipse rx="15" ry="11" transform="rotate(-20)"/>
+      <rect x="12" y="-56" width="5.5" height="56"/>
+      <path d="M17.5 -56 Q42 -46 36 -22 Q29 -39 17.5 -41 Z"/>
+    </g>
+    <g transform="translate(700 196) scale(0.78)" fill="#2e8b57">
+      <ellipse rx="15" ry="11" transform="rotate(-20)"/>
+      <rect x="12" y="-56" width="5.5" height="56"/>
+      <path d="M17.5 -56 Q42 -46 36 -22 Q29 -39 17.5 -41 Z"/>
+    </g>
+  </g>
+  <!-- ball -->
+  <g transform="translate(138 352)">
+    <circle r="36" fill="#ffffff" stroke="#2e8b57" stroke-width="5"/>
+    <path d="M0 -12 L11 -4 L7 9 L-7 9 L-11 -4 Z" fill="#2e8b57"/>
+    <path d="M0 -12 V-36 M11 -4 L34 -12 M7 9 L22 29 M-7 9 L-22 29 M-11 -4 L-34 -12" stroke="#2e8b57" stroke-width="4"/>
+  </g>
+  <!-- trophy -->
+  <g transform="translate(648 338) scale(1.25)">
+    <path d="M-22 -28 H22 V-6 C22 10 11 18 0 18 C-11 18 -22 10 -22 -6 Z" fill="#c9a34e"/>
+    <path d="M-22 -21 C-36 -21 -36 -1 -20 3" fill="none" stroke="#c9a34e" stroke-width="5.5"/>
+    <path d="M22 -21 C36 -21 36 -1 20 3" fill="none" stroke="#c9a34e" stroke-width="5.5"/>
+    <rect x="-5.5" y="18" width="11" height="10" fill="#c9a34e"/>
+    <rect x="-18" y="28" width="36" height="8" rx="2" fill="#b38e3f"/>
+    <path d="M0 -15 l2.4 5 5.5 0.8 -4 3.9 1 5.5 -4.9 -2.6 -4.9 2.6 1 -5.5 -4 -3.9 5.5 -0.8 Z" fill="#fff7e0"/>
+  </g>
+  <path d="M0 394 Q200 366 400 390 T800 384 V450 H0 Z" fill="#2e8b57" opacity="0.12"/>
+</svg>

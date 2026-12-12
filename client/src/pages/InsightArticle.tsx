@@ -149,16 +149,6 @@ export default function InsightArticle() {
                 url={window.location.href}
                 title={article.title}
                 text={article.excerpt}
-                platforms={[
-                  "linkedin",
-                  "x",
-                  "facebook",
-                  "instagram",
-                  "tiktok",
-                  "whatsapp",
-                  "copy",
-                  "native",
-                ]}
                 className="bg-transparent border-transparent shadow-none"
               />
               <Link

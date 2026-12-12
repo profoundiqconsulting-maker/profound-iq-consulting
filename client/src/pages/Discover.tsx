@@ -1,9 +1,9 @@
-/* Discover — replicates guidance.kemi.ac.ke/discover: hero, free-text interest
+/* Discover — replicates profoundiqconsulting.com/discover: hero, free-text interest
    matcher with suggestion chips, best-match pathway card(s), careers,
    combinations, sign-up CTAs, WhatsApp share and the no-match panel. */
 import { useState, type FormEvent } from "react";
 import { Link } from "wouter";
-import { MessageCircle } from "lucide-react";
+import { SocialIcon } from "@/components/SocialMediaIcons";
 import { SiteNavigation } from "@/components/SiteNavigation";
 import {
   COMMON_SUBJECTS,
@@ -291,7 +291,7 @@ export default function Discover() {
           <div className="mt-5 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-600">
             Not sure how to put it in words?{" "}
             <Link
-              href="/riasec"
+              href="/careerpath"
               className="font-semibold text-[#0f6ea8] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f6ea8] focus-visible:ring-offset-1 rounded-sm"
             >
               Take the interest quiz
@@ -357,9 +357,10 @@ export default function Discover() {
                       href={`https://wa.me/?text=${whatsappText}`}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label="Share on WhatsApp"
                       className="inline-flex items-center gap-2 rounded-lg bg-[#2e8b57] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#26734a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e8b57] focus-visible:ring-offset-2"
                     >
-                      <MessageCircle size={16} aria-hidden="true" />
+                      <SocialIcon platform="whatsapp" size={16} />
                       Share on WhatsApp
                     </a>
                   </div>
@@ -371,7 +372,7 @@ export default function Discover() {
                   </div>
                   <p className="mt-1 text-sm text-amber-700">
                     Try saying it another way, take the{" "}
-                    <Link href="/riasec" className="font-semibold underline">
+                    <Link href="/careerpath" className="font-semibold underline">
                       interest quiz
                     </Link>
                     , or{" "}

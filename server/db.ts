@@ -30,6 +30,7 @@ import {
   type AchievementLeaderboardRow,
 } from "../shared/achievements";
 import { courseCatalog } from "../shared/courseCatalog";
+import { courseSnapshot } from "../shared/courseProgressIds";
 import { buildCourseModuleBadges } from "../shared/courseBadges";
 import type { CourseEnrollmentApplication } from "../shared/courseEnrollmentApplication";
 import {
@@ -80,6 +81,7 @@ import {
   loginUnlockAudits,
   scheduledExportRuns,
   scheduledExports,
+  userPortals,
   userSessions,
   users,
   verificationRevocationAudits,
@@ -99,6 +101,7 @@ import {
   aiChatSessions,
   aiChatMessages,
   aiKnowledgeSources,
+  kjseaLearnerRecords,
   resources,
   resourcePurchases,
   surveys,
@@ -1447,6 +1450,49 @@ export async function createLocalUser(input: {
     securityAnswer2Hash: input.securityAnswer2Hash ?? null,
   });
   return getUserByOpenId(input.openId);
+}
+
+export async function enrollUserPortal(input: {
+  openId: string;
+  portal: string;
+  role?: string;
+  invitedAt?: Date | null;
+  acceptedAt?: Date | null;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db
+    .insert(userPortals)
+    .values({
+      userOpenId: input.openId,
+      portalSlug: input.portal,
+      role: input.role ?? "learner",
+      invitedAt: input.invitedAt ?? null,
+      acceptedAt: input.acceptedAt ?? null,
+    })
+    .onDuplicateKeyUpdate({
+      set: {
+        role: input.role ?? "learner",
+        acceptedAt: input.acceptedAt ?? sql`acceptedAt`,
+      },
+    });
+  return getUserPortals(input.openId);
+}
+
+export async function getUserPortals(openId: string) {
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db
+    .select()
+    .from(userPortals)
+    .where(eq(userPortals.userOpenId, openId))
+    .orderBy(asc(userPortals.createdAt));
+  return rows.map(row => ({
+    portal: row.portalSlug,
+    role: row.role,
+    invitedAt: row.invitedAt,
+    acceptedAt: row.acceptedAt,
+  }));
 }
 
 export async function ensureAdminUser() {
@@ -5183,10 +5229,28 @@ export async function getOrCreateCourseEnrollment(input: {
       )
       .limit(1)
   )[0];
+  const catalogCourse = courseCatalog.find(
+    entry => entry.slug === input.courseSlug,
+  );
+  const snapshot = catalogCourse
+    ? courseSnapshot(catalogCourse.modules)
+    : null;
   if (existing) {
     await db
       .update(courseLearnerEnrollments)
-      .set({ name: input.name, email: input.email, updatedAt: new Date() })
+      .set({
+        name: input.name,
+        email: input.email,
+        // Grandfather pre-snapshot enrollments the first time they are seen
+        // again: freeze their denominator at the current catalog shape.
+        ...(existing.totalLessonsAtEnrolment == null && snapshot
+          ? {
+              courseVersion: snapshot.courseVersion,
+              totalLessonsAtEnrolment: snapshot.totalLessons,
+            }
+          : {}),
+        updatedAt: new Date(),
+      })
       .where(eq(courseLearnerEnrollments.id, existing.id));
     return (
       await db
@@ -5201,18 +5265,22 @@ export async function getOrCreateCourseEnrollment(input: {
     courseSlug: input.courseSlug,
     name: input.name,
     email: input.email,
+    courseVersion: snapshot?.courseVersion ?? null,
+    totalLessonsAtEnrolment: snapshot?.totalLessons ?? null,
   });
   const enrollmentId = Number(result[0].insertId);
   const stageAmounts =
-    input.stageAmountsKes?.length === 4
+    input.stageAmountsKes?.length
       ? input.stageAmountsKes
-      : [input.amountKes, input.amountKes, input.amountKes, input.amountKes];
+      : catalogCourse?.stageAmountsKes?.length
+        ? catalogCourse.stageAmountsKes
+        : [input.amountKes, input.amountKes, input.amountKes, input.amountKes];
   await db.insert(coursePaymentStages).values(
-    [1, 2, 3, 4].map(stage => ({
+    stageAmounts.map((amountKes, index) => ({
       enrollmentId,
-      stage,
-      amountKes: stageAmounts[stage - 1],
-      paymentStatus: stageAmounts[stage - 1] === 0 ? "paid" : "pending",
+      stage: index + 1,
+      amountKes,
+      paymentStatus: amountKes === 0 ? "paid" : "pending",
     }))
   );
   return (
@@ -5550,6 +5618,17 @@ export async function listCourseEnrollmentState(userOpenId: string) {
             )
             .orderBy(desc(courseLessonResponseReviews.updatedAt))
         : [];
+      const stageRows = await db
+        .select()
+        .from(coursePaymentStages)
+        .where(eq(coursePaymentStages.enrollmentId, enrollment.id))
+        .orderBy(coursePaymentStages.stage);
+      const catalogStageCount = courseCatalog.find(
+        entry => entry.slug === enrollment.courseSlug
+      )?.stageAmountsKes?.length;
+      const stages = catalogStageCount
+        ? stageRows.slice(0, catalogStageCount)
+        : stageRows;
       return {
         enrollment,
         lessons: await db
@@ -5566,11 +5645,7 @@ export async function listCourseEnrollmentState(userOpenId: string) {
           .from(courseQuizAttempts)
           .where(eq(courseQuizAttempts.enrollmentId, enrollment.id))
           .orderBy(desc(courseQuizAttempts.createdAt)),
-        stages: await db
-          .select()
-          .from(coursePaymentStages)
-          .where(eq(coursePaymentStages.enrollmentId, enrollment.id))
-          .orderBy(coursePaymentStages.stage),
+        stages,
         certificates: await db
           .select()
           .from(courseCertificates)
@@ -6990,6 +7065,17 @@ export async function getCoursePaymentStageByReference(reference: string) {
     )[0] ?? undefined
   );
 }
+export async function listCoursePaymentStagesByReference(
+  reference: string
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  return db
+    .select()
+    .from(coursePaymentStages)
+    .where(eq(coursePaymentStages.paystackReference, reference))
+    .orderBy(coursePaymentStages.stage);
+}
 export async function setCoursePaymentStageReference(
   id: number,
   reference: string
@@ -7410,8 +7496,15 @@ export async function recordCourseDeliveryEvent(input: {
   userOpenId: string;
   enrollmentId: number;
   certificateId?: number | null;
-  step: "email" | "organization" | "social";
-  status: "pending" | "sent" | "delivered" | "failed" | "downloaded" | "shared";
+  step: "email" | "organization" | "social" | "certificate_issued";
+  status:
+    | "pending"
+    | "sent"
+    | "delivered"
+    | "failed"
+    | "downloaded"
+    | "shared"
+    | "success";
   recipientEmail?: string | null;
   organizationName?: string | null;
   metadata?: Record<string, unknown> | null;
@@ -8710,4 +8803,39 @@ export async function getPreUniMentorshipUserCertificates(userOpenId: string) {
     )
     .where(eq(preUniMentorshipUserCertificates.userOpenId, userOpenId))
     .orderBy(desc(preUniMentorshipUserCertificates.savedAt));
+}
+
+export async function getKjseaLearnerRecord(userOpenId: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db
+    .select()
+    .from(kjseaLearnerRecords)
+    .where(eq(kjseaLearnerRecords.userOpenId, userOpenId))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function upsertKjseaLearnerRecord(input: {
+  userOpenId: string;
+  subjects: unknown;
+  pathways: unknown;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db
+    .insert(kjseaLearnerRecords)
+    .values({
+      userOpenId: input.userOpenId,
+      subjects: input.subjects,
+      pathways: input.pathways,
+    })
+    .onDuplicateKeyUpdate({
+      set: {
+        subjects: input.subjects,
+        pathways: input.pathways,
+        updatedAt: new Date(),
+      },
+    });
+  return getKjseaLearnerRecord(input.userOpenId);
 }

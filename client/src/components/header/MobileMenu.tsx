@@ -90,23 +90,15 @@ export function MobileMenu({
         </button>
         <div className="mt-3 flex flex-wrap gap-2 border-t border-white/20 pt-4 sm:col-span-2 lg:col-span-3">
           {!isAuthenticated && (
-            <>
-              <Link
-                href="/auth?mode=login"
-                onClick={closeMenus}
-                className="min-h-11 rounded-full border border-white/50 px-4 py-3 text-xs font-bold uppercase tracking-[.1em] text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0c967] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14243d]"
-              >
-                Sign in
-              </Link>
-            </>
+            <Link
+              href="/auth?mode=login"
+              onClick={closeMenus}
+              aria-label="Sign in"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#c9a34e] px-5 py-3 text-xs font-black uppercase tracking-[.1em] text-[#16243d] shadow-sm transition-colors hover:bg-[#ead9ae] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffe3a3] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14243d]"
+            >
+              Sign in
+            </Link>
           )}
-          <Link
-            href="/contact"
-            onClick={closeMenus}
-            className="site-navigation-action inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#c9a34e] px-3 py-1.5 text-xs font-bold uppercase tracking-[.1em] text-[#16243d] shadow-sm transition-colors hover:bg-[#ead9ae] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffe3a3] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14243d] sm:w-auto"
-          >
-            Start a conversation <ArrowUpRight size={12} />
-          </Link>
         </div>
       </div>
 

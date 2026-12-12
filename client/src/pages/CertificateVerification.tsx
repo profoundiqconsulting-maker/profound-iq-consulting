@@ -1,18 +1,13 @@
 import { useMemo, useState } from "react";
 import {
-  Check,
   CheckCircle2,
-  Copy,
   Download,
   ExternalLink,
-  Share2,
   ShieldCheck,
-  X,
   XCircle,
 } from "lucide-react";
 import { SocialIcon } from "@/components/SocialMediaIcons";
 import { Link } from "wouter";
-import { TransformationNav } from "@/components/TransformationNav";
 import { trpc } from "@/lib/trpc";
 
 import { toast } from "sonner";
@@ -351,10 +346,7 @@ export default function CertificateVerification() {
       `${PUBLISHED_SITE_ORIGIN}/verify/certificate?certificate=${encodeURIComponent(certificateNumber)}`,
     [certificateNumber]
   );
-  const [copied, setCopied] = useState(false);
   const actions = actionCopy.en;
-  const nativeShareSupported =
-    typeof navigator !== "undefined" && "share" in navigator;
   const recordShare = trpc.course.recordCertificateShare.useMutation();
 
   const downloadVerification =
@@ -390,7 +382,7 @@ export default function CertificateVerification() {
   };
 
   const recordShareEvent = (
-    platform: "native" | "linkedin" | "facebook" | "whatsapp" | "x"
+    platform: "facebook" | "whatsapp" | "tiktok" | "linkedin"
   ) => {
     if (!certificateNumber) return;
     void recordShare
@@ -401,42 +393,20 @@ export default function CertificateVerification() {
       })
       .catch(() => undefined);
   };
-  const openShare = (platform: "linkedin" | "facebook" | "whatsapp" | "x") => {
+  const openShare = (
+    platform: "facebook" | "whatsapp" | "tiktok" | "linkedin"
+  ) => {
     recordShareEvent(platform);
     const text = `Verify this Profound IQ Consulting certificate: ${certificate?.courseTitle ?? "Professional achievement"}`;
     const target =
-      platform === "linkedin"
-        ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(verificationUrl)}`
-        : platform === "facebook"
-          ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(verificationUrl)}`
-          : platform === "whatsapp"
-            ? `https://wa.me/?text=${encodeURIComponent(`${text} ${verificationUrl}`)}`
-            : `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(verificationUrl)}`;
+      platform === "facebook"
+        ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(verificationUrl)}&quote=${encodeURIComponent(text)}`
+        : platform === "whatsapp"
+          ? `https://wa.me/?text=${encodeURIComponent(`${text} ${verificationUrl}`)}`
+          : platform === "tiktok"
+            ? `https://www.tiktok.com/share/video?url=${encodeURIComponent(verificationUrl)}&text=${encodeURIComponent(text)}`
+            : `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(verificationUrl)}`;
     window.open(target, "_blank", "noopener,noreferrer");
-  };
-  const nativeShare = async () => {
-    if (!("share" in navigator)) return;
-    try {
-      await navigator.share({
-        title: certificate?.courseTitle ?? "Profound IQ Consulting certificate",
-        text: `Verify this Profound IQ Consulting certificate: ${certificate?.courseTitle ?? "Professional achievement"}`,
-        url: verificationUrl,
-      });
-      recordShareEvent("native");
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      toast.error(actions.shareError);
-    }
-  };
-  const copyVerificationUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(verificationUrl);
-      setCopied(true);
-      toast.success(actions.copied);
-      window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      toast.error(actions.copyError);
-    }
   };
   const [
     eyebrow,
@@ -467,7 +437,6 @@ export default function CertificateVerification() {
   );
   return (
     <div className="min-h-screen bg-[#f7f3e8] text-[var(--fg)]">
-      <TransformationNav active="assessment" />
       <main className="container py-12 sm:py-20">
         <div className="mx-auto max-w-3xl">
           <p className="eyebrow text-[var(--brand)]">{eyebrow}</p>
@@ -561,48 +530,39 @@ export default function CertificateVerification() {
                       <div className="mt-3 flex flex-wrap gap-2">
                         <button
                           type="button"
-                          onClick={() => void copyVerificationUrl()}
-                          className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] hover:border-[var(--brand)]"
-                        >
-                          {copied ? <Check size={14} /> : <Copy size={14} />}{" "}
-                          {copied ? actions.copied : actions.copy}
-                        </button>
-                        {nativeShareSupported && (
-                          <button
-                            type="button"
-                            onClick={() => void nativeShare()}
-                            className="inline-flex items-center gap-2 bg-[var(--brand)] px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand-fg)] hover:bg-[#d7b762]"
-                          >
-                            <Share2 size={14} /> {actions.nativeShare}
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => openShare("linkedin")}
-                          className="inline-flex items-center gap-2 border border-[#0A66C2]/50 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white"
-                        >
-                          <SocialIcon platform="linkedin" /> {actions.linkedIn}
-                        </button>
-                        <button
-                          type="button"
                           onClick={() => openShare("facebook")}
-                          className="inline-flex items-center gap-2 border border-[#1877F2]/50 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#1877F2] hover:bg-[#1877F2] hover:text-white"
+                          aria-label="Share on Facebook"
+                          title="Share on Facebook"
+                          className="inline-flex items-center gap-2 border border-[#1877F2]/50 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#1877F2] hover:bg-[#1877F2] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1877F2]"
                         >
-                          <SocialIcon platform="facebook" /> {actions.facebook}
+                          <SocialIcon platform="facebook" size={14} /> {actions.facebook}
                         </button>
                         <button
                           type="button"
                           onClick={() => openShare("whatsapp")}
-                          className="inline-flex items-center gap-2 border border-[#25D366]/60 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#168b45] hover:bg-[#25D366] hover:text-white"
+                          aria-label="Share on WhatsApp"
+                          title="Share on WhatsApp"
+                          className="inline-flex items-center gap-2 border border-[#25D366]/60 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#168b45] hover:bg-[#25D366] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
                         >
-                          {actions.whatsapp}
+                          <SocialIcon platform="whatsapp" size={14} /> {actions.whatsapp}
                         </button>
                         <button
                           type="button"
-                          onClick={() => openShare("x")}
-                          className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] hover:bg-[#16243d] hover:text-white"
+                          onClick={() => openShare("tiktok")}
+                          aria-label="Share on TikTok"
+                          title="Share on TikTok"
+                          className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] hover:bg-[#16243d] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16243d]"
                         >
-                          <X size={14} /> X
+                          <SocialIcon platform="tiktok" size={14} /> TikTok
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openShare("linkedin")}
+                          aria-label="Share on LinkedIn"
+                          title="Share on LinkedIn"
+                          className="inline-flex items-center gap-2 border border-[#0A66C2]/50 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2]"
+                        >
+                          <SocialIcon platform="linkedin" size={14} /> {actions.linkedIn}
                         </button>
                       </div>
                     </div>

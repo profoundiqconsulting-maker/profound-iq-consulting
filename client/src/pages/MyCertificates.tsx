@@ -46,7 +46,8 @@ type CourseRecord = {
 };
 
 type CertificateWithEnrollment = Certificate & {
-  enrollment: CourseRecord["enrollment"];
+  enrollment?: CourseRecord["enrollment"];
+  source?: "course" | "preuni";
 };
 
 export default function MyCertificates() {
@@ -62,18 +63,79 @@ export default function MyCertificates() {
       toast.error("PDF download failed", { description: error.message }),
   });
   const recordEvent = trpc.course.recordCertificateUsage.useMutation();
+  const preUniState = trpc.preUniMentorship.state.useQuery(undefined, {
+    enabled: Boolean(user),
+    retry: false,
+    refetchOnWindowFocus: true,
+  });
+  const preUniSavedCertificates = trpc.preUniMentorship.getUserCertificates.useQuery(
+    undefined,
+    { enabled: Boolean(user), retry: false, refetchOnWindowFocus: true }
+  );
+  const downloadPreUniCertificate =
+    trpc.preUniMentorship.downloadCertificate.useMutation({
+      onError: error =>
+        toast.error("Certificate download failed", {
+          description: error.message,
+        }),
+    });
 
   const [previewing, setPreviewing] = useState<Certificate | null>(null);
 
   const courseRecords = (courseHistory.data ?? []) as unknown as CourseRecord[];
-  const allCertificates = courseRecords.flatMap(record =>
-    (record.certificates ?? []).map(cert => ({
-      ...cert,
-      enrollment: record.enrollment,
-    }))
-  );
+  const allCertificates: CertificateWithEnrollment[] = (() => {
+    const byNumber = new Map<string, CertificateWithEnrollment>();
+    for (const record of courseRecords) {
+      for (const cert of record.certificates ?? []) {
+        byNumber.set(cert.certificateNumber, {
+          ...cert,
+          enrollment: record.enrollment,
+          source: "course",
+        });
+      }
+    }
+    const preUniCertificate = preUniState.data?.certificate;
+    if (preUniCertificate && !byNumber.has(preUniCertificate.certificateNumber)) {
+      byNumber.set(preUniCertificate.certificateNumber, {
+        certificateNumber: preUniCertificate.certificateNumber,
+        courseTitle: "Pre-University Mentorship Certificate",
+        fileUrl: preUniCertificate.fileUrl ?? null,
+        createdAt: preUniCertificate.createdAt ?? null,
+        source: "preuni",
+      });
+    }
+    for (const saved of preUniSavedCertificates.data ?? []) {
+      const certificate = saved.certificate;
+      if (certificate && !byNumber.has(certificate.certificateNumber)) {
+        byNumber.set(certificate.certificateNumber, {
+          certificateNumber: certificate.certificateNumber,
+          courseTitle: "Pre-University Mentorship Certificate",
+          fileUrl: certificate.fileUrl ?? null,
+          createdAt: certificate.createdAt ?? null,
+          source: "preuni",
+        });
+      }
+    }
+    return [...byNumber.values()].sort((a, b) => {
+      const time = (value: CertificateWithEnrollment) =>
+        value.createdAt ? new Date(value.createdAt).getTime() : 0;
+      return time(b) - time(a);
+    });
+  })();
 
   const handleDownloadPdf = async (cert: CertificateWithEnrollment) => {
+    if (cert.source === "preuni") {
+      try {
+        const result = await downloadPreUniCertificate.mutateAsync({
+          certificateNumber: cert.certificateNumber,
+        });
+        window.open(result.downloadUrl, "_blank", "noopener,noreferrer");
+        toast.success("Certificate downloaded");
+      } catch {
+        // Surfaced via the mutation error toast.
+      }
+      return;
+    }
     if (!cert.enrollment) {
       toast.error("Could not download PDF", {
         description: "Enrollment information is missing.",
@@ -232,7 +294,7 @@ export default function MyCertificates() {
           </div>
         </header>
 
-        {courseHistory.isLoading ? (
+        {courseHistory.isLoading || preUniState.isLoading ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map(i => (
               <div

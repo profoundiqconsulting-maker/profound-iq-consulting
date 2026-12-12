@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { matchDiscover } from "./discoverMatcher";
 
-describe("matchDiscover (KEMI discover replication)", () => {
+describe("matchDiscover (PIQ discover replication)", () => {
   it("matches the singing chip to Music & Dance at 95%", () => {
     const match = matchDiscover("I love singing");
     expect(match?.tags).toEqual(["Singing"]);

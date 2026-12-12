@@ -1,13 +1,17 @@
 /* Profound IQ — Senior Portal University Match */
 import { useState, useEffect } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useSeniorNextCompletion } from "@/lib/seniorNextCompletion";
 import { ArrowRight } from "lucide-react";
+import { SeniorHomeButton } from "@/components/portal/SeniorHomeButton";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PROGRAMMES } from "@/lib/programmes";
 
 export default function SeniorUniversityMatch() {
+  const [, navigate] = useLocation();
+  const { completeMilestoneOnNext } = useSeniorNextCompletion();
   const [sortKey, setSortKey] = useState<keyof (typeof PROGRAMMES)[0]>("name");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [clusterFilter, setClusterFilter] = useState<number | null>(null);
@@ -52,6 +56,9 @@ export default function SeniorUniversityMatch() {
   return (
     <div className="min-h-screen bg-[var(--bg)]">
       <main className="container mx-auto px-4 py-8 sm:px-6">
+        <div className="mb-4">
+          <SeniorHomeButton />
+        </div>
         <h1 className="text-3xl font-bold text-[#16243d]">🏛️ University Match</h1>
         <p className="mt-2 text-[#4a566a]">
           All degree programmes from KUCCPS, mapped by cluster. Filter by cluster number.
@@ -108,11 +115,12 @@ export default function SeniorUniversityMatch() {
           >
             <ArrowRight className="h-4 w-4 rotate-180" /> Back: Milestone 4 · Psychometric
           </Link>
-          <Button asChild className="bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e]">
-            <Link href="/portal/senior/analytics">
+          <Button
+              onClick={() => { void completeMilestoneOnNext(5).then(() => navigate("/portal/senior/analytics")); }}
+              className="bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e]"
+            >
               Next: Milestone 6 · Reports &amp; Analytics <ArrowRight className="h-4 w-4 ml-1" />
-            </Link>
-          </Button>
+            </Button>
         </nav>
       </main>
     </div>

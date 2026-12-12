@@ -1,7 +1,14 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import { Link, useLocation } from "wouter";
-import { CheckCircle2, Circle, ArrowRight, RotateCcw } from "lucide-react";
+import { CheckCircle2, Circle, ArrowRight, Play } from "lucide-react";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { trpc } from "@/lib/trpc";
+import {
+  SENIOR_MILESTONE_ROUTES,
+  getSeniorResumePath,
+  seniorLastMilestoneStorageKey,
+} from "@/lib/seniorResume";
 
 export type StepperMilestone = {
   id: string | number;
@@ -37,12 +44,55 @@ export function SeniorMilestoneStepper({
   const [location] = useLocation();
   const milestones = propsMilestones ?? DEFAULT_MILESTONES;
 
+  const { user } = useAuth();
+  const milestonesQuery = trpc.unipath.list.useQuery(undefined, {
+    enabled: Boolean(user),
+    retry: false,
+  });
+  const userKey =
+    (user as { openId?: string; id?: string | number } | null)?.openId ??
+    (user as { id?: string | number } | null)?.id ??
+    user?.email ??
+    null;
+  let lastPath: string | null = null;
+  try {
+    if (typeof window !== "undefined") {
+      lastPath = localStorage.getItem(
+        seniorLastMilestoneStorageKey(userKey ? String(userKey) : null),
+      );
+    }
+  } catch {
+    lastPath = null;
+  }
+  const hasProgressData =
+    !propsMilestones && Boolean(user) && milestonesQuery.isSuccess;
+  const resumePath = hasProgressData
+    ? getSeniorResumePath(milestonesQuery.data, lastPath)
+    : null;
+  const resumeRoute = resumePath
+    ? (SENIOR_MILESTONE_ROUTES.find(m => m.route === resumePath) ?? null)
+    : null;
+
   let activeIndex: number;
   if (typeof propsActiveIndex === "number") {
     activeIndex = propsActiveIndex;
   } else if (propsMilestones) {
     const firstIncomplete = milestones.findIndex(m => m.status !== "completed");
     activeIndex = firstIncomplete === -1 ? milestones.length - 1 : firstIncomplete;
+  } else if (hasProgressData) {
+    if (!resumePath) {
+      activeIndex = milestones.length - 1;
+    } else {
+      const byPath = milestones.findIndex(m => m.path === resumePath);
+      if (byPath >= 0) {
+        activeIndex = byPath;
+      } else {
+        const progressIdx = milestones.findIndex(
+          m => m.path === "/portal/senior/progress",
+        );
+        activeIndex = progressIdx >= 0 ? progressIdx : milestones.length - 1;
+      }
+    }
   } else {
     activeIndex = milestones.findIndex(
       m => location === m.path || location.startsWith(`${m.path}/`)
@@ -102,19 +152,82 @@ export function SeniorMilestoneStepper({
         })}
       </div>
 
-      {lastCompleted && (
-        <div className="max-w-6xl mx-auto mt-2 flex items-center gap-2 px-4">
-          <RotateCcw className="h-3.5 w-3.5 text-[#c9a34e]" />
-          <Link
-            href={lastCompleted.path}
-            onClick={() => onMilestoneClick?.(lastCompleted)}
-            className="text-xs font-semibold text-[#16243d] underline underline-offset-4 hover:text-[#c9a34e] transition-colors"
-          >
-            Return to {lastCompleted.label}
-            <ArrowRight className="inline h-3 w-3 ml-1" />
-          </Link>
-          <span className="text-xs text-[#4a566a]">last completed</span>
-        </div>
+      {hasProgressData ? (
+        resumeRoute ? (
+          <div className="max-w-6xl mx-auto mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#c9a34e]/40 bg-[#c9a34e]/10 px-4 py-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#c9a34e] text-white">
+                <Play className="ml-0.5 h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-[#16243d]">
+                  {location === resumeRoute.route
+                    ? "You are here"
+                    : "Continue"}
+                  : {resumeRoute.title}
+                </p>
+                <p className="text-xs text-[#4a566a]">
+                  {location === resumeRoute.route
+                    ? `Milestone ${resumeRoute.id} of 7 · in progress`
+                    : lastPath === resumeRoute.route
+                      ? "Resume where you left off"
+                      : resumeRoute.id === 1
+                        ? "Start your UniPath journey"
+                        : "Your next milestone"}
+                </p>
+              </div>
+            </div>
+            {location === resumeRoute.route ? (
+              <span className="shrink-0 rounded-full bg-[#16243d] px-3 py-1.5 text-xs font-semibold text-white">
+                In progress
+              </span>
+            ) : (
+              <Link
+                href={resumeRoute.route}
+                onClick={() =>
+                  onMilestoneClick?.({
+                    id: resumeRoute.id,
+                    label: resumeRoute.title,
+                    path: resumeRoute.route,
+                  })
+                }
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#c9a34e] px-4 py-2 text-sm font-semibold text-[#16243d] transition-colors hover:bg-[#b2701e]"
+              >
+                {resumeRoute.id === 1 ? "Start" : "Resume"}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            )}
+          </div>
+        ) : (
+          <div className="max-w-6xl mx-auto mt-3 flex items-center gap-3 rounded-xl border border-[#2d6a4f]/30 bg-[#2d6a4f]/10 px-4 py-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2d6a4f] text-white">
+              <CheckCircle2 className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-[#16243d]">
+                All milestones completed
+              </p>
+              <p className="text-xs text-[#4a566a]">
+                Well done — revisit any step from the roadmap stepper above.
+              </p>
+            </div>
+          </div>
+        )
+      ) : (
+        propsMilestones &&
+        lastCompleted && (
+          <div className="max-w-6xl mx-auto mt-2 flex items-center gap-2 px-4">
+            <Link
+              href={lastCompleted.path}
+              onClick={() => onMilestoneClick?.(lastCompleted)}
+              className="text-xs font-semibold text-[#16243d] underline underline-offset-4 hover:text-[#c9a34e] transition-colors"
+            >
+              Return to {lastCompleted.label}
+              <ArrowRight className="inline h-3 w-3 ml-1" />
+            </Link>
+            <span className="text-xs text-[#4a566a]">last completed</span>
+          </div>
+        )
       )}
     </div>
   );

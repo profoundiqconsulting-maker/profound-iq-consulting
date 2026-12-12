@@ -192,7 +192,7 @@ export async function renderCareerPathReportPdf(
     .font("Helvetica")
     .fontSize(10)
     .text(
-      `REPORT #${input.attemptId}  ·  ${formatDate(input.createdAt)}`,
+      `REPORT #${input.attemptId}  -  ${formatDate(input.createdAt)}`,
       52,
       163,
       { characterSpacing: 0.7 }
@@ -469,7 +469,7 @@ export async function renderAssessmentReportPdf(
     .font("Helvetica")
     .fontSize(10)
     .text(
-      `REPORT ${reportNumber}  ·  ${formatDate(input.createdAt)}`,
+      `REPORT ${reportNumber}  -  ${formatDate(input.createdAt)}`,
       52,
       163,
       { characterSpacing: 0.7 }
@@ -541,7 +541,7 @@ export async function renderAssessmentReportPdf(
     .font("Helvetica")
     .fontSize(7.5)
     .text(
-      "Bars coloured by level:  green ≥ 70  ·  gold 50–69  ·  red < 50",
+      "Bars coloured by level:  green >= 70  -  gold 50-69  -  red < 50",
       52,
       chartEndY
     );
@@ -607,7 +607,7 @@ export async function renderAssessmentReportPdf(
   }
   y = ensurePageSpace(doc, y, 20);
 
-  // Strengths & growth — two-column infographic
+  // Strengths & growth - two-column infographic
   doc
     .fillColor(GOLD)
     .font("Helvetica-Bold")
@@ -666,7 +666,7 @@ export async function renderAssessmentReportPdf(
   }
   y += 14;
 
-  // Dimension summary — compact table
+  // Dimension summary - compact table
   doc
     .fillColor(GOLD)
     .font("Helvetica-Bold")
@@ -1008,7 +1008,7 @@ function drawTrackReadoutChart(
   // Rationale (truncated)
   const rationaleY = chipsY + 22;
   if (track.rationale) {
-    doc.fillColor(MUTED).font("Helvetica-Oblique").fontSize(7.5).text(track.rationale.slice(0, 160) + (track.rationale.length > 160 ? "…" : ""), barX, rationaleY, { width: barW, align: "left" });
+    doc.fillColor(MUTED).font("Helvetica-Oblique").fontSize(7.5).text(track.rationale.slice(0, 160) + (track.rationale.length > 160 ? "..." : ""), barX, rationaleY, { width: barW, align: "left" });
   }
 
   return y + cardHeight + 12;
@@ -1022,7 +1022,7 @@ function addFooter(doc: PDFKit.PDFDocument): void {
     .fontSize(8.5)
     .text(
       activePdfMeta.reportNumber
-        ? `${activePdfMeta.reportNumber}  ·  ${PUBLISHED_SITE_ORIGIN}`
+        ? `${activePdfMeta.reportNumber}  -  ${PUBLISHED_SITE_ORIGIN}`
         : PUBLISHED_SITE_ORIGIN,
       52,
       742,
@@ -1101,9 +1101,9 @@ export async function renderSavedCoursePathwaysPdf(
     compress: false,
     margins: { top: 52, right: 52, bottom: 52, left: 52 },
     info: {
-      Title: `Profound IQ Saved Learning Pathways — ${labels.savedPathways}`,
+      Title: `Profound IQ Saved Learning Pathways - ${labels.savedPathways}`,
       Author: "Profound IQ Consulting",
-      Subject: `Saved course pathways · ${labels.savedPathways}`,
+      Subject: `Saved course pathways - ${labels.savedPathways}`,
     },
   });
   const chunks: Buffer[] = [];
@@ -1238,7 +1238,7 @@ export async function renderSavedCoursePathwaysPdf(
     .font(regularFont)
     .fontSize(10)
     .text(
-      `${labels.preparedFor} ${input.participantName}${input.email ? ` · ${input.email}` : ""}`,
+      `${labels.preparedFor} ${input.participantName}${input.email ? ` - ${input.email}` : ""}`,
       52,
       180
     );
@@ -1274,7 +1274,7 @@ export async function renderSavedCoursePathwaysPdf(
       .font(regularFont)
       .fontSize(9.5)
       .text(
-        `${course.category} · ${course.skillLevel} · ${course.duration} · KES ${course.priceKes.toLocaleString()}`,
+        `${course.category} - ${course.skillLevel} - ${course.duration} - KES ${course.priceKes.toLocaleString()}`,
         52,
         y + 43,
         { width: 490 }
@@ -1404,7 +1404,7 @@ export async function renderAssessmentScoreSummaryPdf(input: {
       .fillColor(GOLD)
       .font("Helvetica-Bold")
       .fontSize(12)
-      .text(`${report.overallScore ?? "—"} / 100`, 450, y, {
+      .text(`${report.overallScore ?? "-"} / 100`, 450, y, {
         width: 93,
         align: "right",
       });
@@ -1414,7 +1414,7 @@ export async function renderAssessmentScoreSummaryPdf(input: {
       .font("Helvetica")
       .fontSize(9.5)
       .text(
-        `${formatDate(report.createdAt)}${report.overallBand ? `  ·  ${report.overallBand}` : ""}`,
+        `${formatDate(report.createdAt)}${report.overallBand ? `  -  ${report.overallBand}` : ""}`,
         52,
         y
       );
@@ -1518,7 +1518,7 @@ export async function renderPaymentReceiptPdf(input: {
     .font("Helvetica")
     .fontSize(10)
     .text(
-      `Receipt #${input.attemptId} · ${formatDate(input.paidAt ?? new Date())}`,
+      `Receipt #${input.attemptId} - ${formatDate(input.paidAt ?? new Date())}`,
       52,
       179
     );
@@ -1603,7 +1603,7 @@ export async function renderPaymentReceiptPdf(input: {
     .font("Helvetica")
     .fontSize(8)
     .text(
-      `${PUBLISHED_SITE_ORIGIN}  ·  admin@profoundiqconsulting.com  ·  +254 727 374 055`,
+      `${PUBLISHED_SITE_ORIGIN}  -  admin@profoundiqconsulting.com  -  +254 727 374 055`,
       52,
       796,
       { width: 490, align: "center" }
@@ -1632,7 +1632,7 @@ export async function renderPsychometricReportPdf(
     compress: false,
     margins: { top: 52, right: 52, bottom: 52, left: 52 },
     info: {
-      Title: `${input.report.title} — Profound IQ Consulting`,
+      Title: `${input.report.title} - Profound IQ Consulting`,
       Author: "Profound IQ Consulting",
     },
   });
@@ -1674,7 +1674,7 @@ export async function renderPsychometricReportPdf(
     .font("Helvetica")
     .fontSize(9)
     .text(
-      `REPORT #${input.attemptId}  ·  ${formatDate(input.createdAt)}`,
+      `REPORT #${input.attemptId}  -  ${formatDate(input.createdAt)}`,
       52,
       169,
       { characterSpacing: 0.7 }
@@ -1689,12 +1689,12 @@ export async function renderPsychometricReportPdf(
       .fillColor(MUTED)
       .font("Helvetica")
       .fontSize(9.5)
-      .text(`${input.email}  ·  Ref: PIQ-PSY-${input.attemptId}`, 52, 223);
+      .text(`${input.email}  -  Ref: PIQ-PSY-${input.attemptId}`, 52, 223);
   doc
     .fillColor(MUTED)
     .font("Helvetica")
     .fontSize(9.5)
-    .text(`${input.report.title}  ·  ${formatDate(input.createdAt)}`, 52, 236);
+    .text(`${input.report.title}  -  ${formatDate(input.createdAt)}`, 52, 236);
   doc.strokeColor(GOLD).lineWidth(2).moveTo(52, 250).lineTo(543, 250).stroke();
   doc
     .fillColor(GOLD)
@@ -1738,7 +1738,7 @@ export async function renderPsychometricReportPdf(
     .font("Helvetica")
     .fontSize(7.5)
     .text(
-      "Bars coloured by level:  green ≥ 70  ·  gold 50–69  ·  red < 50",
+      "Bars coloured by level:  green >= 70  -  gold 50-69  -  red < 50",
       52,
       psychChartEndY
     );
@@ -1964,7 +1964,7 @@ export async function renderPsychometricAnalyticsPdf(
       .font("Helvetica")
       .fontSize(8)
       .text(
-        `${profile.started} starts · ${profile.paid} paid · ${profile.conversionRate}% conversion · ${profile.emailRate}% emailed`,
+        `${profile.started} starts - ${profile.paid} paid - ${profile.conversionRate}% conversion - ${profile.emailRate}% emailed`,
         { indent: 10 }
       );
     doc.moveDown(0.4);
@@ -2035,7 +2035,7 @@ export async function renderCourseShareAnalyticsPdf(input: {
     .font("Helvetica")
     .fontSize(10)
     .text(
-      `Period: ${input.fromDate || "All time"} — ${input.toDate || "Present"}`,
+      `Period: ${input.fromDate || "All time"} - ${input.toDate || "Present"}`,
       52,
       158
     );
@@ -2130,7 +2130,7 @@ export async function renderCourseAccessAnalyticsPdf(input: {
     .font("Helvetica")
     .fontSize(10)
     .text(
-      `${input.fromDate ?? "All time"} — ${input.toDate ?? "Today"}`,
+      `${input.fromDate ?? "All time"} - ${input.toDate ?? "Today"}`,
       52,
       164
     );
@@ -2164,7 +2164,7 @@ export async function renderCourseAccessAnalyticsPdf(input: {
     .fillColor(MUTED)
     .font("Helvetica")
     .fontSize(9)
-    .text("Navy = denied attempts · Gold = paid learners", 52, 409);
+    .text("Navy = denied attempts - Gold = paid learners", 52, 409);
   const points = input.trend.slice(-30);
   const max = Math.max(
     1,
@@ -2286,7 +2286,7 @@ export async function renderCourseLessonReviewAnalyticsPdf(
     .font("Helvetica")
     .fontSize(9.5)
     .text(
-      `Generated ${formatDate(new Date())}${input.fromDate || input.toDate ? ` · ${input.fromDate ? formatDate(input.fromDate) : "Start"} to ${input.toDate ? formatDate(input.toDate) : "Present"}` : ""}`,
+      `Generated ${formatDate(new Date())}${input.fromDate || input.toDate ? ` - ${input.fromDate ? formatDate(input.fromDate) : "Start"} to ${input.toDate ? formatDate(input.toDate) : "Present"}` : ""}`,
       52,
       162
     );
@@ -2328,7 +2328,7 @@ export async function renderCourseLessonReviewAnalyticsPdf(
     248
   );
   doc.text(`Under 24 hours: ${input.aging.under24Hours}`, 290, 266);
-  doc.text(`1–3 days: ${input.aging.oneToThreeDays}`, 290, 284);
+  doc.text(`1-3 days: ${input.aging.oneToThreeDays}`, 290, 284);
   doc.text(`Over 3 days: ${input.aging.overThreeDays}`, 290, 302);
   y = 360;
   const section = (title: string) => {
@@ -2364,7 +2364,7 @@ export async function renderCourseLessonReviewAnalyticsPdf(
       .text(row.reviewerName, 52, y, { width: 250 });
     doc.text(String(row.reviewedResponses), 330, y);
     doc.text(
-      row.latestReviewedAt ? formatDate(row.latestReviewedAt) : "—",
+      row.latestReviewedAt ? formatDate(row.latestReviewedAt) : "-",
       420,
       y
     );
@@ -2387,7 +2387,7 @@ export async function renderCourseLessonReviewAnalyticsPdf(
       .font("Helvetica")
       .fontSize(9)
       .text(
-        `${row.reviewedResponses}/${row.totalResponses} reviewed · ${row.reviewRate}%`,
+        `${row.reviewedResponses}/${row.totalResponses} reviewed - ${row.reviewRate}%`,
         330,
         y
       );
@@ -2404,11 +2404,11 @@ export async function renderCourseLessonReviewAnalyticsPdf(
       .fillColor(MUTED)
       .font("Helvetica")
       .fontSize(9)
-      .text(`${row.courseSlug} · Module ${row.moduleIndex + 1}`, 52, y, {
+      .text(`${row.courseSlug} - Module ${row.moduleIndex + 1}`, 52, y, {
         width: 260,
       });
     doc.text(
-      `${row.reviewedResponses}/${row.totalResponses} reviewed · ${row.reviewRate}%`,
+      `${row.reviewedResponses}/${row.totalResponses} reviewed - ${row.reviewRate}%`,
       330,
       y
     );

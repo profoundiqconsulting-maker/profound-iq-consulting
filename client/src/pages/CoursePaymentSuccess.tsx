@@ -5,7 +5,6 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { usePostPaymentRedirect } from "@/hooks/usePostPaymentRedirect";
 
-import { TransformationNav } from "@/components/TransformationNav";
 import { startLogin } from "@/const";
 
 export default function CoursePaymentSuccess() {
@@ -93,7 +92,6 @@ export default function CoursePaymentSuccess() {
   if (loading || (user && status === "verifying"))
     return (
       <div className="min-h-screen bg-[#f7f3e8] text-[var(--fg)]">
-        <TransformationNav active="assessment" />
         <main className="container grid min-h-[70vh] place-items-center py-16">
           <div className="text-center">
             <Loader2
@@ -117,7 +115,6 @@ export default function CoursePaymentSuccess() {
   if (!user)
     return (
       <div className="min-h-screen bg-[#f7f3e8] text-[var(--fg)]">
-        <TransformationNav active="assessment" />
         <main className="container grid min-h-[70vh] place-items-center py-16">
           <div className="max-w-md text-center">
             <AlertCircle className="mx-auto text-[var(--brand)]" size={34} />
@@ -142,7 +139,6 @@ export default function CoursePaymentSuccess() {
   if (status === "error")
     return (
       <div className="min-h-screen bg-[#f7f3e8] text-[var(--fg)]">
-        <TransformationNav active="assessment" />
         <main className="container grid min-h-[70vh] place-items-center py-16">
           <div className="max-w-md text-center">
             <AlertCircle className="mx-auto text-red-700" size={34} />
@@ -196,7 +192,6 @@ export default function CoursePaymentSuccess() {
   // Show a brief success message before redirect
   return (
     <div className="min-h-screen bg-[#f7f3e8] text-[var(--fg)]">
-      <TransformationNav active="assessment" />
       <main className="container grid min-h-[70vh] place-items-center py-16">
         <div className="w-full max-w-2xl border border-[var(--brand)]/60 bg-white/60 p-7 text-center shadow-sm sm:p-12">
           <CheckCircle2 className="mx-auto text-emerald-800" size={42} />

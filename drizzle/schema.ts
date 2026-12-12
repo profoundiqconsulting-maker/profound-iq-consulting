@@ -204,6 +204,11 @@ export const courseLearnerEnrollments = mysqlTable(
     name: varchar("name", { length: 160 }).notNull(),
     email: varchar("email", { length: 320 }).notNull(),
     status: varchar("status", { length: 32 }).default("active").notNull(),
+    // Curriculum shape frozen at enrolment time, so later course changes
+    // (appended lessons/modules) never block existing learners from
+    // completing or receiving their certificate.
+    courseVersion: varchar("courseVersion", { length: 32 }),
+    totalLessonsAtEnrolment: int("totalLessonsAtEnrolment"),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
@@ -794,6 +799,34 @@ export const userSessions = mysqlTable(
     tokenHashUnique: uniqueIndex("user_sessions_token_hash_unique").on(
       table.tokenHash
     ),
+  })
+);
+
+export const portals = mysqlTable("portals", {
+  slug: varchar("slug", { length: 32 }).primaryKey(),
+  label: varchar("label", { length: 80 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const userPortals = mysqlTable(
+  "user_portals",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userOpenId: varchar("userOpenId", { length: 64 }).notNull(),
+    portalSlug: varchar("portalSlug", { length: 32 }).notNull(),
+    role: varchar("role", { length: 32 }).default("learner").notNull(),
+    invitedAt: timestamp("invitedAt"),
+    acceptedAt: timestamp("acceptedAt"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => ({
+    userPortalUnique: uniqueIndex("user_portals_user_portal_unique").on(
+      table.userOpenId,
+      table.portalSlug
+    ),
+    userIdx: index("user_portals_user_idx").on(table.userOpenId),
+    portalIdx: index("user_portals_portal_idx").on(table.portalSlug),
   })
 );
 
@@ -1446,5 +1479,31 @@ export type AiChatMessage = typeof aiChatMessages.$inferSelect;
 export type InsertAiChatMessage = typeof aiChatMessages.$inferInsert;
 export type AiKnowledgeSource = typeof aiKnowledgeSources.$inferSelect;
 export type InsertAiKnowledgeSource = typeof aiKnowledgeSources.$inferInsert;
+
+export const kjseaLearnerRecords = mysqlTable(
+  "kjsea_learner_records",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userOpenId: varchar("user_open_id", { length: 64 }).notNull(),
+    // [{ subjectId, level }] — level is EE1..BE2 or null when not recorded
+    subjects: json("subjects").notNull(),
+    // [{ pathwayId, trackId, career }] in learner preference order
+    pathways: json("pathways").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull().onUpdateNow(),
+  },
+  table => ({
+    userUnique: uniqueIndex("kjsea_learner_records_user_unique").on(
+      table.userOpenId
+    ),
+  })
+);
+
+export type Portal = typeof portals.$inferSelect;
+export type KjseaLearnerRecord = typeof kjseaLearnerRecords.$inferSelect;
+export type InsertKjseaLearnerRecord = typeof kjseaLearnerRecords.$inferInsert;
+export type InsertPortal = typeof portals.$inferInsert;
+export type UserPortal = typeof userPortals.$inferSelect;
+export type InsertUserPortal = typeof userPortals.$inferInsert;
 
 /* Schema contract: "recommendationAnswers" "courseSavedCourses" */

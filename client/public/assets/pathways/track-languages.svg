@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Illustration of an open book with speech bubbles">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2f5f9"/>
+      <stop offset="1" stop-color="#dde6f0"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="3" fill="#073f63" opacity="0.3"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="700" cy="60" r="185" fill="#073f63" opacity="0.08"/>
+  <circle cx="70" cy="460" r="155" fill="#0f6ea8" opacity="0.08"/>
+  <rect x="24" y="350" width="160" height="116" fill="url(#dots)" opacity="0.5"/>
+  <rect x="620" y="24" width="156" height="104" fill="url(#dots)" opacity="0.45"/>
+  <!-- speech bubbles -->
+  <g>
+    <rect x="180" y="96" width="148" height="88" rx="24" fill="#0f6ea8"/>
+    <path d="M222 184 L208 222 L262 184 Z" fill="#0f6ea8"/>
+    <text x="254" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#ffffff">Aa</text>
+  </g>
+  <g>
+    <rect x="350" y="62" width="148" height="82" rx="24" fill="#2e8b57"/>
+    <path d="M440 144 L452 180 L404 144 Z" fill="#2e8b57"/>
+    <circle cx="392" cy="103" r="9" fill="#ffffff"/>
+    <circle cx="424" cy="103" r="9" fill="#ffffff"/>
+    <circle cx="456" cy="103" r="9" fill="#ffffff"/>
+  </g>
+  <g>
+    <rect x="520" y="104" width="148" height="84" rx="24" fill="#c9a34e"/>
+    <path d="M568 188 L556 224 L606 188 Z" fill="#c9a34e"/>
+    <path d="M552 132 q10 -12 20 0 q10 12 20 0 M572 152 q10 -12 20 0 q10 12 20 0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <!-- open book -->
+  <g>
+    <path d="M400 252 C326 222 246 214 168 232 V410 C246 392 326 400 400 430 C474 400 554 392 632 410 V232 C554 214 474 222 400 252 Z" fill="#c9a34e"/>
+    <path d="M400 240 C326 210 246 202 168 220 V398 C246 380 326 388 400 418 C474 388 554 380 632 398 V220 C554 202 474 210 400 240 Z" fill="#f7f3e8"/>
+    <path d="M400 240 V418" stroke="#d8cdb4" stroke-width="5"/>
+    <g fill="#bcd7ea">
+      <rect x="205" y="252" width="150" height="10" rx="5"/>
+      <rect x="205" y="280" width="165" height="10" rx="5"/>
+      <rect x="205" y="308" width="135" height="10" rx="5"/>
+      <rect x="205" y="336" width="155" height="10" rx="5"/>
+    </g>
+    <g fill="#cfe3d8">
+      <rect x="445" y="252" width="150" height="10" rx="5"/>
+      <rect x="430" y="280" width="165" height="10" rx="5"/>
+      <rect x="445" y="308" width="140" height="10" rx="5"/>
+      <rect x="435" y="336" width="160" height="10" rx="5"/>
+    </g>
+    <path d="M368 226 L392 226 L400 258 L408 226 L432 226 L414 282 L400 318 L386 282 Z" fill="#c9a34e" opacity="0.9"/>
+  </g>
+  <path d="M0 448 Q200 422 400 444 T800 440 V500 H0 Z" fill="#073f63" opacity="0.10"/>
+</svg>

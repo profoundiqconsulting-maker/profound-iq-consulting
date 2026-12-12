@@ -174,10 +174,10 @@ export default function SeniorUpgradePortal() {
 
               <Button
                 onClick={handleUpgrade}
-                disabled={completeMilestone.isPending}
+                disabled={autoCompleteFreeMilestone.isPending}
                 className="w-full bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e] py-4 text-lg font-semibold"
               >
-                {completeMilestone.isPending
+                {autoCompleteFreeMilestone.isPending
                   ? "Upgrading…"
                   : "Upgrade to University/College Student Portal"}
               </Button>

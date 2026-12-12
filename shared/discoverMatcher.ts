@@ -1,4 +1,4 @@
-/* KEMI Career Guidance "Discover my pathway" matcher (guidance.kemi.ac.ke/discover).
+/* PIQ Career Guidance "Discover my pathway" matcher (profoundiqconsulting.com/discover).
    Keyword interest → Senior School pathway/track/subject matching, replicating the
    source page's chips, tags, match cards, career lists and combinations. */
 
@@ -472,7 +472,7 @@ function buildCard(
   };
 }
 
-/** Match free-text interests to KEMI pathway cards. Returns null when nothing matches. */
+/** Match free-text interests to PIQ pathway cards. Returns null when nothing matches. */
 export function matchDiscover(raw: string): DiscoverMatch | null {
   const input = raw.trim().toLowerCase();
   if (!input) return null;

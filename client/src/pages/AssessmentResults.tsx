@@ -1,4 +1,4 @@
-/* Profound IQ Consulting — Assessment Results with Recommendations
+/* Profound IQ Consulting - Assessment Results with Recommendations
  *
  * Free assessment results page with personalized recommendations for:
  * - Courses based on capability gaps
@@ -6,11 +6,12 @@
  * - Personal consulting services
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import {
   ArrowRight,
   Award,
   BookOpen,
+  Bookmark,
   Brain,
   Briefcase,
   CheckCircle2,
@@ -18,20 +19,29 @@ import {
   Clock,
   Compass,
   Crown,
+  Download,
   ExternalLink,
+  Eye,
   GraduationCap,
   Heart,
+  Link2,
+  ListOrdered,
   Loader2,
+  Megaphone,
   MessagesSquare,
+  RefreshCw,
+  RotateCcw,
+  Shield,
   Sparkles,
   Star,
   Target,
+  TrendingUp,
+  Trophy,
   Users,
   Zap,
 } from "lucide-react";
 import { Link, useLocation, useRoute } from "wouter";
 import { toast } from "sonner";
-import { TransformationNav } from "@/components/TransformationNav";
 import { SocialSharing, type SocialPlatform } from "@/components/SocialSharing";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -52,14 +62,8 @@ import {
   PolarAngleAxis,
   PolarRadiusAxis,
   Radar,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Cell,
 } from "recharts";
 
 type AssessmentResultsProps = {
@@ -144,6 +148,44 @@ const CONSULTING_ICONS: Record<string, any> = {
   "leadership-program": Crown,
   "career-transition": Compass,
 };
+
+const DIMENSION_ICONS: Record<string, any> = {
+  clarity: Compass,
+  adaptability: RefreshCw,
+  leadership: Crown,
+  communication: MessagesSquare,
+  collaboration: Users,
+  execution: Zap,
+  resilience: Shield,
+  selfAwareness: Eye,
+  influence: Megaphone,
+  growth: TrendingUp,
+};
+
+const TAB_ORDER = ["report", "courses", "psychometrics", "consulting"] as const;
+
+function scoreBand(score: number) {
+  if (score >= 70)
+    return {
+      label: "Strength",
+      bar: "bg-[var(--success)]",
+      text: "text-[var(--success-hover)]",
+      pill: "border-[var(--success)] bg-[var(--success)]/10 text-[var(--success-hover)]",
+    };
+  if (score >= 50)
+    return {
+      label: "Developing",
+      bar: "bg-[var(--warning)]",
+      text: "text-[var(--warning-hover)]",
+      pill: "border-[var(--warning)] bg-[var(--warning)]/10 text-[var(--warning-hover)]",
+    };
+  return {
+    label: "Priority",
+    bar: "bg-[var(--danger)]",
+    text: "text-[var(--danger-hover)]",
+    pill: "border-[var(--danger)] bg-[var(--danger)]/10 text-[var(--danger-hover)]",
+  };
+}
 
 const PSYCHOMETRIC_TEST_SIGNALS: Record<string, string[]> = {
   "career-personality-profile": ["selfAwareness", "adaptability"],
@@ -470,9 +512,9 @@ export default function AssessmentResults({
   const getPriorityColor = (priority: "high" | "medium" | "low") => {
     switch (priority) {
       case "high":
-        return "bg-[var(--success)]/10 text-[var(--success)] border-[var(--success)]";
+        return "bg-[var(--success)]/10 text-[var(--success-hover)] border-[var(--success)]";
       case "medium":
-        return "bg-[var(--warning)]/10 text-[var(--warning)] border-[var(--warning)]";
+        return "bg-[var(--warning)]/10 text-[var(--warning-hover)] border-[var(--warning)]";
       default:
         return "bg-[var(--muted)] text-[var(--muted-foreground)] border-[var(--border)]";
     }
@@ -489,13 +531,90 @@ export default function AssessmentResults({
     }
   };
 
+  // ---- Derived display data (only used after the !report guard) ----
+  const allDims: any[] = report?.dimensions ?? [];
+  const sortedDimensions = [...allDims].sort((a: any, b: any) => b.score - a.score);
+  const strongestDim = sortedDimensions[0];
+  const priorityDim = sortedDimensions[sortedDimensions.length - 1];
+  const scoreSpread =
+    strongestDim && priorityDim ? strongestDim.score - priorityDim.score : 0;
+  const topKeys = new Set(sortedDimensions.slice(0, 3).map((d: any) => d.key));
+  const focusKeys = new Set(sortedDimensions.slice(-3).map((d: any) => d.key));
+  const focusAreaNames: string[] =
+    report?.focusAreas ?? sortedDimensions.slice(-3).map((d: any) => d.label);
+  const summaryPriorities: string[] =
+    report?.executiveSummary?.priorities ?? focusAreaNames;
+  const discussionPrompts: string[] = (
+    report?.executiveSummary?.discussionPrompts ??
+    report?.reflectionPoints ??
+    []
+  ).slice(0, 3);
+  const summaryHeadline =
+    report?.executiveSummary?.headline ??
+    `${report?.overallBand ?? ""}: Your ${(report?.overallScore ?? 0) >= 70 ? "strengths-led" : (report?.overallScore ?? 0) >= 50 ? "balanced" : "growth-focused"} capability profile`;
+  const highMatchCount =
+    courseRecommendations.filter(r => r.priority === "high").length +
+    psychometricRecommendations.filter(r => r.priority === "high").length +
+    consultingRecommendations.filter(r => r.priority === "high").length;
+  const completedDate = (() => {
+    const raw = report?.createdAt ?? report?.completedAt;
+    const d = raw ? new Date(raw) : new Date();
+    return (isNaN(d.getTime()) ? new Date() : d).toLocaleDateString(undefined, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  })();
+  const dimensionGroups = [
+    {
+      title: "Strengths",
+      blurb: "Scores of 70 and above - lean on these and keep refining them.",
+      items: allDims.filter((d: any) => d.score >= 70),
+      dot: "bg-[var(--success)]",
+      border: "border-l-[var(--success)]",
+    },
+    {
+      title: "Developing",
+      blurb: "Scores from 50 to 69 - solid foundations with room to grow.",
+      items: allDims.filter((d: any) => d.score >= 50 && d.score < 70),
+      dot: "bg-[var(--warning)]",
+      border: "border-l-[var(--warning)]",
+    },
+    {
+      title: "Priority growth",
+      blurb: "Scores below 50 - your highest-impact development areas.",
+      items: allDims.filter((d: any) => d.score < 50),
+      dot: "bg-[var(--danger)]",
+      border: "border-l-[var(--danger)]",
+    },
+  ];
+  const reportTabs = [
+    { id: "report" as const, label: "Report", Icon: BookOpen, count: allDims.length },
+    { id: "courses" as const, label: "Courses", Icon: GraduationCap, count: courseRecommendations.length },
+    { id: "psychometrics" as const, label: "Psychometrics", Icon: Brain, count: psychometricRecommendations.length },
+    { id: "consulting" as const, label: "Consulting", Icon: Users, count: consultingRecommendations.length },
+  ];
+
+  const handleTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    const idx = TAB_ORDER.indexOf(activeTab as (typeof TAB_ORDER)[number]);
+    let next = idx;
+    if (e.key === "ArrowRight") next = (idx + 1) % TAB_ORDER.length;
+    if (e.key === "ArrowLeft") next = (idx - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+    if (e.key === "Home") next = 0;
+    if (e.key === "End") next = TAB_ORDER.length - 1;
+    const id = TAB_ORDER[next];
+    setActiveTab(id);
+    document.getElementById(`report-tab-${id}`)?.focus();
+  };
+
   if (!report) {
     return (
       <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-body">
-        <TransformationNav active="assessment" />
         <main className="container py-20">
           <div
-            className="mx-auto max-w-xl text-center"
+            className="mx-auto max-w-xl rounded-3xl border border-[var(--border)] bg-[var(--card)] p-8 text-center shadow-sm sm:p-10"
             role="status"
             aria-live="polite"
           >
@@ -504,7 +623,7 @@ export default function AssessmentResults({
               size={48}
             />
             <h1 className="text-display text-3xl font-semibold mt-8 text-[var(--foreground)]">
-              Loading your results…
+              Loading your results...
             </h1>
             <p className="mt-5 text-base leading-7 text-[var(--muted-foreground)]">
               Retrieving your personalized assessment report and
@@ -518,223 +637,197 @@ export default function AssessmentResults({
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-body">
-      <TransformationNav active="assessment" />
 
       <main className="container py-8 lg:py-12">
         <div className="mx-auto max-w-6xl">
-          {/* Header */}
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="eyebrow text-[var(--brand)]">
-                Assessment Results — Free Report
-              </p>
-              <h1 className="text-display text-3xl font-semibold mt-2 text-[var(--navy-deep)]">
-                Your Capability Snapshot
-              </h1>
-              <p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">
-                {name} · {email} · Completed {new Date().toLocaleDateString()}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="brand"
-                size="sm"
-                onClick={handleDownloadPdf}
-                disabled={renderPdf.isPending}
-              >
-                {renderPdf.isPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : null}
-                Download PDF
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleSaveToDashboard}
-                disabled={saveReport.isPending}
-              >
-                {saveReport.isPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : null}
-                Save to Dashboard
-              </Button>
-              <Button variant="outline" size="sm" onClick={copyLink}>
-                <ExternalLink size={14} className="mr-2" /> Share Link
-              </Button>
-              <Button
-                variant="brand"
-                size="sm"
-                  onClick={() => {
-                    window.localStorage.removeItem("piq-assessment-draft");
-                    window.localStorage.removeItem("piq-assessment-skip-resume-prompt");
-                    window.sessionStorage.removeItem("piq-assessment-reference");
-                    window.localStorage.removeItem("piq-assessment-paid-reference");
-                    setLocation("/assessment");
-                  }}
-              >
-                <ArrowRight size={14} className="ml-2" /> Retake Assessment
-              </Button>
-            </div>
-          </div>
-
-          <div className="mb-8 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--brand)] mb-2">
-              Share your results
-            </p>
-            <SocialSharing
-              url={shareUrl}
-              title={shareTitle}
-              text={shareMessage}
-              platforms={[
-                "linkedin",
-                "x",
-                "facebook",
-                "instagram",
-                "tiktok",
-                "whatsapp",
-                "copy",
-                "native",
-              ]}
-              className="bg-transparent border-transparent shadow-none"
+          {/* Report hero */}
+          <header className="relative mb-6 overflow-hidden rounded-3xl bg-[var(--navy-deep)] text-white shadow-xl">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-[24px] border-[var(--brand)]/15"
             />
-          </div>
-
-          {/* Progress & Overall Score */}
-          <div className="mb-8 grid gap-6 md:grid-cols-4">
-            <Card className="border-l-2 border-[var(--brand)] bg-[var(--navy-deep)]/5">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="eyebrow text-[var(--brand)]">
-                      Overall Foundation
-                    </p>
-                    <p className="text-display text-4xl font-semibold mt-2 text-[var(--foreground)]">
-                      {report.overallScore}
-                      <span className="text-2xl text-[var(--muted-foreground)]">
-                        {" "}
-                        / 100
-                      </span>
-                    </p>
-                    <p className="mt-2 text-sm font-bold uppercase tracking-[.14em] text-[var(--brand)]">
-                      {report.overallBand}
-                    </p>
-                  </div>
-                  <ProgressRing
-                    value={report.overallScore}
-                    size={80}
-                    strokeWidth={6}
-                    className="text-[var(--brand)]"
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-32 -left-16 h-64 w-64 rounded-full border-[20px] border-white/5"
+            />
+            <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+              <div className="min-w-0">
+                <p className="eyebrow text-[#e8c97a]">
+                  Assessment Results - Free Report
+                </p>
+                <h1 className="text-display mt-3 text-3xl font-semibold sm:text-4xl">
+                  Your Capability Snapshot
+                </h1>
+                <p className="mt-3 text-sm text-white/75">
+                  {[name, email].filter(Boolean).join(" - ")}
+                  {name || email ? " - " : ""}Completed {completedDate}
+                </p>
+                <p className="mt-5 max-w-2xl text-base leading-7 text-white/85">
+                  {summaryHeadline}
+                </p>
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <Button
+                    variant="brand"
+                    onClick={handleDownloadPdf}
+                    disabled={renderPdf.isPending}
                   >
-                    <span className="text-2xl font-bold text-[var(--foreground)]">
-                      {report.overallScore}%
-                    </span>
-                  </ProgressRing>
+                    {renderPdf.isPending ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Download className="mr-2 h-4 w-4" aria-hidden="true" />
+                    )}
+                    Download PDF
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={handleSaveToDashboard}
+                    disabled={saveReport.isPending}
+                    className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                  >
+                    {saveReport.isPending ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Bookmark className="mr-2 h-4 w-4" aria-hidden="true" />
+                    )}
+                    Save to Dashboard
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={copyLink}
+                    className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                  >
+                    <Link2 className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Copy Link
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      window.localStorage.removeItem("piq-assessment-draft");
+                      window.localStorage.removeItem("piq-assessment-skip-resume-prompt");
+                      window.sessionStorage.removeItem("piq-assessment-reference");
+                      window.localStorage.removeItem("piq-assessment-paid-reference");
+                      setLocation("/assessment");
+                    }}
+                    className="text-[var(--brand)] hover:bg-white/10 hover:text-[var(--brand)]"
+                  >
+                    <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Retake Assessment
+                  </Button>
                 </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-6">
-                <p className="eyebrow text-[var(--brand)]">
-                  Dimensions Assessed
-                </p>
-                <p className="text-display text-4xl font-semibold mt-2 text-[var(--foreground)]">
-                  {report.dimensions?.length ?? 10}
-                </p>
-                <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-                  Capability dimensions
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-6">
-                <p className="eyebrow text-[var(--brand)]">Focus Areas</p>
-                <p className="text-display text-4xl font-semibold mt-2 text-[var(--foreground)]">
-                  {report.focusAreas?.length ?? 3}
-                </p>
-                <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-                  Priority development areas
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-6">
-                <p className="eyebrow text-[var(--brand)]">Recommendations</p>
-                <p className="text-display text-4xl font-semibold mt-2 text-[var(--foreground)]">
-                  {courseRecommendations.filter(r => r.priority === "high")
-                    .length +
-                    psychometricRecommendations.filter(
-                      r => r.priority === "high"
-                    ).length +
-                    consultingRecommendations.filter(r => r.priority === "high")
-                      .length}
-                </p>
-                <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+                <div className="mt-5">
+                  <SocialSharing
+                    compact
+                    url={shareUrl}
+                    title={shareTitle}
+                    text={shareMessage}
+                    onShare={handleShare}
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col items-center gap-3 lg:pr-2">
+                <ProgressRing
+                  value={report.overallScore}
+                  size={148}
+                  strokeWidth={9}
+                  className="text-[#e8c97a]"
+                >
+                  <span className="text-display text-4xl font-semibold text-white">
+                    {report.overallScore}
+                  </span>
+                  <span className="text-xs font-bold uppercase tracking-[.14em] text-white/80">
+                    / 100 overall
+                  </span>
+                </ProgressRing>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand)]/50 bg-white/10 px-3 py-1.5 text-xs font-black uppercase tracking-[.14em] text-[var(--brand)]">
+                  <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                  {report.overallBand}
+                </span>
+              </div>
+            </div>
+            <dl className="relative grid grid-cols-2 border-t border-white/15 sm:grid-cols-4 sm:divide-x sm:divide-white/15">
+              <div className="px-6 py-4">
+                <dt className="text-[11px] font-bold uppercase tracking-[.14em] text-white/75">
+                  Dimensions assessed
+                </dt>
+                <dd className="text-display mt-1 text-xl font-semibold">
+                  {allDims.length}
+                </dd>
+              </div>
+              <div className="px-6 py-4">
+                <dt className="text-[11px] font-bold uppercase tracking-[.14em] text-white/75">
+                  Focus areas
+                </dt>
+                <dd className="text-display mt-1 text-xl font-semibold">
+                  {focusAreaNames.length}
+                </dd>
+              </div>
+              <div className="px-6 py-4">
+                <dt className="text-[11px] font-bold uppercase tracking-[.14em] text-white/75">
+                  Strongest dimension
+                </dt>
+                <dd className="mt-1 truncate text-base font-semibold" title={strongestDim?.label}>
+                  {strongestDim?.label ?? "-"}
+                  <span className="text-white/75"> - {strongestDim?.score ?? "-"}/100</span>
+                </dd>
+              </div>
+              <div className="px-6 py-4">
+                <dt className="text-[11px] font-bold uppercase tracking-[.14em] text-white/75">
                   High-priority matches
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+                </dt>
+                <dd className="text-display mt-1 text-xl font-semibold">
+                  {highMatchCount}
+                </dd>
+              </div>
+            </dl>
+          </header>
 
           {/* Tab Navigation */}
-          <div className="mb-8 border-b border-[var(--border)]">
-            <nav
-              className="flex flex-wrap gap-1"
+          <div className="mb-8 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-sm">
+            <div
               role="tablist"
               aria-label="Report sections"
+              onKeyDown={handleTabKeyDown}
+              className="flex gap-1 overflow-x-auto pb-1 sm:overflow-visible sm:pb-0"
             >
-              <button
-                role="tab"
-                aria-selected={activeTab === "report"}
-                onClick={() => setActiveTab("report")}
-                className={cn(
-                  "px-4 py-3 text-sm font-semibold uppercase tracking-[.1em] rounded-t-lg border-b-2 transition-all",
-                  activeTab === "report"
-                    ? "border-[var(--brand)] text-[var(--brand)]"
-                    : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                )}
-              >
-                Assessment Report
-              </button>
-              <button
-                role="tab"
-                aria-selected={activeTab === "courses"}
-                onClick={() => setActiveTab("courses")}
-                className={cn(
-                  "px-4 py-3 text-sm font-semibold uppercase tracking-[.1em] rounded-t-lg border-b-2 transition-all",
-                  activeTab === "courses"
-                    ? "border-[var(--brand)] text-[var(--brand)]"
-                    : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                )}
-              >
-                <GraduationCap size={14} className="inline mr-1" /> Courses
-              </button>
-              <button
-                role="tab"
-                aria-selected={activeTab === "psychometrics"}
-                onClick={() => setActiveTab("psychometrics")}
-                className={cn(
-                  "px-4 py-3 text-sm font-semibold uppercase tracking-[.1em] rounded-t-lg border-b-2 transition-all",
-                  activeTab === "psychometrics"
-                    ? "border-[var(--warning)] text-[var(--warning)]"
-                    : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                )}
-              >
-                <Brain size={14} className="inline mr-1" /> Psychometrics
-              </button>
-              <button
-                role="tab"
-                aria-selected={activeTab === "consulting"}
-                onClick={() => setActiveTab("consulting")}
-                className={cn(
-                  "px-4 py-3 text-sm font-semibold uppercase tracking-[.1em] rounded-t-lg border-b-2 transition-all",
-                  activeTab === "consulting"
-                    ? "border-[var(--danger)] text-[var(--danger)]"
-                    : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                )}
-              >
-                <Users size={14} className="inline mr-1" /> Consulting
-              </button>
-            </nav>
+              {reportTabs.map(tab => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    id={`report-tab-${tab.id}`}
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={`report-panel-${tab.id}`}
+                    aria-label={`${tab.label}, ${tab.count} items`}
+                    tabIndex={isActive ? 0 : -1}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={cn(
+                      "flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--card)]",
+                      isActive
+                        ? "bg-[var(--navy-deep)] text-white shadow"
+                        : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                    )}
+                  >
+                    <tab.Icon className="h-4 w-4" aria-hidden="true" />
+                    {tab.label}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-[11px] font-black",
+                        isActive
+                          ? "bg-[var(--brand)] text-[var(--foreground)]"
+                          : "bg-[var(--muted)] text-[var(--muted-foreground)]"
+                      )}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="hidden px-3 pb-1 pt-1 text-[11px] text-[var(--muted-foreground)] sm:block">
+              Use the left and right arrow keys to move between sections.
+            </p>
           </div>
 
           {/* Tab Content */}
@@ -742,130 +835,216 @@ export default function AssessmentResults({
             <ProgressPageTransition>
             <div
               className="space-y-8"
+              id="report-panel-report"
               role="tabpanel"
-              aria-label="Assessment Report"
+              aria-labelledby="report-tab-report"
             >
               {/* Executive Summary */}
-              <section className="border border-[var(--brand)] bg-[var(--navy-deep)] p-6 text-[var(--background)] sm:p-8">
+              <section
+                aria-labelledby="exec-summary-heading"
+                className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-sm sm:p-8"
+              >
                 <div className="flex items-start justify-between gap-5">
-                  <div>
-                    <p className="eyebrow text-[var(--brand)]">
-                      Executive summary · {name}
+                  <div className="min-w-0">
+                    <p className="eyebrow text-[var(--brand-hover)]">
+                      Executive summary{name ? ` - ${name}` : ""}
                     </p>
-                    <h2 className="text-display text-2xl font-semibold mt-3">
-                      {report.executiveSummary?.headline ??
-                        `${report.overallBand}: Your ${report.overallScore >= 70 ? "strengths-led" : report.overallScore >= 50 ? "balanced" : "growth-focused"} capability profile`}
+                    <h2
+                      id="exec-summary-heading"
+                      className="text-display mt-3 text-2xl font-semibold text-[var(--foreground)]"
+                    >
+                      {summaryHeadline}
                     </h2>
                   </div>
-                  <div className="flex flex-col items-end gap-3">
-                    <BrandLogo context="Assessment report" />
-                    <span className="hidden border border-[var(--brand)]/60 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)] sm:block">
-                      One-page brief
-                    </span>
-                  </div>
+                  <BrandLogo context="Assessment report" />
                 </div>
-                <p className="mt-5 max-w-3xl text-sm leading-7 text-[var(--muted-foreground)]">
+                <p className="mt-5 max-w-3xl text-base leading-7 text-[var(--foreground)]/85">
                   {report.executiveSummary?.overview ??
                     `Your overall score of ${report.overallScore}/100 places you in the ${report.overallBand.toLowerCase()} band. ${report.overallScore >= 70 ? "You demonstrate strong capabilities across most dimensions. Focus on refining your top strengths and sharing them with others." : report.overallScore >= 50 ? "You have a solid foundation with clear areas for growth. Targeted development in your lower-scoring dimensions will yield the highest returns." : "You have significant development opportunities. Prioritize the three focus areas below for maximum impact."}`}
                 </p>
-                <div className="mt-7 grid gap-6 border-t border-[var(--brand)]/30 pt-6 lg:grid-cols-2">
-                  <div>
-                    <p className="eyebrow text-[var(--brand)]">
+                <div className="mt-8 grid gap-4 lg:grid-cols-2">
+                  <div className="rounded-2xl bg-[var(--muted)]/50 p-5">
+                    <h3 className="text-sm font-extrabold uppercase tracking-[.12em] text-[var(--foreground)]">
                       Your top priorities
-                    </p>
-                    <ul className="mt-4 space-y-3 text-sm leading-6 text-[var(--muted-foreground)]">
-                      {(
-                        report.executiveSummary?.priorities ?? report.focusAreas
-                      ).map((priority: string, idx: number) => (
-                        <li
-                          key={priority}
-                          className="border-l border-[var(--brand)] pl-3 relative"
-                        >
-                          <span className="absolute -left-3 top-0 h-5 w-5 rounded-full bg-[var(--brand)] text-[var(--navy-deep)] text-[10px] font-bold flex items-center justify-center">
+                    </h3>
+                    <ol className="mt-4 space-y-3">
+                      {summaryPriorities.map((priority: string, idx: number) => (
+                        <li key={priority} className="flex items-start gap-3">
+                          <span
+                            aria-hidden="true"
+                            className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--navy-deep)] text-[11px] font-black text-white"
+                          >
                             {idx + 1}
                           </span>
-                          {priority}
+                          <span className="text-sm font-semibold leading-6 text-[var(--foreground)]">
+                            {priority}
+                          </span>
                         </li>
                       ))}
-                    </ul>
+                    </ol>
                   </div>
-                  <div>
-                    <p className="eyebrow text-[var(--brand)]">
-                      Coaching conversation starters
-                    </p>
-                    <ul className="mt-4 space-y-3 text-sm leading-6 text-[var(--muted-foreground)]">
-                      {(
-                        report.executiveSummary?.discussionPrompts ??
-                        report.reflectionPoints
-                      )
-                        .slice(0, 3)
-                        .map((prompt: string) => (
-                          <li key={prompt} className="flex gap-2">
-                            <span className="text-[var(--brand)]">→</span>{" "}
-                            {prompt}
+                  {discussionPrompts.length > 0 && (
+                    <div className="rounded-2xl border border-[var(--border)] p-5">
+                      <h3 className="text-sm font-extrabold uppercase tracking-[.12em] text-[var(--foreground)]">
+                        Coaching conversation starters
+                      </h3>
+                      <ul className="mt-4 space-y-3">
+                        {discussionPrompts.map((prompt: string) => (
+                          <li key={prompt} className="flex items-start gap-2.5">
+                            <ArrowRight
+                              className="mt-1 h-4 w-4 shrink-0 text-[var(--brand)]"
+                              aria-hidden="true"
+                            />
+                            <span className="text-sm leading-6 text-[var(--foreground)]/85">
+                              {prompt}
+                            </span>
                           </li>
                         ))}
-                    </ul>
-                  </div>
+                      </ul>
+                    </div>
+                  )}
+                </div>
+                <div className="mt-6 flex flex-wrap gap-2" aria-label="At a glance">
+                  {strongestDim && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--success)] bg-[var(--success)]/10 px-3 py-1.5 text-xs font-bold text-[var(--success)]">
+                      <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                      Strongest: {strongestDim.label} - {strongestDim.score}/100
+                    </span>
+                  )}
+                  {priorityDim && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--danger)] bg-[var(--danger)]/10 px-3 py-1.5 text-xs font-bold text-[var(--danger)]">
+                      <Target className="h-3.5 w-3.5" aria-hidden="true" />
+                      Priority growth: {priorityDim.label} - {priorityDim.score}/100
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--muted)]/50 px-3 py-1.5 text-xs font-bold text-[var(--muted-foreground)]">
+                    <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                    Spread between highest and lowest: {scoreSpread} points
+                  </span>
                 </div>
               </section>
 
-              {/* Score & Dimensions — Executive Dashboard */}
-              <section className="space-y-8">
-                {/* Header with overall score */}
-                <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 pb-6 border-b border-[var(--border)]">
-                  <div>
-                    <p className="eyebrow text-[var(--brand)]">
-                      Capability Profile
-                    </p>
-                    <h2 className="text-display text-3xl font-semibold mt-2 text-[var(--navy-deep)]">
-                      Your dimension scores at a glance
-                    </h2>
-                    <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-                      {report.overallScore}/100 overall · {report.overallBand} ·{" "}
-                      {report.dimensions.length} dimensions assessed
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-4 lg:ml-auto">
-                    <div className="relative w-24 h-24">
-                      <ProgressRing
-                        value={report.overallScore}
-                        size={80}
-                        strokeWidth={6}
-                        className="text-[var(--brand)]"
-                      >
-                        <span className="text-2xl font-bold text-[var(--foreground)]">
-                          {report.overallScore}%
-                        </span>
-                      </ProgressRing>
-                    </div>
-                    <div>
-                      <p className="text-display text-3xl font-bold text-[var(--foreground)]">
-                        {report.overallScore}
-                        <span className="text-xl text-[var(--muted-foreground)]">
-                          /100
-                        </span>
-                      </p>
-                      <p className="text-sm font-bold uppercase tracking-[.14em] text-[var(--brand)]">
-                        {report.overallBand}
-                      </p>
-                    </div>
-                  </div>
+              {/* Score & Dimensions - ranked scores, radar, grouped cards */}
+              <section aria-labelledby="dimension-scores-heading" className="space-y-6">
+                <div className="border-b border-[var(--border)] pb-5">
+                  <p className="eyebrow text-[var(--brand-hover)]">Capability Profile</p>
+                  <h2
+                    id="dimension-scores-heading"
+                    className="text-display mt-2 text-3xl font-semibold text-[var(--foreground)]"
+                  >
+                    Your dimension scores at a glance
+                  </h2>
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted-foreground)]">
+                    Ranked from highest to lowest. Green is a strength (70+),
+                    gold is developing (50-69), and red marks priority growth
+                    areas (below 50).
+                  </p>
                 </div>
 
-                {/* Visual Capability Profile — Branded Charts & Infographic */}
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <Card className="border-[var(--border)] bg-[var(--card)]">
+                <div className="grid gap-4 lg:grid-cols-5">
+                  {/* Ranked scores (primary, screen-reader friendly infographic) */}
+                  <Card className="border-[var(--border)] bg-[var(--card)] lg:col-span-3">
                     <CardHeader className="pb-2">
                       <div className="flex items-center gap-2">
-                        <Compass className="h-4 w-4 text-[var(--brand)]" />
-                        <CardTitle className="text-base text-[var(--navy-deep)]">
+                        <ListOrdered className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" />
+                        <CardTitle className="text-base text-[var(--foreground)]">
+                          Ranked scores
+                        </CardTitle>
+                      </div>
+                      <p className="text-xs text-[var(--muted-foreground)]">
+                        Highest to lowest, with your three focus areas flagged.
+                      </p>
+                    </CardHeader>
+                    <CardContent className="pt-0">
+                      <ol>
+                        {sortedDimensions.map((dimension: any, i: number) => {
+                          const band = scoreBand(dimension.score);
+                          const Icon = DIMENSION_ICONS[dimension.key] ?? Target;
+                          return (
+                            <li
+                              key={dimension.key}
+                              className="flex items-center gap-3 border-b border-[var(--border)] py-3 last:border-b-0"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="w-6 shrink-0 text-center text-sm font-black text-[var(--muted-foreground)]"
+                              >
+                                {i + 1}
+                              </span>
+                              <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--muted)] sm:grid">
+                                <Icon className={cn("h-4 w-4", band.text)} aria-hidden="true" />
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                  <span className="text-sm font-bold text-[var(--foreground)]">
+                                    {dimension.label}
+                                  </span>
+                                  {i === 0 && (
+                                    <span className="rounded-full bg-[var(--brand)] px-2 py-0.5 text-[10px] font-black uppercase tracking-[.1em] text-[var(--foreground)]">
+                                      Strongest
+                                    </span>
+                                  )}
+                                  {focusKeys.has(dimension.key) && (
+                                    <span className="rounded-full border border-[var(--danger)] bg-[var(--danger)]/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-[.1em] text-[var(--danger)]">
+                                      Focus area
+                                    </span>
+                                  )}
+                                </div>
+                                <div
+                                  role="progressbar"
+                                  aria-valuenow={dimension.score}
+                                  aria-valuemin={0}
+                                  aria-valuemax={100}
+                                  aria-label={`${dimension.label}: ${dimension.score} out of 100 (${band.label})`}
+                                  className="mt-1.5 h-2 w-full rounded-full bg-[var(--muted)]"
+                                >
+                                  <div
+                                    className={cn("h-full rounded-full", band.bar)}
+                                    style={{ width: `${dimension.score}%` }}
+                                  />
+                                </div>
+                              </div>
+                              <span
+                                className={cn(
+                                  "hidden shrink-0 rounded-full border px-2 py-1 text-[10px] font-black uppercase tracking-[.1em] md:inline-flex",
+                                  band.pill
+                                )}
+                              >
+                                {band.label}
+                              </span>
+                              <span className="text-display w-16 shrink-0 text-right text-xl font-bold text-[var(--foreground)]">
+                                {dimension.score}
+                                <span className="text-xs font-normal text-[var(--muted-foreground)]">
+                                  /100
+                                </span>
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </CardContent>
+                  </Card>
+
+                  {/* Radar chart */}
+                  <Card className="border-[var(--border)] bg-[var(--card)] lg:col-span-2">
+                    <CardHeader className="pb-2">
+                      <div className="flex items-center gap-2">
+                        <Compass className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" />
+                        <CardTitle className="text-base text-[var(--foreground)]">
                           Capability profile
                         </CardTitle>
                       </div>
+                      <p className="text-xs text-[var(--muted-foreground)]">
+                        The shape shows balance across dimensions - the full
+                        ranked list is alongside it.
+                      </p>
                     </CardHeader>
                     <CardContent className="pt-0">
-                      <div className="h-64 w-full">
+                      <div
+                        className="h-72 w-full"
+                        role="img"
+                        aria-label={`Radar chart of dimension scores. Strongest: ${strongestDim?.label ?? "n/a"} at ${strongestDim?.score ?? "n/a"} out of 100. Lowest: ${priorityDim?.label ?? "n/a"} at ${priorityDim?.score ?? "n/a"} out of 100.`}
+                      >
                         <ResponsiveContainer width="100%" height="100%">
                           <RadarChart
                             data={report.dimensions.map((d: any) => ({
@@ -877,14 +1056,14 @@ export default function AssessmentResults({
                             <PolarAngleAxis
                               dataKey="subject"
                               tick={{
-                                fontSize: 10,
+                                fontSize: 11,
                                 fill: "var(--muted-foreground)",
                               }}
                             />
                             <PolarRadiusAxis
                               domain={[0, 100]}
                               tick={{
-                                fontSize: 9,
+                                fontSize: 10,
                                 fill: "var(--muted-foreground)",
                               }}
                             />
@@ -904,343 +1083,243 @@ export default function AssessmentResults({
                       </div>
                     </CardContent>
                   </Card>
+                </div>
 
-                  <Card className="border-[var(--border)] bg-[var(--card)]">
-                    <CardHeader className="pb-2">
-                      <div className="flex items-center gap-2">
-                        <Target className="h-4 w-4 text-[var(--brand)]" />
-                        <CardTitle className="text-base text-[var(--navy-deep)]">
-                          Dimension scores
-                        </CardTitle>
-                      </div>
-                      <p className="text-xs text-[var(--muted-foreground)]">
-                        Colour shows performance level — green strength, gold
-                        developing, red priority.
+                {/* Dimension detail cards, grouped by band */}
+                {dimensionGroups
+                  .filter(group => group.items.length > 0)
+                  .map(group => (
+                    <div key={group.title}>
+                      <h3 className="flex flex-wrap items-center gap-2 text-base font-extrabold text-[var(--foreground)]">
+                        <span
+                          aria-hidden="true"
+                          className={cn("h-2.5 w-2.5 rounded-full", group.dot)}
+                        />
+                        {group.title}
+                        <span className="text-sm font-semibold text-[var(--muted-foreground)]">
+                          - {group.items.length}{" "}
+                          {group.items.length === 1 ? "dimension" : "dimensions"}
+                        </span>
+                      </h3>
+                      <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+                        {group.blurb}
                       </p>
-                    </CardHeader>
-                    <CardContent className="pt-0">
-                      <div className="h-64 w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <BarChart
-                            data={report.dimensions.map((d: any) => ({
-                              name: d.label.substring(0, 14),
-                              score: d.score,
-                            }))}
-                            margin={{ top: 5, right: 10, left: -20, bottom: 5 }}
-                          >
-                            <CartesianGrid
-                              strokeDasharray="3 3"
-                              stroke="var(--border)"
-                            />
-                            <XAxis
-                              dataKey="name"
-                              tick={{
-                                fontSize: 10,
-                                fill: "var(--muted-foreground)",
-                              }}
-                              interval={0}
-                              angle={-15}
-                              textAnchor="end"
-                              height={50}
-                            />
-                            <YAxis
-                              domain={[0, 100]}
-                              tick={{
-                                fontSize: 10,
-                                fill: "var(--muted-foreground)",
-                              }}
-                            />
-                            <Tooltip
-                              formatter={(value: any) => [`${value}/100`, "Score"]}
-                            />
-                            <Bar
-                              dataKey="score"
-                              radius={[4, 4, 0, 0]}
-                              background={{ fill: "var(--muted)" }}
+                      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {group.items.map((dimension: any) => {
+                          const band = scoreBand(dimension.score);
+                          const Icon = DIMENSION_ICONS[dimension.key] ?? Target;
+                          return (
+                            <Card
+                              key={dimension.key}
+                              className={cn(
+                                "border border-[var(--border)] border-l-4 bg-[var(--card)] transition-shadow hover:shadow-md",
+                                group.border
+                              )}
                             >
-                              {report.dimensions.map((d: any, i: number) => (
-                                <Cell
-                                  key={i}
-                                  fill={
-                                    d.score >= 70
-                                      ? "var(--success)"
-                                      : d.score >= 50
-                                        ? "var(--brand)"
-                                        : "var(--danger)"
-                                  }
-                                />
-                              ))}
-                            </Bar>
-                          </BarChart>
-                        </ResponsiveContainer>
+                              <CardContent className="p-5">
+                                <div className="flex items-start justify-between gap-3">
+                                  <div className="flex items-center gap-3">
+                                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--muted)]">
+                                      <Icon className={cn("h-5 w-5", band.text)} aria-hidden="true" />
+                                    </span>
+                                    <h4 className="text-sm font-extrabold leading-5 text-[var(--foreground)]">
+                                      {dimension.label}
+                                    </h4>
+                                  </div>
+                                  <span className="text-display shrink-0 text-2xl font-bold text-[var(--foreground)]">
+                                    {dimension.score}
+                                    <span className="text-sm font-normal text-[var(--muted-foreground)]">
+                                      /100
+                                    </span>
+                                  </span>
+                                </div>
+                                <div className="mt-3 flex flex-wrap gap-1.5">
+                                  <span
+                                    className={cn(
+                                      "inline-flex rounded-full border px-2 py-0.5 text-[10px] font-black uppercase tracking-[.1em]",
+                                      band.pill
+                                    )}
+                                  >
+                                    {band.label}
+                                  </span>
+                                  {topKeys.has(dimension.key) && (
+                                    <span className="inline-flex rounded-full bg-[var(--brand)] px-2 py-0.5 text-[10px] font-black uppercase tracking-[.1em] text-[var(--foreground)]">
+                                      Top strength
+                                    </span>
+                                  )}
+                                  {focusKeys.has(dimension.key) && (
+                                    <span className="inline-flex rounded-full border border-[var(--danger)] bg-[var(--danger)]/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-[.1em] text-[var(--danger)]">
+                                      Focus area
+                                    </span>
+                                  )}
+                                </div>
+                                <div
+                                  role="progressbar"
+                                  aria-valuenow={dimension.score}
+                                  aria-valuemin={0}
+                                  aria-valuemax={100}
+                                  aria-label={`${dimension.label}: ${dimension.score} out of 100 (${band.label})`}
+                                  className="mt-3 h-2 w-full rounded-full bg-[var(--muted)]"
+                                >
+                                  <div
+                                    className={cn("h-full rounded-full", band.bar)}
+                                    style={{ width: `${dimension.score}%` }}
+                                  />
+                                </div>
+                                {dimension.description && (
+                                  <p className="mt-3 text-[13px] leading-5 text-[var(--muted-foreground)]">
+                                    {dimension.description}
+                                  </p>
+                                )}
+                                <p className="mt-2 text-sm leading-6 text-[var(--foreground)]/85">
+                                  {dimension.readout}
+                                </p>
+                                {typeof dimension.reliability === "number" && (
+                                  <p className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-3 text-[11px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
+                                    <span>Response consistency</span>
+                                    <span
+                                      className={
+                                        dimension.reliability >= 70
+                                          ? "text-[var(--success)]"
+                                          : dimension.reliability >= 40
+                                            ? "text-[var(--warning)]"
+                                            : "text-[var(--danger)]"
+                                      }
+                                    >
+                                      {dimension.reliability}%
+                                    </span>
+                                  </p>
+                                )}
+                              </CardContent>
+                            </Card>
+                          );
+                        })}
                       </div>
-                    </CardContent>
-                  </Card>
-                </div>
-
-                {/* Dimension Grid — Executive Cards */}
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {report.dimensions.map((dimension: any) => (
-                    <Card
-                      key={dimension.key}
-                      className={cn(
-                        "border-[var(--border)] bg-[var(--card)] transition-all hover:shadow-lg hover:border-[var(--brand)]/30",
-                        dimension.score >= 70 &&
-                          "border-l-4 border-l-[var(--success)]",
-                        dimension.score >= 50 &&
-                          dimension.score < 70 &&
-                          "border-l-4 border-l-[var(--warning)]",
-                        dimension.score < 50 &&
-                          "border-l-4 border-l-[var(--danger)]"
-                      )}
-                    >
-                      <CardContent className="p-5">
-                        {/* Score Badge */}
-                        <div className="flex items-center justify-between mb-3">
-                          <span
-                            className={cn(
-                              "inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-[.12em]",
-                              dimension.score >= 70
-                                ? "bg-[var(--success)]/10 text-[var(--success)] border-[var(--success)]"
-                                : dimension.score >= 50
-                                  ? "bg-[var(--warning)]/10 text-[var(--warning)] border-[var(--warning)]"
-                                  : "bg-[var(--danger)]/10 text-[var(--danger)] border-[var(--danger)]"
-                            )}
-                          >
-                            {dimension.score >= 70
-                              ? "Strength"
-                              : dimension.score >= 50
-                                ? "Developing"
-                                : "Priority"}
-                          </span>
-                        </div>
-
-                        {/* Dimension Header */}
-                        <div className="flex items-baseline justify-between gap-3 mb-3">
-                          <h3 className="text-sm font-extrabold text-[var(--foreground)]">
-                            {dimension.label}
-                          </h3>
-                          <span className="text-display text-2xl text-[var(--brand)]">
-                            {dimension.score}
-                          </span>
-                        </div>
-
-                        {/* Progress Bar */}
-                        <div className="w-full h-1 bg-[var(--border)] rounded-full mb-3">
-                          <div
-                            className={cn(
-                              "h-full rounded-full",
-                              dimension.score >= 70 && "bg-[var(--success)]",
-                              dimension.score >= 50 &&
-                                dimension.score < 70 &&
-                                "bg-[var(--warning)]",
-                              dimension.score < 50 && "bg-[var(--danger)]"
-                            )}
-                            style={{ width: `${dimension.score}%` }}
-                          />
-                        </div>
-
-                        {/* Consistency (reliability) */}
-                        <div className="mb-3 flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
-                          <span>Response consistency</span>
-                          <span
-                            className={cn(
-                              dimension.reliability >= 70
-                                ? "text-[var(--success)]"
-                                : dimension.reliability >= 40
-                                  ? "text-[var(--warning)]"
-                                  : "text-[var(--danger)]"
-                            )}
-                          >
-                            {dimension.reliability}%
-                          </span>
-                        </div>
-
-                        {/* Description & Readout */}
-                        <p className="text-xs leading-5 text-[var(--muted-foreground)] mb-3">
-                          {dimension.description}
-                        </p>
-                        <p className="text-sm leading-6 text-[var(--muted-foreground)]">
-                          {dimension.readout}
-                        </p>
-                      </CardContent>
-                    </Card>
+                    </div>
                   ))}
-                </div>
-
-                {/* Quick Stats Row */}
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 pt-4 border-t border-[var(--border)]">
-                  <div className="p-4 rounded-xl bg-[var(--muted)]/30">
-                    <p className="text-[10px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
-                      Highest
-                    </p>
-                    <p className="text-display text-2xl font-bold text-[var(--success)] mt-1">
-                      {
-                        report.dimensions.reduce((a: any, b: any) =>
-                          a.score > b.score ? a : b
-                        ).label
-                      }
-                    </p>
-                    <p className="text-sm text-[var(--muted-foreground)]">
-                      {
-                        report.dimensions.reduce((a: any, b: any) =>
-                          a.score > b.score ? a : b
-                        ).score
-                      }
-                      /100
-                    </p>
-                  </div>
-                  <div className="p-4 rounded-xl bg-[var(--muted)]/30">
-                    <p className="text-[10px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
-                      Priority
-                    </p>
-                    <p className="text-display text-2xl font-bold text-[var(--danger)] mt-1">
-                      {
-                        report.dimensions.reduce((a: any, b: any) =>
-                          a.score < b.score ? a : b
-                        ).label
-                      }
-                    </p>
-                    <p className="text-sm text-[var(--muted-foreground)]">
-                      {
-                        report.dimensions.reduce((a: any, b: any) =>
-                          a.score < b.score ? a : b
-                        ).score
-                      }
-                      /100
-                    </p>
-                  </div>
-                  <div className="p-4 rounded-xl bg-[var(--muted)]/30">
-                    <p className="text-[10px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
-                      Spread
-                    </p>
-                    <p className="text-display text-2xl font-bold text-[var(--brand)] mt-1">
-                      {report.dimensions.reduce((a: any, b: any) =>
-                        a.score > b.score ? a : b
-                      ).score -
-                        report.dimensions.reduce((a: any, b: any) =>
-                          a.score < b.score ? a : b
-                        ).score}
-                    </p>
-                    <p className="text-sm text-[var(--muted-foreground)]">
-                      Point difference
-                    </p>
-                  </div>
-                  <div className="p-4 rounded-xl bg-[var(--muted)]/30">
-                    <p className="text-[10px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
-                      Average
-                    </p>
-                    <p className="text-display text-2xl font-bold text-[var(--brand)] mt-1">
-                      {Math.round(
-                        report.dimensions.reduce(
-                          (sum: number, d: any) => sum + d.score,
-                          0
-                        ) / report.dimensions.length
-                      )}
-                    </p>
-                    <p className="text-sm text-[var(--muted-foreground)]">
-                      Across all dimensions
-                    </p>
-                  </div>
-                </div>
               </section>
 
               {/* Insights & Actions */}
-              <section>
+              <section aria-labelledby="roadmap-heading">
                 <div className="space-y-8">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="eyebrow text-[var(--brand)]">
-                        Development insights
-                      </p>
-                      <h2 className="text-display text-2xl font-semibold mt-3 text-[var(--navy-deep)]">
-                        Your personalized development roadmap
-                      </h2>
-                      <p className="mt-4 text-sm leading-6 text-[var(--muted-foreground)]">
-                        Based on your assessment pattern, these are the
-                        capabilities that will move the needle most.
-                      </p>
-                    </div>
-                    <svg
-                      viewBox="0 0 120 120"
-                      className="h-24 w-24 shrink-0"
-                      role="img"
-                      aria-label="Development compass illustration"
+                  <div>
+                    <p className="eyebrow text-[var(--brand-hover)]">
+                      Development insights
+                    </p>
+                    <h2
+                      id="roadmap-heading"
+                      className="text-display mt-3 text-2xl font-semibold text-[var(--foreground)]"
                     >
-                      <circle
-                        cx="60"
-                        cy="60"
-                        r="52"
-                        fill="var(--bg-elevated)"
-                        stroke="var(--brand)"
-                        strokeWidth="2"
-                      />
-                      <circle
-                        cx="60"
-                        cy="60"
-                        r="40"
-                        fill="none"
-                        stroke="var(--border)"
-                        strokeWidth="1.5"
-                        strokeDasharray="4 4"
-                      />
-                      <path
-                        d="M60 18 L68 60 L60 102 L52 60 Z"
-                        fill="var(--brand)"
-                      />
-                      <path
-                        d="M18 60 L60 52 L102 60 L60 68 Z"
-                        fill="var(--navy-deep)"
-                        opacity="0.85"
-                      />
-                      <circle
-                        cx="60"
-                        cy="60"
-                        r="6"
-                        fill="var(--navy-deep)"
-                        stroke="var(--brand)"
-                        strokeWidth="2"
-                      />
-                    </svg>
+                      Your personalized development roadmap
+                    </h2>
+                    <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--muted-foreground)]">
+                      Based on your assessment pattern, these are the
+                      capabilities that will move the needle most.
+                    </p>
                   </div>
-                  <div className="grid gap-4 md:grid-cols-2">
-                    {report.focusAreas.map((area: string, index: number) => (
-                      <Card
-                        key={index}
-                        className="border-[var(--border)] bg-[var(--card)]"
+
+                  {/* How to use this roadmap - 3-step infographic */}
+                  <ol className="grid gap-3 sm:grid-cols-3" aria-label="How to use your roadmap">
+                    {[
+                      {
+                        Icon: Target,
+                        title: "1 - Focus",
+                        text: "Start with your lowest-scoring capabilities - the focus areas below.",
+                      },
+                      {
+                        Icon: Zap,
+                        title: "2 - Practice",
+                        text: "Build them through courses matched to those areas in the Courses tab.",
+                      },
+                      {
+                        Icon: TrendingUp,
+                        title: "3 - Review",
+                        text: "Retake the assessment later to measure how far you have moved.",
+                      },
+                    ].map(step => (
+                      <li
+                        key={step.title}
+                        className="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
                       >
-                        <CardHeader>
-                          <CardTitle className="text-lg text-[var(--navy-deep)]">
-                            {area}
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <p className="text-sm text-[var(--muted-foreground)]">
-                            Focus on building this capability through deliberate
-                            practice and feedback.
-                          </p>
-                          <div className="mt-4 flex gap-2">
-                            <Link href="/dashboard">
-                              <Button variant="outline" size="sm">
-                                Add to plan
-                              </Button>
-                            </Link>
-                            <Link href="/courses">
-                              <Button variant="ghost" size="sm">
-                                Learn more
-                              </Button>
-                            </Link>
-                          </div>
-                        </CardContent>
-                      </Card>
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--navy-deep)]">
+                          <step.Icon className="h-5 w-5 text-[#e8c97a]" aria-hidden="true" />
+                        </span>
+                        <span>
+                          <span className="block text-sm font-extrabold text-[var(--foreground)]">
+                            {step.title}
+                          </span>
+                          <span className="mt-1 block text-sm leading-6 text-[var(--muted-foreground)]">
+                            {step.text}
+                          </span>
+                        </span>
+                      </li>
                     ))}
+                  </ol>
+
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {focusAreaNames.map((area: string, index: number) => {
+                      const dim = allDims.find((d: any) => d.label === area);
+                      const band = dim ? scoreBand(dim.score) : null;
+                      return (
+                        <Card
+                          key={area}
+                          className="border border-[var(--border)] bg-[var(--card)]"
+                        >
+                          <CardContent className="p-5">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex items-center gap-3">
+                                <span
+                                  aria-hidden="true"
+                                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--danger)]/10 text-sm font-black text-[var(--danger)]"
+                                >
+                                  {index + 1}
+                                </span>
+                                <h3 className="text-base font-extrabold text-[var(--foreground)]">
+                                  {area}
+                                </h3>
+                              </div>
+                              {dim && (
+                                <span
+                                  className={cn(
+                                    "shrink-0 rounded-full border px-2 py-1 text-[11px] font-black",
+                                    band?.pill
+                                  )}
+                                >
+                                  {dim.score}/100
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-3 text-sm leading-6 text-[var(--muted-foreground)]">
+                              Focus on building this capability through deliberate
+                              practice and feedback.
+                            </p>
+                            <div className="mt-4 flex flex-wrap gap-2">
+                              <Button
+                                variant="brand"
+                                size="sm"
+                                onClick={() => setActiveTab("courses")}
+                              >
+                                <GraduationCap className="mr-2 h-4 w-4" aria-hidden="true" />
+                                See matched courses
+                              </Button>
+                              <Link href="/courses">
+                                <Button variant="ghost" size="sm">
+                                  Browse all courses
+                                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                                </Button>
+                              </Link>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
                   </div>
 
                   {/* Recommended courses + roadmap discount */}
                   <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="eyebrow text-[var(--brand)]">Recommended courses</p>
+                        <p className="eyebrow text-[var(--brand-hover)]">Recommended courses</p>
                         <p className="mt-1 text-sm text-[var(--muted-foreground)]">
                           Add courses to My Roadmap to track progress. Enroll in two or more to unlock 10% off each course.
                         </p>
@@ -1259,7 +1338,7 @@ export default function AssessmentResults({
                             key={rec.course.slug}
                             className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4"
                           >
-                            <p className="line-clamp-1 text-sm font-bold text-[var(--navy-deep)]">
+                            <p className="line-clamp-1 text-sm font-bold text-[var(--foreground)]">
                               {rec.course.title}
                             </p>
                             <p className="mt-1 line-clamp-2 text-xs text-[var(--muted-foreground)]">
@@ -1302,14 +1381,15 @@ export default function AssessmentResults({
           {activeTab === "courses" && (
             <div
               className="space-y-8"
+              id="report-panel-courses"
               role="tabpanel"
-              aria-label="Course Recommendations"
+              aria-labelledby="report-tab-courses"
             >
               <div>
-                <p className="eyebrow text-[var(--brand)]">
+                <p className="eyebrow text-[var(--brand-hover)]">
                   Personalized course recommendations
                 </p>
-                <h2 className="text-display text-2xl font-semibold mt-3 text-[var(--navy-deep)]">
+                <h2 className="text-display text-2xl font-semibold mt-3 text-[var(--foreground)]">
                   Courses tailored to your development areas
                 </h2>
                 <p className="mt-4 text-sm leading-6 text-[var(--muted-foreground)]">
@@ -1375,7 +1455,7 @@ export default function AssessmentResults({
                             >
                               {getPriorityLabel(rec.priority)}
                             </span>
-                            <h3 className="mt-2 text-display text-xl font-semibold text-[var(--navy-deep)]">
+                            <h3 className="mt-2 text-display text-xl font-semibold text-[var(--foreground)]">
                               {rec.course.title}
                             </h3>
                           </div>
@@ -1388,9 +1468,30 @@ export default function AssessmentResults({
                         <p className="text-sm leading-6 text-[var(--muted-foreground)]">
                           {rec.reason}
                         </p>
+                        <div className="mt-4">
+                          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[.12em]">
+                            <span className="text-[var(--muted-foreground)]">Match score</span>
+                            <span className="text-[var(--brand-hover)]">
+                              {Math.min(rec.matchScore, 100)}%
+                            </span>
+                          </div>
+                          <div
+                            role="progressbar"
+                            aria-valuenow={Math.min(rec.matchScore, 100)}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-label={`Match score for ${rec.course.title}: ${Math.min(rec.matchScore, 100)} out of 100`}
+                            className="mt-1.5 h-2 w-full rounded-full bg-[var(--muted)]"
+                          >
+                            <div
+                              className="h-full rounded-full bg-[var(--brand)]"
+                              style={{ width: `${Math.min(rec.matchScore, 100)}%` }}
+                            />
+                          </div>
+                        </div>
                         <div className="mt-4 flex items-center justify-between">
                           <span className="text-display text-xl font-bold text-[var(--brand)]">
-                            KES {rec.course.priceKes?.toLocaleString() ?? "—"}
+                            KES {rec.course.priceKes?.toLocaleString() ?? "-"}
                           </span>
                           <Link
                             href={`/courses/${rec.course.slug}`}
@@ -1426,14 +1527,15 @@ export default function AssessmentResults({
           {activeTab === "psychometrics" && (
             <div
               className="space-y-8"
+              id="report-panel-psychometrics"
               role="tabpanel"
-              aria-label="Psychometric Recommendations"
+              aria-labelledby="report-tab-psychometrics"
             >
               <div>
-                <p className="eyebrow text-[var(--warning)]">
+                <p className="eyebrow text-[var(--warning-hover)]">
                   Deeper self-knowledge
                 </p>
-                <h2 className="text-display text-2xl font-semibold mt-3 text-[var(--navy-deep)]">
+                <h2 className="text-display text-2xl font-semibold mt-3 text-[var(--foreground)]">
                   Psychometric assessments for deeper insights
                 </h2>
                 <p className="mt-4 text-sm leading-6 text-[var(--muted-foreground)]">
@@ -1481,7 +1583,7 @@ export default function AssessmentResults({
                             >
                               {getPriorityLabel(rec.priority)}
                             </span>
-                            <h3 className="mt-2 text-display text-lg font-semibold text-[var(--navy-deep)]">
+                            <h3 className="mt-2 text-display text-lg font-semibold text-[var(--foreground)]">
                               {rec.test.title}
                             </h3>
                           </div>
@@ -1509,6 +1611,27 @@ export default function AssessmentResults({
                         <p className="mt-3 text-xs text-[var(--muted-foreground)]">
                           {rec.reason}
                         </p>
+                        <div className="mt-3">
+                          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[.12em]">
+                            <span className="text-[var(--muted-foreground)]">Match</span>
+                            <span className="text-[var(--brand-hover)]">
+                              {Math.min(rec.matchScore, 100)}%
+                            </span>
+                          </div>
+                          <div
+                            role="progressbar"
+                            aria-valuenow={Math.min(rec.matchScore, 100)}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-label={`Match score: ${Math.min(rec.matchScore, 100)} out of 100`}
+                            className="mt-1.5 h-2 w-full rounded-full bg-[var(--muted)]"
+                          >
+                            <div
+                              className="h-full rounded-full bg-[var(--brand)]"
+                              style={{ width: `${Math.min(rec.matchScore, 100)}%` }}
+                            />
+                          </div>
+                        </div>
                         <Link
                           href={`/psychometrics/${rec.test.slug}`}
                           className="mt-4 inline-flex items-center gap-1 text-sm font-bold uppercase tracking-[.1em] text-[var(--brand)] hover:underline"
@@ -1527,14 +1650,15 @@ export default function AssessmentResults({
           {activeTab === "consulting" && (
             <div
               className="space-y-8"
+              id="report-panel-consulting"
               role="tabpanel"
-              aria-label="Consulting Services"
+              aria-labelledby="report-tab-consulting"
             >
               <div>
-                <p className="eyebrow text-[var(--danger)]">
+                <p className="eyebrow text-[var(--danger-hover)]">
                   Personalized support
                 </p>
-                <h2 className="text-display text-2xl font-semibold mt-3 text-[var(--navy-deep)]">
+                <h2 className="text-display text-2xl font-semibold mt-3 text-[var(--foreground)]">
                   Consulting services for accelerated growth
                 </h2>
                 <p className="mt-4 text-sm leading-6 text-[var(--muted-foreground)]">
@@ -1586,7 +1710,7 @@ export default function AssessmentResults({
                               {getPriorityLabel(rec.priority)}
                             </span>
                           </div>
-                          <h3 className="mt-2 text-display text-lg font-semibold text-[var(--navy-deep)]">
+                          <h3 className="mt-2 text-display text-lg font-semibold text-[var(--foreground)]">
                             {rec.service.title}
                           </h3>
                         </CardHeader>
@@ -1606,6 +1730,27 @@ export default function AssessmentResults({
                           <p className="mt-3 text-xs text-[var(--muted-foreground)]">
                             {rec.reason}
                           </p>
+                        <div className="mt-3">
+                          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[.12em]">
+                            <span className="text-[var(--muted-foreground)]">Match</span>
+                            <span className="text-[var(--brand-hover)]">
+                              {Math.min(rec.matchScore, 100)}%
+                            </span>
+                          </div>
+                          <div
+                            role="progressbar"
+                            aria-valuenow={Math.min(rec.matchScore, 100)}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-label={`Match score: ${Math.min(rec.matchScore, 100)} out of 100`}
+                            className="mt-1.5 h-2 w-full rounded-full bg-[var(--muted)]"
+                          >
+                            <div
+                              className="h-full rounded-full bg-[var(--brand)]"
+                              style={{ width: `${Math.min(rec.matchScore, 100)}%` }}
+                            />
+                          </div>
+                        </div>
                           <Button
                             variant={
                               rec.priority === "high" ? "danger" : "outline"
@@ -1632,48 +1777,86 @@ export default function AssessmentResults({
           )}
 
           {/* CTA Footer */}
-          <div className="mt-12 p-8 rounded-2xl bg-[var(--navy-deep)] text-[var(--background)] relative overflow-hidden">
-            <Sparkles
-              className="text-[var(--brand)] absolute top-6 right-6"
-              size={32}
+          <section
+            aria-labelledby="next-steps-heading"
+            className="relative mt-12 overflow-hidden rounded-3xl bg-[var(--navy-deep)] p-6 text-white shadow-xl sm:p-8"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full border-[20px] border-[var(--brand)]/15"
             />
-            <h2 className="text-display text-2xl font-semibold max-w-xl">
-              Ready to accelerate your development?
-            </h2>
-            <p className="mt-4 text-sm leading-6 text-[var(--muted-foreground)] max-w-xl">
-              Turn insights into action with personalized courses, deeper
-              psychometric insights, or 1-on-1 coaching tailored to your
-              assessment results.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/courses">
-                <Button variant="brand" size="lg">
-                  <GraduationCap size={16} className="mr-2" />
-                  Explore Courses
-                </Button>
-              </Link>
-              <Link href="/psychometrics">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="border-[var(--brand)] text-[var(--brand)] hover:bg-[var(--brand)]/10"
+            <div className="relative">
+              <p className="eyebrow text-[#e8c97a]">Your next steps</p>
+              <h2
+                id="next-steps-heading"
+                className="text-display mt-3 max-w-xl text-2xl font-semibold sm:text-3xl"
+              >
+                Ready to accelerate your development?
+              </h2>
+              <p className="mt-4 max-w-xl text-sm leading-6 text-white/75">
+                Turn insights into action with personalized courses, deeper
+                psychometric insights, or 1-on-1 coaching tailored to your
+                assessment results.
+              </p>
+              <div className="mt-7 grid gap-3 sm:grid-cols-3">
+                <Link
+                  href="/courses"
+                  className="group rounded-2xl border border-white/15 bg-white/5 p-5 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
                 >
-                  <Brain size={16} className="mr-2" />
-                  Try Psychometrics
-                </Button>
-              </Link>
-              <Link href="/contact">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="border-[var(--danger)] text-[var(--danger)] hover:bg-[var(--danger)]/10"
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--brand)]/20">
+                    <GraduationCap className="h-5 w-5 text-[#e8c97a]" aria-hidden="true" />
+                  </span>
+                  <span className="mt-4 flex items-center justify-between text-base font-bold">
+                    Explore Courses
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="mt-1 block text-sm leading-6 text-white/80">
+                    Courses matched to your focus areas.
+                  </span>
+                </Link>
+                <Link
+                  href="/psychometrics"
+                  className="group rounded-2xl border border-white/15 bg-white/5 p-5 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
                 >
-                  <Users size={16} className="mr-2" />
-                  Book Consulting
-                </Button>
-              </Link>
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--brand)]/20">
+                    <Brain className="h-5 w-5 text-[#e8c97a]" aria-hidden="true" />
+                  </span>
+                  <span className="mt-4 flex items-center justify-between text-base font-bold">
+                    Try Psychometrics
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="mt-1 block text-sm leading-6 text-white/80">
+                    Deeper insight into personality and potential.
+                  </span>
+                </Link>
+                <Link
+                  href="/contact"
+                  className="group rounded-2xl border border-white/15 bg-white/5 p-5 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+                >
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--brand)]/20">
+                    <Users className="h-5 w-5 text-[#e8c97a]" aria-hidden="true" />
+                  </span>
+                  <span className="mt-4 flex items-center justify-between text-base font-bold">
+                    Book Consulting
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="mt-1 block text-sm leading-6 text-white/80">
+                    Work 1-on-1 with a certified coach.
+                  </span>
+                </Link>
+              </div>
             </div>
-          </div>
+          </section>
+
         </div>
       </main>
     </div>

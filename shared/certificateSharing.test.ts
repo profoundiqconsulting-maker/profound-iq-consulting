@@ -34,7 +34,7 @@ describe("certificate sharing", () => {
       buildCertificateShareUrl("whatsapp", url, "AI for Educators")
     ).toContain(encodeURIComponent(url));
     expect(
-      buildCertificateShareUrl("twitter", url, "AI for Educators")
+      buildCertificateShareUrl("tiktok", url, "AI for Educators")
     ).toContain(encodeURIComponent(url));
   });
 

@@ -1,5 +1,5 @@
 /* Profound IQ — Senior Portal UniPath Roadmap */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { Card } from "@/components/ui/card";
@@ -24,7 +24,11 @@ import {
   ChevronRight,
   Play,
 } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import {
+  getSeniorResumePath,
+  seniorLastMilestoneStorageKey,
+} from "@/lib/seniorResume";
 
 const MILESTONES = [
   {
@@ -48,7 +52,7 @@ const MILESTONES = [
     description:
       "Compatible with any exam system. Compute your KUCCPS cluster points and check programme eligibility.",
     priceKes: 0,
-    route: "/portal/senior/kuccps-calculator",
+    route: "/portal/senior/cluster-points",
     lockedReason: "Complete the Introduction to unlock.",
   },
   {
@@ -108,13 +112,14 @@ const MILESTONES = [
     description:
       "A comprehensive course for senior students and freshers covering university life, leadership, interpersonal skills, mental health, communication, careers, and entrepreneurship. KES 3,999 in 3 installments.",
     priceKes: 3999,
-    route: "/courses/pre-university-mentorship",
+    route: "/portal/senior/mentorship",
     lockedReason: "Complete Reports & Analytics to unlock.",
   },
 ] as const;
 
 export default function UniPathRoadmap() {
   const { user, logout } = useAuth();
+  const [location, navigate] = useLocation();
   const displayName = user?.name || "Student";
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -126,6 +131,30 @@ export default function UniPathRoadmap() {
   const milestoneMap = new Map(
     (milestones.data ?? []).map(m => [m.milestone, m])
   );
+
+  useEffect(() => {
+    if (!user || milestones.isLoading || milestones.isError) return;
+    if (
+      new URLSearchParams(window.location.search).get("view") === "roadmap"
+    ) {
+      return;
+    }
+    const userKey =
+      (user as { openId?: string; id?: string | number }).openId ??
+      (user as { id?: string | number }).id ??
+      user.email ??
+      null;
+    let lastPath: string | null = null;
+    try {
+      lastPath = localStorage.getItem(
+        seniorLastMilestoneStorageKey(userKey ? String(userKey) : null),
+      );
+    } catch {
+      return;
+    }
+    const target = getSeniorResumePath(milestones.data, lastPath);
+    if (target) navigate(target, { replace: true });
+  }, [user, milestones.data, milestones.isLoading, milestones.isError, navigate, location]);
 
   const completedCount = (milestones.data ?? []).filter(
     m => m.status === "completed"
@@ -150,6 +179,18 @@ export default function UniPathRoadmap() {
     MILESTONES.slice(0, id - 1).every(
       m => milestoneMap.get(m.id)?.status === "completed"
     );
+
+  if (
+    user &&
+    milestones.isLoading &&
+    new URLSearchParams(window.location.search).get("view") !== "roadmap"
+  ) {
+    return (
+      <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#c9a34e]" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">

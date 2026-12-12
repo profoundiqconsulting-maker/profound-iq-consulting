@@ -39,16 +39,11 @@ describe("sitewide navigation alignment", () => {
 
   it("keeps public certificate sharing tied to the canonical verification URL", () => {
     expect(verification).toContain("PUBLISHED_SITE_ORIGIN");
-    expect(verification).toContain("copyVerificationUrl");
     expect(verification).toContain("linkedin.com/sharing/share-offsite");
     expect(verification).toContain("facebook.com/sharer/sharer.php");
     expect(verification).toContain("wa.me/?text=");
-    expect(verification).toContain("twitter.com/intent/tweet");
-    expect(verification).toContain("navigator.share");
-    expect(verification).toContain('recordShareEvent("native")');
+    expect(verification).toContain("tiktok.com/share/video");
     expect(verification).toContain("recordCertificateShare");
-    expect(verification).toContain("actions.copied");
-    expect(verification).toContain("nativeShareSupported");
   });
 
   it("registers credential verification routes before the catch-all fallback", () => {

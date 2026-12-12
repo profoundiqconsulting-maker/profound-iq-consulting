@@ -51,6 +51,7 @@ export type HeaderProps = {
   role?: "user" | "staff" | "admin";
   user?: SiteUser;
   showAuthActions?: boolean;
+  hideSignup?: boolean;
   actions?: ReactNode;
   leadingAction?: ReactNode;
 };
@@ -81,6 +82,7 @@ export function Header({
   role,
   user: suppliedUser,
   showAuthActions = true,
+  hideSignup = false,
   actions,
   leadingAction,
 }: HeaderProps) {
@@ -186,11 +188,6 @@ export function Header({
       : userRole === "staff"
         ? "/staff"
         : "/dashboard";
-  const signupReturnTo =
-    typeof window === "undefined"
-      ? location
-      : `${window.location.pathname}${window.location.search}`;
-  const signupHref = `/signup?returnTo=${encodeURIComponent(signupReturnTo)}`;
 
   const searchResults = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -494,20 +491,13 @@ export function Header({
                 {authLoading ? (
                   <div className="h-9 w-9" />
                 ) : !isAuthenticated && showAuthActions ? (
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href="/auth?mode=login"
-                      className="rounded-full px-3 py-2 text-[10px] font-bold uppercase tracking-[.1em] text-[#e1e7f0] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0c967] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101d35]"
-                    >
-                      Sign in
-                    </Link>
-                    <Link
-                      href={signupHref}
-                      className="rounded-full border border-white/45 px-3 py-2 text-[10px] font-bold uppercase tracking-[.1em] text-white transition-colors hover:border-[#c9a34e] hover:text-[#ffe3a3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0c967] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101d35]"
-                    >
-                      Sign up
-                    </Link>
-                  </div>
+                  <Link
+                    href="/auth?mode=login"
+                    aria-label="Sign in"
+                    className="inline-flex min-h-10 items-center rounded-full bg-[#c9a34e] px-5 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#16243d] shadow-sm transition-colors hover:bg-[#ead9ae] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0c967] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101d35]"
+                  >
+                    Sign in
+                  </Link>
                 ) : isAuthenticated ? (
                   <div className="relative">
                     <button
@@ -619,12 +609,6 @@ export function Header({
                     )}
                   </div>
                 ) : null}
-                <Link
-                  href="/contact"
-                  className="site-navigation-action inline-flex min-h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#c9a34e] px-2.5 py-1.5 text-xs font-bold uppercase tracking-[.1em] text-[#16243d] transition-colors hover:bg-[#ead9ae]"
-                >
-                  Start a conversation                   <ArrowUpRight size={12} />
-                </Link>
                 {actions}
               </div>
 

@@ -7,7 +7,6 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { TransformationNav } from "@/components/TransformationNav";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 
@@ -50,7 +49,6 @@ export default function AssessmentVerification() {
 
   return (
     <div className="min-h-screen bg-[#f7f3e8] text-[var(--fg)]">
-      <TransformationNav active="assessment" />
       <main className="container py-12 sm:py-20">
         <div className="mx-auto max-w-3xl">
           <p className="eyebrow text-[var(--brand)]">

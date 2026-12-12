@@ -1,12 +1,13 @@
 /* Profound IQ Consulting — Executive Observatory app shell. Keep the public landing page as the primary route and preserve the light theme provider so semantic tokens stay aligned with the custom global CSS. */
 import { lazy, Suspense, useEffect } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Route, Switch, useLocation } from "wouter";
+import { Redirect, Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { CookieConsent } from "./components/CookieConsent";
 import { WhatsAppSupportWidget } from "./components/WhatsAppSupportWidget";
 import { SeoHead } from "./components/SeoHead";
+import { Footer } from "./components/Footer";
 import { RoleBasedRedirect } from "./components/RoleBasedRedirect";
 import { AdminRouteGuard } from "./components/AdminRouteGuard";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -70,6 +71,7 @@ const Contact = lazy(() => import("./pages/Contact"));
 const Assessment = lazy(() => import("./pages/Assessment"));
 const CareerPath = lazy(() => import("./pages/CareerPath"));
 const Discover = lazy(() => import("./pages/Discover"));
+const Pathways = lazy(() => import("./pages/Pathways"));
 const Psychometrics = lazy(() => import("./pages/Psychometrics"));
 const CourseComparison = lazy(() => import("./pages/CourseComparison"));
 const CoursePaymentSuccess = lazy(() => import("./pages/CoursePaymentSuccess"));
@@ -95,6 +97,8 @@ const NewsletterAction = lazy(() => import("./pages/NewsletterAction"));
 
 const Courses = lazy(() => import("./pages/Courses"));
 const CourseWorkspace = lazy(() => import("./pages/CourseWorkspace"));
+const CourseComplete = lazy(() => import("./pages/CourseComplete"));
+const CourseQuizPage = lazy(() => import("./pages/CourseQuizPage"));
 const StaffDashboard = lazy(() => import("./pages/StaffDashboard"));
 const SavedPathwaysPrint = lazy(() => import("./pages/SavedPathwaysPrint"));
 const UserDashboard = lazy(() => import("./pages/UserDashboard"));
@@ -115,6 +119,12 @@ const MyIllustrations = lazy(() => import("./pages/MyIllustrations"));
 const Settings = lazy(() => import("./pages/Settings"));
 const CommunicationInbox = lazy(() => import("./pages/CommunicationInbox"));
 const AdminApp = lazy(() => import("./pages/admin/AdminApp"));
+
+/** Legacy /riasec URLs redirect to their /careerpath equivalents,
+ * preserving any query string (e.g. ?reference= on reports). */
+function CareerPathRedirect({ to }: { to: string }) {
+  return <Redirect to={`${to}${window.location.search}`} />;
+}
 
 function MySpace() {
   const [, navigate] = useLocation();
@@ -237,8 +247,35 @@ function Router() {
     }
   }, [location, userKey]);
 
+  // Public marketing footer — hidden inside portals/workspaces/admin and
+  // on checkout flows where it would distract from the task.
+  const hideSiteFooter =
+    [
+      "/portal",
+      "/dashboard",
+      "/admin",
+      "/staff",
+      "/settings",
+      // No site footer on learning/assessment journeys: portal, courses,
+      // psychometrics, and CareerPath (incl. legacy /riasec redirects).
+      "/courses",
+      "/psychometrics",
+      "/careerpath",
+      "/riasec",
+    ].some(prefix => location.startsWith(prefix)) ||
+    location.includes("/checkout") ||
+    // No site footer anywhere in the assessment flow (taking the
+    // assessment, paying, and viewing results stay distraction-free).
+    location === "/assessment" ||
+    location.startsWith("/assessment/") ||
+    location === "/assessments" ||
+    location.startsWith("/verify/assessment") ||
+    location === "/careerpath/assessment" ||
+    location === "/riasec/assessment";
+
   return (
-    <Suspense fallback={<RouteLoading />}>
+    <>
+      <Suspense fallback={<RouteLoading />}>
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/about" component={About} />
@@ -263,11 +300,14 @@ function Router() {
         <Route path="/careerpath/assessment" component={CareerPath} />
         <Route path="/careerpath/checkout" component={CareerPath} />
         <Route path="/careerpath/reports" component={CareerPath} />
+        <Route path="/careerpath/certificate" component={CareerPath} />
         <Route path="/discover" component={Discover} />
-        <Route path="/riasec" component={CareerPath} />
-        <Route path="/riasec/assessment" component={CareerPath} />
-        <Route path="/riasec/checkout" component={CareerPath} />
-        <Route path="/riasec/reports" component={CareerPath} />
+        <Route path="/pathways" component={Pathways} />
+        <Route path="/riasec" component={() => <CareerPathRedirect to="/careerpath" />} />
+        <Route path="/riasec/assessment" component={() => <CareerPathRedirect to="/careerpath/assessment" />} />
+        <Route path="/riasec/checkout" component={() => <CareerPathRedirect to="/careerpath/checkout" />} />
+        <Route path="/riasec/reports" component={() => <CareerPathRedirect to="/careerpath/reports" />} />
+        <Route path="/riasec/certificate" component={() => <CareerPathRedirect to="/careerpath/certificate" />} />
         <Route path="/psychometrics" component={Psychometrics} />
         <Route path="/psychometrics/:slug" component={Psychometrics} />
         <Route path="/courses" component={Courses} />
@@ -276,6 +316,8 @@ function Router() {
           path="/courses/payment-success"
           component={CoursePaymentSuccess}
         />
+        <Route path="/courses/:slug/complete" component={CourseComplete} />
+        <Route path="/courses/:slug/quiz" component={CourseQuizPage} />
         <Route path="/courses/:slug" component={CourseWorkspace} />
 
         {/* Portal routes */}
@@ -298,6 +340,10 @@ function Router() {
         />
         <Route
           path="/portal/junior/careerpath/reports"
+          component={CareerPath}
+        />
+        <Route
+          path="/portal/junior/careerpath/certificate"
           component={CareerPath}
         />
         <Route
@@ -359,11 +405,11 @@ function Router() {
         />
         <Route
           path="/portal/tertiary/:rest*"
-          component={() => <PortalDashboard portal="tertiary" />}
+          component={() => <Redirect to="/portal/senior" />}
         />
         <Route
           path="/portal/tertiary"
-          component={() => <PortalDashboard portal="tertiary" />}
+          component={() => <Redirect to="/portal/senior" />}
         />
         <Route
           path="/portal/professional/:rest*"
@@ -463,7 +509,9 @@ function Router() {
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>
-    </Suspense>
+      </Suspense>
+      {!hideSiteFooter && <Footer />}
+    </>
   );
 }
 

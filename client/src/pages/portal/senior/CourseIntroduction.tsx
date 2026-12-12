@@ -279,22 +279,17 @@ export default function CourseIntroduction() {
           <div className="space-y-4">
             {course.modules.map((module, mi) => {
               const IconComponent = MODULE_ICONS[mi] ?? BookOpen;
-              const isFree = mi === 0;
+              const stageForModule = mi < 2 ? 1 : mi < 5 ? 2 : 3;
               return (
                 <Card key={module.id} className="p-5 rounded-xl border border-[#16243d]/10 hover:border-[#c9a34e]/40 transition-colors">
                   <div className="flex items-start gap-4">
-                    <div className={`flex h-12 w-12 items-center justify-center rounded-xl shrink-0 ${isFree ? "bg-[#2d6a4f]/10 text-[#2d6a4f]" : "bg-[#c9a34e]/10 text-[#16243d]"}`}>
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl shrink-0 bg-[#c9a34e]/10 text-[#16243d]">
                       <IconComponent className="h-6 w-6" />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-xs font-semibold text-[#c9a34e] uppercase tracking-wide">Module {mi + 1}</span>
-                        {isFree && (
-                          <Badge variant="secondary" className="text-[9px]">Free</Badge>
-                        )}
-                        {!isFree && (
-                          <Badge variant="outline" className="text-[9px]">Requires payment</Badge>
-                        )}
+                        <Badge variant="outline" className="text-[9px]">Stage {stageForModule}</Badge>
                       </div>
                       <h3 className="font-bold text-lg text-[#16243d] mb-1">{module.title}</h3>
                       <p className="text-sm text-[#4a566a] mb-3">{module.promise}</p>
@@ -326,12 +321,8 @@ export default function CourseIntroduction() {
                             <span className="text-[10px] font-bold text-[#c9a34e] w-6 text-center">{li + 1}</span>
                             <div>
                               <p className="font-medium text-sm text-[#16243d]">{lesson.title}</p>
-                              <p className="text-[10px] text-[#4a566a]">{lesson.durationMinutes} min · {lesson.outcome}</p>
                             </div>
                           </div>
-                          <span className="text-[10px] text-[#4a566a]">
-                            <Clock className="h-3 w-3 inline" /> {lesson.durationMinutes} min
-                          </span>
                         </div>
                       ))}
                     </div>
@@ -356,7 +347,7 @@ export default function CourseIntroduction() {
                   <span className="text-lg font-bold text-[#16243d]">{formatPrice(amount)}</span>
                 </div>
                 <p className="text-xs text-[#4a566a]">
-                  {i === 0 ? "Unlocks Module 1 (Free) & Module 2" : i === 1 ? "Unlocks Modules 3, 4 & 5" : "Unlocks Modules 6 & 7 + Certificate"}
+                  {i === 0 ? "Unlocks Modules 1 & 2" : i === 1 ? "Unlocks Modules 3, 4 & 5" : "Unlocks Modules 6 & 7 + Certificate"}
                 </p>
               </div>
             ))}
@@ -388,7 +379,7 @@ export default function CourseIntroduction() {
           <p className="mt-4 text-sm text-[#4a566a]">
             {isEnrolled
               ? "Your progress will be saved. Pick up where you left off."
-              : "First module is free. Payment required to unlock subsequent modules."}
+              : "Three equal installments unlock Modules 1–2, 3–5, and 6–7 plus the certificate. Account creation, enrollment and checkout happen in one step."}
           </p>
         </div>
 

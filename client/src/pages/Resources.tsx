@@ -242,13 +242,6 @@ export default function Resources() {
                           }
                           title={resource.title}
                           text={resource.description}
-                          platforms={[
-                            "linkedin",
-                            "x",
-                            "facebook",
-                            "whatsapp",
-                            "copy",
-                          ]}
                           className="mt-4"
                         />
                       </article>

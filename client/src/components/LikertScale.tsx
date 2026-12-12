@@ -17,6 +17,8 @@ type LikertScaleProps = {
   onChange: (value: number) => void;
   lowLabel?: string;
   highLabel?: string;
+  /** Hide the in-card question text (e.g. when the page already shows a large question heading). */
+  hideQuestion?: boolean;
   onKeyDown?: (e: React.KeyboardEvent) => void;
 };
 
@@ -37,6 +39,7 @@ export function LikertScale({
   onChange,
   lowLabel = "Not like me",
   highLabel = "Very like me",
+  hideQuestion = false,
   onKeyDown,
 }: LikertScaleProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -104,9 +107,11 @@ export function LikertScale({
             </span>
           )}
 <div className="w-full">
-          <p className="text-base font-semibold text-[var(--foreground)] leading-6">{question}</p>
+          {!hideQuestion && (
+            <p className="text-base font-semibold text-[var(--foreground)] leading-6">{question}</p>
+          )}
           <div
-            className={`mt-5 grid gap-2 sm:max-w-xl ${options.length <= 2 ? "grid-cols-2" : options.length <= 3 ? "grid-cols-3" : options.length <= 4 ? "grid-cols-4" : "grid-cols-5"}`}
+            className={`grid gap-2 sm:max-w-xl ${hideQuestion ? "" : "mt-5"} ${options.length <= 2 ? "grid-cols-2" : options.length <= 3 ? "grid-cols-3" : options.length <= 4 ? "grid-cols-4" : "grid-cols-5"}`}
             role="radiogroup"
             aria-label={question}
           >
@@ -118,7 +123,6 @@ export function LikertScale({
                       key={option.value}
                       data-option-index={optionIndex}
                       tabIndex={isFocused || isSelected ? 0 : -1}
-                      onClick={() => handleClick(optionIndex, option.value)}
                       onKeyDown={e => handleKeyDown(e, optionIndex)}
                       onFocus={() => setFocusedIndex(optionIndex)}
                       onBlur={() => setFocusedIndex(null)}
@@ -133,7 +137,9 @@ export function LikertScale({
                         name={id}
                         value={option.value}
                         checked={isSelected}
-
+                        onChange={() =>
+                          handleClick(optionIndex, option.value)
+                        }
                         className="sr-only"
                         aria-label={`${option.label}${option.description ? `, ${option.description}` : ""}`}
                       />

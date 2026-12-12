@@ -4,8 +4,13 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link, useRoute } from "wouter";
+import { Link, useRoute, useSearchParams } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { ModuleQuiz, type ModuleQuizResult } from "@/components/course/ModuleQuiz";
+import {
+  isAlreadyPaidPaymentError,
+  isAlreadyPaidPaymentResponse,
+} from "@/lib/paymentAlreadyPaid";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -51,12 +56,47 @@ import {
   Flag,
   Layers,
   Bookmark,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  AlignJustify,
+  List,
+  ListOrdered,
+  Quote,
+  Code,
+  Minus,
+  Eraser,
 } from "lucide-react";
+import { useSeniorNextCompletion } from "@/lib/seniorNextCompletion";
 import { getPreUniCourse } from "@shared/preUniversityMentorshipCourse";
+import {
+  completedModuleIndexes,
+  completionPercent,
+  countCompletedLessons,
+} from "@shared/courseProgressIds";
 import type { PreUniCourseLesson, PreUniCourseModule } from "@shared/preUniversityMentorshipCourse";
 import { certificatePngBlob, downloadCertificatePng } from "@/lib/certificatePng";
 import { downloadCertificatePdf } from "@/lib/certificatePdf";
 import { SeniorMilestoneStepper } from "@/components/SeniorMilestoneStepper";
+import { LessonNav } from "@/components/course/LessonNav";
+import {
+  CourseMilestoneStepper,
+  type CourseMilestoneStep,
+} from "@/components/course/CourseMilestoneStepper";
+import {
+  FrameworkPanel,
+  ObjectivesList,
+  QuotePanel,
+  ResponseTasksPanel,
+  RichText,
+  ScenarioExercise,
+  VariedExercise,
+  WorkedChart,
+} from "@/components/course/LessonEnhancements";
+import {
+  MIN_REFLECTION_WORDS,
+  countReflectionWords,
+} from "@/lib/reflectionWords";
 import PaystackInlineModal, { type PaystackInlineProduct } from "@/components/PaystackInlineModal";
 
 const MODULE_ICONS: Record<number, any> = {
@@ -69,7 +109,6 @@ const MODULE_ICONS: Record<number, any> = {
   6: Lightbulb,
 };
 
-type LessonTimerState = { startedAt: number; completedAt?: number };
 type SavedProgress = {
   reflections: Record<string, string>;
   xp: number;
@@ -165,13 +204,18 @@ export default function PreUniMentorship() {
   const [paymentProduct, setPaymentProduct] = useState<PaystackInlineProduct | null>(null);
   const [showModuleSidebar, setShowModuleSidebar] = useState(false);
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
+  const [quizResult, setQuizResult] = useState<ModuleQuizResult | null>(null);
+  const [quizAutoCancelled, setQuizAutoCancelled] = useState(false);
   const reflectionRef = useRef<HTMLDivElement>(null);
   const lastLessonIdRef = useRef<string | null>(null);
   const [editorInitialized, setEditorInitialized] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
-  const [timerSeconds, setTimerSeconds] = useState(0);
-  const [timerStarted, setTimerStarted] = useState(false);
+  const [liveReflection, setLiveReflection] = useState<{
+    lessonId: string;
+    html: string;
+  } | null>(null);
   const hasAutoNavigated = useRef(false);
+  const certificateAutoIssueAttempted = useRef(false);
 
   const course = getPreUniCourse();
   const modules = course?.modules ?? [];
@@ -180,6 +224,33 @@ export default function PreUniMentorship() {
     undefined,
     { enabled: isAuthenticated && !!user, retry: false }
   );
+
+  // Re-render on search-only navigation (prev/next lesson links, stepper
+  // pills) so the lesson selected via ?module=&lesson= actually switches.
+  const [searchParams] = useSearchParams();
+  const stateParams = searchParams;
+  const stateModuleIndex = Math.max(
+    0,
+    Math.min(
+      stateParams.get("module")
+        ? Number.parseInt(stateParams.get("module")!, 10)
+        : (courseState.data?.nextLesson?.moduleIndex ?? 0),
+      Math.max(0, modules.length - 1)
+    )
+  );
+  const stateModule = modules[stateModuleIndex];
+  const stateLessonIndex = stateModule
+    ? Math.max(
+        0,
+        Math.min(
+          stateParams.get("lesson")
+            ? Number.parseInt(stateParams.get("lesson")!, 10)
+            : (courseState.data?.nextLesson?.lessonIndex ?? 0),
+          stateModule.lessons.length - 1
+        )
+      )
+    : 0;
+  const stateLessonId = stateModule?.lessons[stateLessonIndex]?.id ?? null;
 
   const enroll = trpc.preUniMentorship.enroll.useMutation({
     onSuccess: () => {
@@ -190,11 +261,17 @@ export default function PreUniMentorship() {
     },
   });
 
+  const utils = trpc.useUtils();
+  const { completeMilestoneOnNext } = useSeniorNextCompletion();
   const completeLesson = trpc.preUniMentorship.completeLesson.useMutation({
     onSuccess: () => {
       setCelebrationVisible(true);
       setTimeout(() => setCelebrationVisible(false), 1200);
       setViewKey(k => k + 1);
+      // Refresh roadmap analytics/statistics with the new completion.
+      void utils.preUniMentorship.state.invalidate();
+      void utils.course.state.invalidate();
+      void utils.unipath.list.invalidate();
     },
   });
 
@@ -211,6 +288,12 @@ export default function PreUniMentorship() {
 
   const initializePayment = trpc.preUniMentorship.initializePayment.useMutation({
     onSuccess: (data) => {
+      if (isAlreadyPaidPaymentResponse(data)) {
+        setPaymentModalOpen(false);
+        toast.success("Stage already paid — continuing.");
+        setViewKey(k => k + 1);
+        return;
+      }
       if (!data.paid) {
         setPaymentProduct({
           accessCode: data.authorizationUrl ? "" : "",
@@ -224,6 +307,15 @@ export default function PreUniMentorship() {
         });
         setPaymentModalOpen(true);
       }
+    },
+    onError: (err) => {
+      if (isAlreadyPaidPaymentError(err)) {
+        setPaymentModalOpen(false);
+        toast.success("Stage already paid — continuing.");
+        setViewKey(k => k + 1);
+        return;
+      }
+      toast.error(err.message || "Could not initialize payment. Please try again.");
     },
   });
 
@@ -267,7 +359,7 @@ export default function PreUniMentorship() {
 
   // Load reflection draft when lesson changes
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = searchParams;
     const targetLesson = params.get("lesson");
     if (targetLesson) {
       const lesson = modules.flatMap(m => m.lessons).find(l => l.id === targetLesson);
@@ -276,7 +368,7 @@ export default function PreUniMentorship() {
         setReflectionDraft(progress.reflections?.[lesson.id] ?? "");
       }
     }
-  }, [modules]);
+  }, [modules, searchParams]);
 
   // Auto-navigate to next incomplete lesson
   useEffect(() => {
@@ -288,23 +380,38 @@ export default function PreUniMentorship() {
       url.searchParams.set("lesson", lessonIndex.toString());
       window.history.pushState({}, "", url.toString());
       setOpenModuleId(moduleIndex);
-      setActiveSectionIndex(0);
       const progress = readProgress(course?.slug || "");
       setReflectionDraft(progress.reflections?.[lessonId] ?? "");
     }
   }, [courseState.data]);
 
-  // Timer
+  // Resume where the learner last stopped in this lesson: restore the
+  // last reached section whenever the lesson changes.
   useEffect(() => {
-    if (!timerStarted) {
-      setTimerStarted(true);
-      const start = Date.now();
-      const id = setInterval(() => {
-        setTimerSeconds(Math.floor((Date.now() - start) / 1000));
-      }, 1000);
-      return () => clearInterval(id);
-    }
-  }, [timerStarted]);
+    if (!stateLessonId) return;
+    const raw = localStorage.getItem(
+      `piq-preuni-last-section-${stateLessonId}`
+    );
+    const saved = raw ? Number.parseInt(raw, 10) : 0;
+    const sectionCount =
+      stateModule?.lessons[stateLessonIndex]?.sections.length ?? 1;
+    setActiveSectionIndex(
+      Number.isFinite(saved)
+        ? Math.max(0, Math.min(saved, Math.max(0, sectionCount - 1)))
+        : 0
+    );
+  }, [stateLessonId]);
+
+  // Persist the last reached section so it can be restored on return.
+  useEffect(() => {
+    if (!stateLessonId) return;
+    localStorage.setItem(
+      `piq-preuni-last-section-${stateLessonId}`,
+      String(activeSectionIndex)
+    );
+  }, [stateLessonId, activeSectionIndex]);
+
+  // Completion is gated on the reflection word count below.
 
   // Sync reflection editor
   useEffect(() => {
@@ -315,14 +422,11 @@ export default function PreUniMentorship() {
     }
   }, [reflectionDraft]);
 
-  const MAX_REFLECTION_WORDS = 100;
-  const reflectionWordCount = reflectionDraft
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
-  const reflectionOverLimit = reflectionWordCount > MAX_REFLECTION_WORDS;
+  const effectiveReflectionHtml =
+    liveReflection && stateLessonId && liveReflection.lessonId === stateLessonId
+      ? liveReflection.html
+      : reflectionDraft;
+  const reflectionWordCount = countReflectionWords(effectiveReflectionHtml);
 
   const saveReflectionToNotes = (html: string, lessonId: string) => {
     try {
@@ -357,6 +461,12 @@ export default function PreUniMentorship() {
       toast.error("Please enroll first.");
       return;
     }
+    if (reflectionWordCount < MIN_REFLECTION_WORDS) {
+      toast.error(
+        `Write at least ${MIN_REFLECTION_WORDS} words in your reflection before marking this lesson complete (${reflectionWordCount}/${MIN_REFLECTION_WORDS}).`
+      );
+      return;
+    }
     
     await completeLesson.mutateAsync({
       moduleIndex,
@@ -364,6 +474,21 @@ export default function PreUniMentorship() {
       lessonId: lesson.id,
       reflectionSubmitted: reflectionDraft.trim().length > 0,
     });
+
+    // Final outstanding lesson => Milestone 7 complete (roadmap stats).
+    {
+      const serverIds =
+        courseState.data?.progress?.completedLessons ?? [];
+      const counted = countCompletedLessons(
+        serverIds,
+        modules.flatMap(m => m.lessons.map(l => l.id))
+      );
+      const total = modules.reduce((acc, m) => acc + m.lessons.length, 0);
+      const alreadyCounted = serverIds.includes(lesson.id);
+      if (total > 0 && counted + (alreadyCounted ? 0 : 1) >= total) {
+        void completeMilestoneOnNext(7);
+      }
+    }
     
     // Save reflection
     if (reflectionDraft.trim()) {
@@ -372,15 +497,67 @@ export default function PreUniMentorship() {
       writeProgress(course?.slug || "", progress);
     }
     setReflectionDraft("");
-    setActiveSectionIndex(0);
+
+    // Smoothly continue where the learner stopped: advance to the next
+    // lesson, or to the first lesson of the next module when a module is
+    // finished. The section restore effect resumes that lesson at its
+    // last reached section.
+    const currentModule = modules[moduleIndex];
+    const isLastLessonOfModule =
+      currentModule && lessonIndex === currentModule.lessons.length - 1;
+    const quizAlreadyPassed =
+      courseState.data?.progress?.passedQuizModules?.includes(moduleIndex) ??
+      false;
+
+    // Finishing a module's last lesson opens the module quiz on its own
+    // page (?quiz=1) instead of advancing straight to the next module —
+    // unless the quiz was already passed for this module.
+    if (isLastLessonOfModule && !quizAlreadyPassed) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("module", moduleIndex.toString());
+      url.searchParams.set("lesson", lessonIndex.toString());
+      url.searchParams.set("quiz", "1");
+      window.history.pushState({}, "", url.toString());
+      setOpenModuleId(moduleIndex);
+      setQuizResult(null);
+      setQuizAutoCancelled(false);
+      setViewKey(k => k + 1);
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      return;
+    }
+
+    let targetModuleIndex: number | null = null;
+    let targetLessonIndex: number | null = null;
+    if (currentModule && lessonIndex < currentModule.lessons.length - 1) {
+      targetModuleIndex = moduleIndex;
+      targetLessonIndex = lessonIndex + 1;
+    } else if (moduleIndex < modules.length - 1) {
+      targetModuleIndex = moduleIndex + 1;
+      targetLessonIndex = 0;
+    }
+    if (targetModuleIndex !== null && targetLessonIndex !== null) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("module", targetModuleIndex.toString());
+      url.searchParams.set("lesson", targetLessonIndex.toString());
+      url.searchParams.delete("quiz");
+      window.history.pushState({}, "", url.toString());
+      setOpenModuleId(targetModuleIndex);
+      setViewKey(k => k + 1);
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    } else {
+      setActiveSectionIndex(0);
+    }
   };
 
   const handleQuizSubmit = async (moduleIndex: number, answers: Record<string, number>) => {
     if (!courseState.data?.enrolled) {
-      toast.error("Please enroll first.");
-      return;
+      throw new Error("Please enroll first.");
     }
-    await submitQuiz.mutateAsync({ moduleIndex, answers });
+    return submitQuiz.mutateAsync({ moduleIndex, answers });
   };
 
   const handlePaymentInit = async (stage: number) => {
@@ -388,7 +565,11 @@ export default function PreUniMentorship() {
       toast.error("Please enroll first.");
       return;
     }
-    await initializePayment.mutateAsync({ stage });
+    try {
+      await initializePayment.mutateAsync({ stage });
+    } catch {
+      return;
+    }
   };
 
   const handlePaymentVerify = async (reference: string) => {
@@ -428,6 +609,25 @@ export default function PreUniMentorship() {
     }
   }, [courseState.data, authLoading, isAuthenticated]);
 
+  // On successful completion, generate the certificate automatically (once).
+  // It is stored server-side and surfaced in the analytics dashboard.
+  useEffect(() => {
+    if (
+      courseState.data?.allComplete &&
+      courseState.data.enrolled &&
+      !courseState.data.certificate &&
+      !certificateAutoIssueAttempted.current &&
+      !issueCertificate.isPending
+    ) {
+      certificateAutoIssueAttempted.current = true;
+      issueCertificate.mutate(undefined, {
+        onError: () => {
+          certificateAutoIssueAttempted.current = false;
+        },
+      });
+    }
+  }, [courseState.data?.allComplete, courseState.data?.enrolled, courseState.data?.certificate]);
+
   if (authLoading) {
     return (
       <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">
@@ -461,49 +661,8 @@ export default function PreUniMentorship() {
     );
   }
 
-  if (courseState.data?.allComplete) {
-    return (
-      <div className="min-h-screen bg-[var(--bg)]">
-        <main className="container mx-auto px-4 py-12 sm:px-6 max-w-3xl">
-          <Card className="p-8 text-center border-[#2d6a4f] bg-[#2d6a4f]/10">
-            <CheckCircle2 className="h-14 w-14 mx-auto text-[#2d6a4f] mb-4 animate-bounce" />
-            <h2 className="text-2xl font-bold text-[#16243d] mb-2">Certificate Awarded!</h2>
-            <p className="text-[#4a566a] mb-6">
-              Congratulations! You have completed the Pre-University Mentorship Certificate programme.
-            </p>
-            {courseState.data.certificate && (
-              <>
-                <div className="space-y-4 mb-6">
-                  <p className="text-sm text-[#16243d] font-medium">Certificate: {courseState.data.certificate.certificateNumber}</p>
-                  <div className="flex gap-3 justify-center">
-                    <Button
-                      onClick={() => handleDownloadCertificate(courseState.data.certificate!.certificateNumber)}
-                      className="bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e]"
-                    >
-                      <Download className="h-4 w-4 mr-2" /> Download Certificate
-                    </Button>
-                    <Button
-                      onClick={() => handleSaveCertificateToProfile(courseState.data.certificate!.certificateNumber)}
-                      variant="outline"
-                      className="border-[#16243d] text-[#16243d] hover:bg-[#16243d]/10"
-                    >
-                      <Save className="h-4 w-4 mr-2" /> Save to Profile
-                    </Button>
-                  </div>
-                </div>
-              </>
-            )}
-            <Link href="/portal/senior/feedback-evaluation" className="inline-flex items-center gap-2 text-sm font-semibold text-[#16243d] hover:text-[#c9a34e]">
-              Next: Feedback &amp; Evaluation <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Card>
-        </main>
-      </div>
-    );
-  }
-
   // Determine current lesson from URL or state
-  const params = new URLSearchParams(window.location.search);
+  const params = searchParams;
   const urlModule = params.get("module") ? parseInt(params.get("module")!, 10) : (courseState.data?.nextLesson?.moduleIndex ?? 0);
   const urlLesson = params.get("lesson") ? parseInt(params.get("lesson")!, 10) : (courseState.data?.nextLesson?.lessonIndex ?? 0);
   
@@ -516,19 +675,24 @@ export default function PreUniMentorship() {
   // Check if module is unlocked
   const paymentStages = courseState.data?.paymentStages ?? [];
   const progress = courseState.data?.progress ?? { completedLessons: [], completedModules: [], passedQuizModules: [] };
+  const derivedCompletedModules = completedModuleIndexes(
+    progress.completedLessons,
+    modules
+  );
   const isModuleUnlocked = (moduleIndex: number) => {
-    if (moduleIndex === 0) return true; // First module free
     return paymentStages.some(s => s.paymentStatus === "paid" && s.unlockedModule >= moduleIndex);
   };
 
   const isLessonAccessible = (moduleIndex: number, lessonIndex: number) => {
+    const lessonId = modules[moduleIndex]?.lessons[lessonIndex]?.id;
+    if (lessonId && progress.completedLessons.includes(lessonId)) return true;
     if (!isModuleUnlocked(moduleIndex)) return false;
     if (lessonIndex > 0) {
       const prevLesson = modules[moduleIndex]?.lessons[lessonIndex - 1];
       return prevLesson ? progress.completedLessons.includes(prevLesson.id) : false;
     }
     if (moduleIndex > 0) {
-      return progress.completedModules.includes(moduleIndex - 1);
+      return derivedCompletedModules.includes(moduleIndex - 1);
     }
     return true;
   };
@@ -536,15 +700,315 @@ export default function PreUniMentorship() {
   const moduleUnlocked = isModuleUnlocked(currentModuleIndex);
   const lessonAccessible = currentLesson ? isLessonAccessible(currentModuleIndex, currentLessonIndex) : false;
   const lessonComplete = currentLesson ? progress.completedLessons.includes(currentLesson.id) : false;
-  const moduleComplete = currentModule ? progress.completedModules.includes(currentModuleIndex) : false;
+  const moduleComplete = currentModule ? derivedCompletedModules.includes(currentModuleIndex) : false;
   const quizPassed = currentModule ? progress.passedQuizModules.includes(currentModuleIndex) : false;
 
-  const completedLessonsCount = progress.completedLessons.length ?? 0;
+  const prevLessonForNav =
+    currentModule && currentLessonIndex > 0
+      ? currentModule.lessons[currentLessonIndex - 1]
+      : undefined;
+  const nextLessonForNav =
+    currentModule && currentLessonIndex < currentModule.lessons.length - 1
+      ? currentModule.lessons[currentLessonIndex + 1]
+      : undefined;
+  const firstLessonNextModule =
+    currentModuleIndex < modules.length - 1
+      ? modules[currentModuleIndex + 1]?.lessons[0]
+      : undefined;
+  const prevLessonNavItem = prevLessonForNav
+    ? {
+        title: prevLessonForNav.title,
+        href: `/portal/senior/mentorship?module=${currentModuleIndex}&lesson=${currentLessonIndex - 1}`,
+      }
+    : { title: "No previous lesson", locked: true };
+  const goToLesson = (mIdx: number, lIdx: number) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("module", mIdx.toString());
+    url.searchParams.set("lesson", lIdx.toString());
+    url.searchParams.delete("quiz");
+    window.history.pushState({}, "", url.toString());
+    setOpenModuleId(mIdx);
+    setQuizResult(null);
+    setQuizAutoCancelled(false);
+    setViewKey(k => k + 1);
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  };
+  const completeCurrentAndContinue = () => {
+    if (currentLesson) {
+      void handleLessonComplete(
+        currentLesson,
+        currentModuleIndex,
+        currentLessonIndex
+      );
+    }
+  };
+  const nextLessonNavItem =
+    nextLessonForNav &&
+    isLessonAccessible(currentModuleIndex, currentLessonIndex + 1)
+      ? lessonComplete
+        ? {
+            title: nextLessonForNav.title,
+            href: `/portal/senior/mentorship?module=${currentModuleIndex}&lesson=${currentLessonIndex + 1}`,
+          }
+          : {
+              title: nextLessonForNav.title,
+              onClick: completeCurrentAndContinue,
+            }
+      : currentModule &&
+          currentLessonIndex === currentModule.lessons.length - 1 &&
+          !quizPassed
+        ? lessonComplete
+          ? {
+              title: "Module quiz",
+              href: `/portal/senior/mentorship?module=${currentModuleIndex}&lesson=${currentLessonIndex}&quiz=1`,
+            }
+          : {
+              title: "Module quiz",
+              onClick: completeCurrentAndContinue,
+            }
+        : firstLessonNextModule &&
+          isModuleUnlocked(currentModuleIndex + 1)
+        ? lessonComplete
+          ? {
+              title: firstLessonNextModule.title,
+              href: `/portal/senior/mentorship?module=${currentModuleIndex + 1}&lesson=0`,
+            }
+          : {
+              title: firstLessonNextModule.title,
+              onClick: completeCurrentAndContinue,
+            }
+        : { title: "No next lesson", locked: true };
+
+  const completedLessonsCount = countCompletedLessons(
+    progress.completedLessons,
+    modules.flatMap(m => m.lessons.map(l => l.id))
+  );
   const totalLessons = modules.reduce((acc, m) => acc + m.lessons.length, 0);
-  const progressPercent = totalLessons > 0 ? Math.round((completedLessonsCount / totalLessons) * 100) : 0;
+  const progressPercent = completionPercent(completedLessonsCount, totalLessons);
 
   const localProgress = readProgress(course?.slug || "");
   const xp = localProgress.xp + (courseState.data?.enrolled ? completedLessonsCount * XP_PER_LESSON : 0);
+
+  // After a pass on the dedicated quiz page, auto-continue to the next
+  // module unless the learner stays to review. The final module never
+  // auto-navigates onward. Interacting with the quiz pauses the timer;
+  // submitting again re-arms it.
+  useEffect(() => {
+    if (!quizResult?.passed || quizAutoCancelled) return;
+    if (new URL(window.location.href).searchParams.get("quiz") !== "1") return;
+    const timer = window.setTimeout(() => {
+      if (currentModuleIndex < modules.length - 1) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("module", (currentModuleIndex + 1).toString());
+        url.searchParams.set("lesson", "0");
+        url.searchParams.delete("quiz");
+        window.history.pushState({}, "", url.toString());
+        setOpenModuleId(currentModuleIndex + 1);
+        setQuizResult(null);
+        setQuizAutoCancelled(false);
+        setViewKey(k => k + 1);
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+      // Final module: no auto-navigation onward — the learner stays here.
+    }, 4000);
+    return () => window.clearTimeout(timer);
+  }, [quizResult, quizAutoCancelled, currentModuleIndex, modules.length]);
+
+  // Dedicated module-quiz page (?quiz=1) — the quiz never renders below
+  // lesson content; finishing a module's last lesson lands here instead.
+  if (params.get("quiz") === "1" && currentModule) {
+    const lastLessonIndex = currentModule.lessons.length - 1;
+    const backToLessonHref = `/portal/senior/mentorship?module=${currentModuleIndex}&lesson=${lastLessonIndex}`;
+    const nextModuleExists = currentModuleIndex < modules.length - 1;
+    return (
+      <div className="min-h-screen bg-[var(--bg)]">
+        <SeniorMilestoneStepper />
+        <main className="container mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+          <Link
+            href={backToLessonHref}
+            className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.14em] text-[#5d4613] transition-colors hover:text-[#8b5e14]"
+          >
+            <ArrowLeft size={14} aria-hidden="true" /> Back to last lesson
+          </Link>
+
+          <section
+            aria-labelledby="preuni-quiz-heading"
+            className="mt-6 overflow-hidden rounded-3xl bg-[#16243d] p-8 text-[#f7f3e8] shadow-xl sm:p-10"
+          >
+            <div className="flex flex-wrap items-center gap-4">
+              <span
+                aria-hidden="true"
+                className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-[#c9a34e]"
+              >
+                <Brain size={30} className="text-[#16243d]" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#e8c97a]">
+                  Module {currentModuleIndex + 1} of {modules.length} · Quiz
+                </p>
+                <h1 id="preuni-quiz-heading" className="display mt-1 text-3xl sm:text-4xl">
+                  {currentModule.title}
+                </h1>
+              </div>
+            </div>
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-[#d7deea]">
+              {currentModule.quiz.length} questions on this module. Pass mark
+              50% — your score is saved to your dashboard and roadmap
+              analytics.
+            </p>
+          </section>
+
+          {!moduleComplete ? (
+            <section
+              aria-labelledby="preuni-quiz-lessons-heading"
+              className="mt-8 rounded-3xl border border-[#16243d]/15 bg-white/70 p-8 text-center shadow-xl"
+            >
+              <h2 id="preuni-quiz-lessons-heading" className="display text-2xl text-[#16243d]">
+                Finish the module lessons first
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#4a566a]">
+                Complete every lesson in this module, then come back here for
+                its quiz.
+              </p>
+              <Link
+                href={backToLessonHref}
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#c9a34e] px-6 py-3.5 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] transition hover:bg-[#b2701e]"
+              >
+                Back to the last lesson <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </section>
+          ) : (
+            <>
+              <div
+                className="mt-8"
+                onPointerDownCapture={() => {
+                  if (quizResult?.passed) setQuizAutoCancelled(true);
+                }}
+              >
+                <ModuleQuiz
+                  questions={currentModule.quiz}
+                  passMark={50}
+                  onSubmit={async answers => {
+                    const outcome = await handleQuizSubmit(currentModuleIndex, answers);
+                    setQuizAutoCancelled(false);
+                    setQuizResult(outcome);
+                    return outcome;
+                  }}
+                  isSubmitting={submitQuiz.isPending}
+                />
+              </div>
+              {quizResult?.passed && (
+                <section
+                  aria-label="After the quiz"
+                  className="mt-6 rounded-3xl bg-[#16243d] px-6 py-5"
+                >
+                  <p className="text-sm font-bold text-[#f7f3e8]">
+                    {nextModuleExists
+                      ? `Module ${currentModuleIndex + 1} quiz passed at ${quizResult.score}% — nicely done.`
+                      : `Final module quiz passed at ${quizResult.score}% — nicely done!`}
+                  </p>
+                  {nextModuleExists ? (
+                    <p className="mt-1 text-sm text-[#d7deea]" aria-live="polite">
+                      {quizAutoCancelled
+                        ? "Auto-continue is paused — use the button when you're ready to move on."
+                        : `Taking you to Module ${currentModuleIndex + 2} in a few seconds…`}
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-sm text-[#d7deea]">
+                      That was the final module — every lesson and quiz is complete.
+                    </p>
+                  )}
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    {nextModuleExists ? (
+                      <>
+                        <Link
+                          href={`/portal/senior/mentorship?module=${currentModuleIndex + 1}&lesson=0`}
+                          className="inline-flex items-center gap-2 rounded-xl bg-[#c9a34e] px-6 py-3.5 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] transition hover:bg-[#b2701e]"
+                        >
+                          Continue to Module {currentModuleIndex + 2}{" "}
+                          <ArrowRight size={14} aria-hidden="true" />
+                        </Link>
+                        {quizAutoCancelled ? (
+                          <button
+                            type="button"
+                            onClick={() => setQuizAutoCancelled(false)}
+                            className="inline-flex items-center gap-2 rounded-xl border border-white/40 px-5 py-3.5 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8] transition hover:bg-white/10"
+                          >
+                            Resume auto-continue
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setQuizAutoCancelled(true)}
+                            className="inline-flex items-center gap-2 rounded-xl border border-white/40 px-5 py-3.5 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8] transition hover:bg-white/10"
+                          >
+                            Stay and review
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <Link
+                          href={backToLessonHref}
+                          className="inline-flex items-center gap-2 rounded-xl bg-[#c9a34e] px-6 py-3.5 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] transition hover:bg-[#b2701e]"
+                        >
+                          <ArrowLeft size={14} aria-hidden="true" /> Back to last lesson
+                        </Link>
+                        <Link
+                          href="/portal/senior/analytics"
+                          className="inline-flex items-center gap-2 rounded-xl border border-white/40 px-5 py-3.5 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8] transition hover:bg-white/10"
+                        >
+                          Analytics dashboard <ArrowRight size={14} aria-hidden="true" />
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                </section>
+              )}
+              {quizResult && !quizResult.passed && (
+                <section
+                  aria-label="After the quiz"
+                  className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#16243d]/15 bg-[#fffaf0] px-6 py-5"
+                >
+                  <p className="text-sm text-[#4a566a]">
+                    <span className="font-bold text-[#16243d]">Not passed yet.</span>{" "}
+                    Revisit the lessons, then retake — your best score counts.
+                  </p>
+                  <Link
+                    href={backToLessonHref}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#16243d] px-6 py-3.5 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8] transition hover:bg-[#243c60]"
+                  >
+                    Back to last lesson <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                </section>
+              )}
+              <nav
+                aria-label="Quiz navigation"
+                className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#16243d]/10 pt-6"
+              >
+                <Link
+                  href={backToLessonHref}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/25 bg-white px-5 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] transition hover:border-[#c9a34e]"
+                >
+                  <ArrowLeft size={14} aria-hidden="true" /> Back to last lesson
+                </Link>
+                <Link
+                  href="/portal/senior/analytics"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#16243d] px-5 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8] transition hover:bg-[#243c60]"
+                >
+                  Analytics dashboard <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              </nav>
+            </>
+          )}
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
@@ -598,6 +1062,50 @@ export default function PreUniMentorship() {
             <span>{progress.completedModules.length ?? 0} / {modules.length} modules</span>
           </div>
         </div>
+
+        {courseState.data?.allComplete && (
+          <Card className="mb-6 p-6 border-[#2d6a4f] bg-[#2d6a4f]/10">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="h-8 w-8 shrink-0 text-[#2d6a4f]" aria-hidden="true" />
+                <div>
+                  <h2 className="text-lg font-bold text-[#16243d]">Certificate Awarded!</h2>
+                  <p className="mt-1 text-sm text-[#4a566a]">
+                    You have completed the Pre-University Mentorship Certificate
+                    programme. You can revisit any module or lesson below.
+                  </p>
+                  {courseState.data.certificate && (
+                    <p className="mt-1 text-sm font-medium text-[#16243d]">
+                      Certificate: {courseState.data.certificate.certificateNumber}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {courseState.data.certificate && (
+                  <>
+                    <Button
+                      onClick={() => handleDownloadCertificate(courseState.data.certificate!.certificateNumber)}
+                      className="bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e]"
+                    >
+                      <Download className="h-4 w-4 mr-2" /> Download Certificate
+                    </Button>
+                    <Button
+                      onClick={() => handleSaveCertificateToProfile(courseState.data.certificate!.certificateNumber)}
+                      variant="outline"
+                      className="border-[#16243d] text-[#16243d] hover:bg-[#16243d]/10"
+                    >
+                      <Save className="h-4 w-4 mr-2" /> Save to Profile
+                    </Button>
+                  </>
+                )}
+                <Link href="/courses/pre-university-mentorship?workspace=1" className="inline-flex items-center gap-2 rounded-xl bg-[#16243d] px-5 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8] transition hover:bg-[#243c60]">
+                  <ArrowLeft className="h-4 w-4" /> Course overview
+                </Link>
+              </div>
+            </div>
+          </Card>
+        )}
 
         <div className="grid gap-6 lg:grid-cols-4">
           {/* Module Sidebar */}
@@ -731,6 +1239,32 @@ export default function PreUniMentorship() {
                   </div>
                 </Card>
 
+                <CourseMilestoneStepper
+                  className="mb-6"
+                  activeIndex={currentModuleIndex}
+                  ariaLabel="Course modules roadmap"
+                  steps={modules.map((m, i): CourseMilestoneStep => {
+                    const done = progress.completedModules.includes(i);
+                    const unlocked = isModuleUnlocked(i);
+                    return {
+                      id: m.id,
+                      label: `Module ${i + 1}`,
+                      title: m.title,
+                      href: `/portal/senior/mentorship?module=${i}&lesson=0`,
+                      status: done
+                        ? "completed"
+                        : i === currentModuleIndex
+                          ? "current"
+                          : unlocked
+                            ? "available"
+                            : "locked",
+                      lockedReason: unlocked
+                        ? undefined
+                        : "Complete the payment stage to unlock this module",
+                    };
+                  })}
+                />
+
                 {/* Lesson Player */}
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -740,7 +1274,7 @@ export default function PreUniMentorship() {
                     exit={{ opacity: 0, y: -20 }}
                     transition={{ duration: 0.3 }}
                     id={currentLesson.id}
-                    className="rounded-3xl border border-[#16243d]/15 bg-[var(--card)] p-8 shadow-xl"
+                    className="rounded-3xl border border-[#16243d]/15 bg-[var(--card)] p-5 shadow-xl sm:p-8"
                   >
                     <AnimatePresence>
                       {celebrationVisible && (
@@ -762,9 +1296,6 @@ export default function PreUniMentorship() {
                     <div className="flex items-start justify-between gap-4 mb-6">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-[#c9a34e]/40 bg-[#fffaf0] text-[10px] font-black uppercase tracking-[.1em] text-[#c9a34e]">
-                            {currentLesson.durationMinutes} min
-                          </span>
                           <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-black ${
                             lessonComplete ? "border-[#c9a34e] bg-[#ead9ae]/40 text-[#8b5e14]" : "border-[#16243d]/20 text-[#4a566a]"
                           }`}>
@@ -775,10 +1306,6 @@ export default function PreUniMentorship() {
                         <h1 className="display text-3xl tracking-[-.04em] text-[#16243d]">{currentLesson.title}</h1>
                         <p className="mt-3 text-base leading-7 text-[#4a566a]">{currentLesson.summary}</p>
                         <div className="mt-4 flex items-center gap-4 text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613]">
-                          <span className="flex items-center gap-1">
-                            <Target className="h-4 w-4 text-[#c9a34e]" />
-                            Outcome: {currentLesson.outcome}
-                          </span>
                           <span className="flex items-center gap-1 opacity-50">
                             <GraduationCap className="h-4 w-4 text-[#c9a34e]" />
                             Lesson {currentLessonIndex + 1} of {currentModule?.lessons.length}
@@ -797,15 +1324,21 @@ export default function PreUniMentorship() {
                         </div>
                       </div>
                       <div className="flex items-end gap-3">
-                        {!lessonComplete && !reflectionDraft.trim() && (
-                          <button disabled className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/20 px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#4a566a] cursor-not-allowed opacity-60">
-                            <Lock className="h-4 w-4 text-[#4a566a]" /> Reflection required
+                        {!lessonComplete && reflectionWordCount < MIN_REFLECTION_WORDS && (
+                          <button
+                            type="button"
+                            disabled
+                            aria-label={`Mark complete available after ${MIN_REFLECTION_WORDS} words in the reflection (${reflectionWordCount} of ${MIN_REFLECTION_WORDS} words entered)`}
+                            className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/20 px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#4a566a] cursor-not-allowed opacity-60"
+                          >
+                            <Lock className="h-4 w-4 text-[#4a566a]" /> {reflectionWordCount}/{MIN_REFLECTION_WORDS} words required
                           </button>
                         )}
-                        {!lessonComplete && reflectionDraft.trim() && (
+                        {!lessonComplete && reflectionWordCount >= MIN_REFLECTION_WORDS && (
                           <button
                             onClick={() => handleLessonComplete(currentLesson, currentModuleIndex, currentLessonIndex)}
                             disabled={completeLesson.isPending || !lessonAccessible}
+                            aria-label="Mark as complete"
                             className="inline-flex items-center gap-2 rounded-xl border border-[#c9a34e] bg-[#c9a34e] px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] shadow-lg transition-all hover:shadow-xl hover:bg-[#b2701e] active:scale-95 disabled:opacity-60"
                           >
                             <CheckCircle2 className="h-4 w-4" /> Mark complete
@@ -823,17 +1356,12 @@ export default function PreUniMentorship() {
                     <div className="mt-8">
                       <h2 className="display text-2xl tracking-[-.03em] text-[#16243d] mb-6">Lesson Content</h2>
 
-                      <div className="mb-6">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={activeSectionIndex === 0}
-                          onClick={() => setActiveSectionIndex(prev => Math.max(0, prev - 1))}
-                          className="border-[#16243d]/20 text-[#5d4613] hover:border-[var(--brand)]"
-                        >
-                          <ChevronLeft className="h-4 w-4 mr-1" /> Previous Section
-                        </Button>
-                      </div>
+                      {(activeSectionIndex === 0 ||
+                        activeSectionIndex ===
+                          currentLesson.sections.length - 1) &&
+                        currentLesson.sections.length > 0 && (
+                          <ObjectivesList objectives={currentLesson.objectives} />
+                        )}
 
                       {currentLesson.sections.length > 0 && (
                         <motion.div
@@ -842,17 +1370,23 @@ export default function PreUniMentorship() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -10 }}
                           transition={{ duration: 0.3 }}
-                          className="rounded-2xl border border-[#16243d]/15 bg-white/50 p-8 shadow-sm mb-6"
+                          className="rounded-2xl border border-[#16243d]/15 bg-white/50 p-5 shadow-sm mb-6 sm:p-8"
                         >
                           <div className="flex items-start justify-between gap-4 mb-4">
                             <div>
-                              <h3 className="text-xs font-black uppercase tracking-[.16em] text-[#c9a34e]">
-                                Section {activeSectionIndex + 1}: {currentLesson.sections[activeSectionIndex].heading}
+                              <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#8b5e14]">
+                                Section {activeSectionIndex + 1} of {currentLesson.sections.length}
+                              </p>
+                              <h3 className="display mt-1.5 text-2xl leading-tight tracking-[-.02em] text-[#16243d] sm:text-[28px]">
+                                {currentLesson.sections[activeSectionIndex].heading}
                               </h3>
-                              {!isSpecialSection(currentLesson.sections[activeSectionIndex].heading) && (
-                                <p className="mt-3 text-sm leading-7 text-[#16243d]">
-                                  {currentLesson.sections[activeSectionIndex].body}
-                                </p>
+                              <div aria-hidden="true" className="mt-3 h-1 w-14 rounded-full bg-[#c9a34e]" />
+                              {!isSpecialSection(currentLesson.sections[activeSectionIndex].heading) && !(currentLesson.sections[activeSectionIndex].heading === "Scenario Application" && currentLesson.simulation) && (
+                                <RichText
+                                  dropCap
+                                  text={currentLesson.sections[activeSectionIndex].body}
+                                  className="mt-4 text-[15px] leading-8 text-[#16243d]"
+                                />
                               )}
                             </div>
                           </div>
@@ -860,9 +1394,32 @@ export default function PreUniMentorship() {
                             <div className="mt-4 rounded-2xl border border-[#c9a34e]/30 bg-[#fffaf0] p-5">
                               <div className="flex items-start gap-3">
                                 <Bookmark className="h-5 w-5 text-[#c9a34e] shrink-0" />
-                                <p className="text-sm leading-7 text-[#c9a34e]">{currentLesson.sections[activeSectionIndex].callout}</p>
+                                <RichText
+                                  text={currentLesson.sections[activeSectionIndex].callout}
+                                  className="text-[15px] font-semibold leading-8 text-[#5d4613]"
+                                />
                               </div>
                             </div>
+                          )}
+
+                          {/* Enhanced learning panels, rendered inside the section they enrich */}
+                          {currentLesson.sections[activeSectionIndex].heading === "Core Concept" && (
+                            <QuotePanel quote={currentLesson.quote} />
+                          )}
+                          {currentLesson.sections[activeSectionIndex].heading === "How It Works in Practice" && (
+                            <FrameworkPanel framework={currentLesson.framework} />
+                          )}
+                          {currentLesson.sections[activeSectionIndex].heading === "Practice Experiment" && (
+                            <>
+                              <VariedExercise exercise={currentLesson.exercise} lessonId={currentLesson.id} />
+                              <ResponseTasksPanel
+                                tasks={currentLesson.responseTasks}
+                                storageKey={`piq-preuni-tasks-${currentLesson.id}`}
+                              />
+                            </>
+                          )}
+                          {currentLesson.sections[activeSectionIndex].heading === "Scenario Application" && currentLesson.simulation && (
+                            <ScenarioExercise simulation={currentLesson.simulation} lessonId={currentLesson.id} />
                           )}
 
                           {/* Special Sections */}
@@ -872,8 +1429,12 @@ export default function PreUniMentorship() {
                                 <Zap className="h-5 w-5 text-[#c9a34e] shrink-0" />
                                 <h4 className="text-sm font-black uppercase tracking-[.14em] text-[#5d4613]">Deep Dive</h4>
                               </div>
-                              <p className="text-sm leading-7 text-[#16243d]">{currentLesson.deepDive}</p>
+                              <RichText text={currentLesson.deepDive} className="text-[15px] leading-8 text-[#16243d]" />
                             </motion.div>
+                          )}
+
+                          {currentLesson.sections[activeSectionIndex].heading === "Deep Dive" && (
+                            <WorkedChart chart={currentLesson.chart} />
                           )}
 
                           {currentLesson.sections[activeSectionIndex].heading === "Worked Example" && currentLesson.example && (
@@ -882,15 +1443,15 @@ export default function PreUniMentorship() {
                               <div className="grid gap-4 sm:grid-cols-3">
                                 <div className="rounded-2xl border border-[#c9a34e]/30 bg-[#fffaf0] p-5">
                                   <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#c9a34e]">Context</p>
-                                  <p className="mt-2 text-sm leading-7 text-[#16243d]">{currentLesson.example.context}</p>
+                                  <RichText text={currentLesson.example.context} className="mt-2 text-[15px] leading-8 text-[#16243d]" />
                                 </div>
                                 <div className="rounded-2xl border border-[#c9a34e]/30 bg-[#fffaf0] p-5">
                                   <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#c9a34e]">Move</p>
-                                  <p className="mt-2 text-sm leading-7 text-[#16243d]">{currentLesson.example.move}</p>
+                                  <RichText text={currentLesson.example.move} className="mt-2 text-[15px] leading-8 text-[#16243d]" />
                                 </div>
                                 <div className="rounded-2xl border border-[#c9a34e]/30 bg-[#fffaf0] p-5">
                                   <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#c9a34e]">Result</p>
-                                  <p className="mt-2 text-sm leading-7 text-[#16243d]">{currentLesson.example.result}</p>
+                                  <RichText text={currentLesson.example.result} className="mt-2 text-[15px] leading-8 text-[#16243d]" />
                                  </div>
                                </div>
                              </motion.div>
@@ -899,7 +1460,7 @@ export default function PreUniMentorship() {
                            {currentLesson.sections[activeSectionIndex].heading === "Key Takeaway" && currentLesson.keyTakeaway && (
                             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 0.4 }} className="mt-6 rounded-3xl border-l-4 border-[#c9a34e] bg-[#ead9ae]/20 p-7 shadow-sm">
                               <h4 className="display mb-3 text-lg text-[#c9a34e]">Key Takeaway</h4>
-                              <p className="text-sm leading-7 text-[#16243d] italic">{currentLesson.keyTakeaway}</p>
+                              <RichText text={currentLesson.keyTakeaway} className="display text-lg italic leading-8 text-[#16243d]" />
                             </motion.div>
                           )}
 
@@ -909,7 +1470,7 @@ export default function PreUniMentorship() {
                                 <Star className="h-5 w-5 text-[#c9a34e] shrink-0" />
                                 <div>
                                   <h4 className="display text-lg text-[#c9a34e]">Reflection — required to complete</h4>
-                                  <p className="mt-1 text-sm leading-6 text-[#4a566a]">{currentLesson.reflectionPrompt}</p>
+                                  <RichText text={currentLesson.reflectionPrompt} className="mt-1 text-sm leading-6 text-[#4a566a]" />
                                 </div>
                               </div>
                               <div className="mt-4 rounded-2xl border border-[#c9a34e]/30 bg-white p-5 relative">
@@ -923,32 +1484,43 @@ export default function PreUniMentorship() {
                                   </div>
                                   <div className="px-1 h-4 border-[#16243d]/20" />
                                   <div className="flex items-center gap-1 px-1 py-1 rounded-lg border border-[#16243d]/15 bg-[#16243d]/5">
-                                    <button onMouseDown={e => { e.preventDefault(); formatText("justifyLeft"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Align left" aria-label="Align left"><span className="text-[10px]">≡</span></button>
-                                    <button onMouseDown={e => { e.preventDefault(); formatText("justifyCenter"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Align center" aria-label="Align center"><span className="text-[10px]">≡</span></button>
-                                    <button onMouseDown={e => { e.preventDefault(); formatText("justifyRight"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Align right" aria-label="Align right"><span className="text-[10px]">≡</span></button>
-                                    <button onMouseDown={e => { e.preventDefault(); formatText("justifyFull"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Justify" aria-label="Justify"><span className="text-[10px]">≡</span></button>
+                                    <button onMouseDown={e => { e.preventDefault(); formatText("justifyLeft"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Align left" aria-label="Align left"><AlignLeft className="h-4 w-4" /></button>
+                                    <button onMouseDown={e => { e.preventDefault(); formatText("justifyCenter"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Align center" aria-label="Align center"><AlignCenter className="h-4 w-4" /></button>
+                                    <button onMouseDown={e => { e.preventDefault(); formatText("justifyRight"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Align right" aria-label="Align right"><AlignRight className="h-4 w-4" /></button>
+                                    <button onMouseDown={e => { e.preventDefault(); formatText("justifyFull"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Justify" aria-label="Justify"><AlignJustify className="h-4 w-4" /></button>
                                   </div>
                                   <div className="px-1 h-4 border-[#16243d]/20" />
                                   <div className="flex items-center gap-1 px-1 py-1 rounded-lg border border-[#16243d]/15 bg-[#16243d]/5">
-                                    <button onMouseDown={e => { e.preventDefault(); formatText("insertUnorderedList"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Bullet list" aria-label="Bullet list"><span className="font-mono text-[10px]">•</span></button>
-                                    <button onMouseDown={e => { e.preventDefault(); formatText("insertOrderedList"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Numbered list" aria-label="Numbered list"><span className="font-mono text-[10px]">1.</span></button>
-                                    <button onMouseDown={e => { e.preventDefault(); formatText("formatBlock", "blockquote"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Quote" aria-label="Quote"><span className="text-[10px] italic">"</span></button>
-                                    <button onMouseDown={e => { e.preventDefault(); formatText("insertHorizontalRule"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Horizontal rule" aria-label="Horizontal rule"><span className="text-[10px]">—</span></button>
+                                    <button onMouseDown={e => { e.preventDefault(); formatText("insertUnorderedList"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Bullet list" aria-label="Bullet list"><List className="h-4 w-4" /></button>
+                                    <button onMouseDown={e => { e.preventDefault(); formatText("insertOrderedList"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Numbered list" aria-label="Numbered list"><ListOrdered className="h-4 w-4" /></button>
+                                    <button onMouseDown={e => { e.preventDefault(); formatText("formatBlock", "blockquote"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Quote" aria-label="Quote"><Quote className="h-4 w-4" /></button>
+                                    <button onMouseDown={e => { e.preventDefault(); formatText("insertHorizontalRule"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Horizontal rule" aria-label="Horizontal rule"><Minus className="h-4 w-4" /></button>
                                   </div>
                                   <div className="px-1 h-4 border-[#16243d]/20" />
-                                  <button onMouseDown={e => { e.preventDefault(); formatText("removeFormat"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Clear formatting" aria-label="Clear formatting"><span className="text-[10px]">T×</span></button>
+                                  <button onMouseDown={e => { e.preventDefault(); formatText("removeFormat"); }} className="rounded border border-transparent px-2.5 py-1.5 text-xs font-black text-[#4a566a] hover:bg-[#16243d]/10 active:bg-[#16243d]/20 transition-colors" title="Clear formatting" aria-label="Clear formatting"><Eraser className="h-4 w-4" /></button>
                                 </div>
                                 <div
                                   ref={reflectionRef}
                                   contentEditable
                                   suppressContentEditableWarning
+                                  onInput={() => {
+                                    if (reflectionRef.current && stateLessonId) {
+                                      setLiveReflection({
+                                        lessonId: stateLessonId,
+                                        html: reflectionRef.current.innerHTML,
+                                      });
+                                    }
+                                  }}
                                   onBlur={() => {
                                     if (reflectionRef.current) {
                                       const html = reflectionRef.current.innerHTML;
                                       const words = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().split(/\s+/).filter(Boolean);
-                                      const capped = words.length > MAX_REFLECTION_WORDS ? words.slice(0, MAX_REFLECTION_WORDS).join(" ") : words.join(" ");
-                                      const finalHtml = capped || "";
+                                      const finalHtml = words.join(" ") || "";
                                       setReflectionText(finalHtml);
+                                      setLiveReflection({
+                                        lessonId: currentLesson.id,
+                                        html: finalHtml,
+                                      });
                                       saveReflectionToNotes(finalHtml, currentLesson.id);
                                     }
                                   }}
@@ -982,22 +1554,27 @@ export default function PreUniMentorship() {
                               </div>
                               <div className="mt-4 flex items-center justify-between gap-4">
                                 <div className="flex items-center gap-2">
-                                  <span className={`text-[10px] font-black uppercase tracking-[.12em] ${reflectionOverLimit ? "text-[#b80000]" : "text-[#4a566a]"}`}>
-                                    {Math.min(reflectionWordCount, MAX_REFLECTION_WORDS)} / {MAX_REFLECTION_WORDS} words
+                                  <span className="text-[10px] font-black uppercase tracking-[.12em] text-[#4a566a]">
+                                    {reflectionWordCount} words · minimum {MIN_REFLECTION_WORDS}
                                   </span>
                                   {lastSavedAt && (
                                     <span className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">· Saved {lastSavedAt}</span>
                                   )}
                                 </div>
-                                <span className={`text-[10px] font-black uppercase tracking-[.12em] ${reflectionDraft.trim() && !reflectionOverLimit ? "text-[#16243d]" : "text-[#c9a34e]"}`}>
-                                  {reflectionDraft.trim() && !reflectionOverLimit ? "Ready to complete" : "Reflection required"}
+                                <span
+                                  aria-live="polite"
+                                  className={`text-[10px] font-black uppercase tracking-[.12em] ${reflectionWordCount >= MIN_REFLECTION_WORDS ? "text-[#16243d]" : "text-[#c9a34e]"}`}
+                                >
+                                  {reflectionWordCount >= MIN_REFLECTION_WORDS
+                                    ? "Ready to complete"
+                                    : `${MIN_REFLECTION_WORDS - reflectionWordCount} more words required`}
                                 </span>
                               </div>
                               {!lessonComplete && (
                                 <div className="mt-4 flex justify-end">
                                   <button
                                     onClick={() => handleLessonComplete(currentLesson, currentModuleIndex, currentLessonIndex)}
-                                    disabled={completeLesson.isPending || !lessonAccessible || !reflectionDraft.trim()}
+                                    disabled={completeLesson.isPending || !lessonAccessible || reflectionWordCount < MIN_REFLECTION_WORDS}
                                     className="inline-flex items-center gap-2 rounded-xl border border-[#c9a34e] bg-[#c9a34e] px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] shadow-lg transition-all hover:shadow-xl hover:bg-[#b2701e] active:scale-95 disabled:opacity-60"
                                   >
                                     <CheckCircle2 className="h-4 w-4" /> Save Reflection & Mark Complete
@@ -1016,88 +1593,83 @@ export default function PreUniMentorship() {
                         </motion.div>
                       )}
 
-                      <div className="flex items-center justify-between gap-4">
+                      <nav
+                        aria-label="Lesson section navigation"
+                        className="flex items-center justify-between gap-4"
+                      >
                         <Button
                           variant="outline"
                           size="sm"
                           disabled={activeSectionIndex === 0}
+                          aria-label="Previous section"
                           onClick={() => setActiveSectionIndex(prev => Math.max(0, prev - 1))}
                           className="border-[#16243d]/20 text-[#5d4613] hover:border-[var(--brand)]"
                         >
                           <ChevronLeft className="h-4 w-4 mr-1" /> Previous section
                         </Button>
-                        <span className="text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613]">
-                          Section {activeSectionIndex + 1} of {currentLesson.sections.length}
-                        </span>
+                        <div className="flex flex-col items-center gap-2">
+                          <span
+                            aria-live="polite"
+                            className="text-center text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613]"
+                          >
+                            Section {activeSectionIndex + 1} of {currentLesson.sections.length}
+                          </span>
+                          <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Lesson sections">
+                            {currentLesson.sections.map((section, index) => (
+                              <button
+                                key={section.heading + index}
+                                type="button"
+                                aria-label={`Go to section ${index + 1}: ${section.heading}`}
+                                aria-current={index === activeSectionIndex ? "true" : undefined}
+                                onClick={() => setActiveSectionIndex(index)}
+                                className={`h-2.5 rounded-full transition-all ${index === activeSectionIndex ? "w-7 bg-[#c9a34e]" : "w-2.5 bg-[#16243d]/25 hover:bg-[#16243d]/50"}`}
+                              />
+                            ))}
+                          </div>
+                        </div>
                         <Button
                           variant="primary"
                           size="sm"
                           disabled={activeSectionIndex >= currentLesson.sections.length - 1}
+                          aria-label="Next section"
                           onClick={() => setActiveSectionIndex(prev => Math.min(currentLesson.sections.length - 1, prev + 1))}
                           className="border-[#c9a34e] bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e]"
                         >
                           Next section <ChevronRight className="h-4 w-4 ml-1" />
                         </Button>
-                      </div>
+                      </nav>
                     </div>
 
-                    {/* Module Quiz */}
+                    {/* Module Quiz — opens on its own page */}
                     {lessonComplete && currentLessonIndex === currentModule!.lessons.length - 1 && !quizPassed && (
-                      <div className="mt-12 border-t border-[#16243d]/10 pt-8">
-                        <h3 className="display text-xl text-[#16243d] mb-4 flex items-center gap-2">
-                          <Brain className="h-5 w-5 text-[#c9a34e]" /> Module Quiz
+                      <div className="mt-12 rounded-3xl bg-[#16243d] p-8 text-[#f7f3e8] shadow-xl">
+                        <h3 className="display text-2xl flex items-center gap-2">
+                          <Brain className="h-6 w-6 text-[#e8c97a]" aria-hidden="true" /> Module quiz — your final step
                         </h3>
-                        <p className="text-[#4a566a] mb-6">Complete the quiz to unlock the next module. Pass mark: 50%</p>
-                        <ModuleQuiz
-                          module={currentModule!}
-                          moduleIndex={currentModuleIndex}
-                          onSubmit={handleQuizSubmit}
-                          isSubmitting={submitQuiz.isPending}
-                        />
+                        <p className="mt-2 max-w-xl text-sm leading-7 text-[#d7deea]">
+                          You have finished every lesson in this module. Take
+                          its quiz on its own page to complete the module.
+                          Pass mark: 50%.
+                        </p>
+                        <Link
+                          href={`/portal/senior/mentorship?module=${currentModuleIndex}&lesson=${currentLessonIndex}&quiz=1`}
+                          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#c9a34e] px-6 py-3.5 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] transition hover:bg-[#b2701e]"
+                        >
+                          Take the module quiz <ArrowRight size={14} aria-hidden="true" />
+                        </Link>
                       </div>
                     )}
 
                     {/* Navigation */}
-                    <div className="mt-12 border-t border-[#16243d]/10 pt-8">
-                      <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div className="flex items-center gap-4 text-xs font-black uppercase tracking-[.12em] text-[#5d4613]">
+                    <div className="mt-12 flex flex-wrap items-center gap-4 border-t border-[#16243d]/10 pt-8 text-xs font-black uppercase tracking-[.12em] text-[#5d4613]">
                           <span className="flex items-center gap-1"><Flame className="h-4 w-4 text-[#c9a34e]" /> {localProgress.streak} day streak</span>
                           <span className="flex items-center gap-1"><Trophy className="h-4 w-4 text-[#c9a34e]" /> {xp} XP</span>
-                          <span className="flex items-center gap-1">
-                            <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-                              <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
-                            </svg>
-                            {Math.floor(timerSeconds / 60)}:{String(timerSeconds % 60).padStart(2, "0")}
-                          </span>
                         </div>
-                        <div className="flex items-center gap-3">
-                          {currentLessonIndex > 0 && (
-                            <Link
-                              href={`/portal/senior/mentorship?module=${currentModuleIndex}&lesson=${currentLessonIndex - 1}`}
-                              className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/20 px-4 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613] transition-colors hover:border-[var(--brand)]"
-                            >
-                              <ChevronLeft className="h-4 w-4" /> Previous
-                            </Link>
-                          )}
-                          {currentLessonIndex < currentModule!.lessons.length - 1 && isLessonAccessible(currentModuleIndex, currentLessonIndex + 1) && (
-                            <Link
-                              href={`/portal/senior/mentorship?module=${currentModuleIndex}&lesson=${currentLessonIndex + 1}`}
-                              className="inline-flex items-center gap-2 rounded-xl border border-[#c9a34e] bg-[#c9a34e] px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] shadow-lg transition-all hover:shadow-xl hover:bg-[#b2701e] active:scale-95"
-                            >
-                              Next <ChevronRight className="h-4 w-4" />
-                            </Link>
-                          )}
-                          {currentLessonIndex === currentModule!.lessons.length - 1 && currentModuleIndex < modules.length - 1 && isModuleUnlocked(currentModuleIndex + 1) && (
-                            <Link
-                              href={`/portal/senior/mentorship?module=${currentModuleIndex + 1}&lesson=0`}
-                              className="inline-flex items-center gap-2 rounded-xl border border-[#c9a34e] bg-[#c9a34e] px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] shadow-lg transition-all hover:shadow-xl hover:bg-[#b2701e] active:scale-95"
-                            >
-                              Next Module <ChevronRight className="h-4 w-4" />
-                            </Link>
-                          )}
-                        </div>
-                      </div>
-                    </div>
+                    <LessonNav
+                      prevLesson={prevLessonNavItem}
+                      nextLesson={nextLessonNavItem}
+                    />
+
                   </motion.div>
                 </AnimatePresence>
               </>
@@ -1151,111 +1723,3 @@ export default function PreUniMentorship() {
   );
 }
 
-function ModuleQuiz({
-  module,
-  moduleIndex,
-  onSubmit,
-  isSubmitting,
-}: {
-  module: PreUniCourseModule;
-  moduleIndex: number;
-  onSubmit: (moduleIndex: number, answers: Record<string, number>) => Promise<void>;
-  isSubmitting: boolean;
-}) {
-  const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [score, setScore] = useState<number | null>(null);
-
-  const handleOptionSelect = (questionId: string, optionIndex: number) => {
-    setAnswers(prev => ({ ...prev, [questionId]: optionIndex }));
-  };
-
-  const handleSubmit = async () => {
-    if (Object.keys(answers).length < module.quiz.length) {
-      toast.error("Please answer all questions before submitting.");
-      return;
-    }
-    setSubmitted(true);
-    await onSubmit(moduleIndex, answers);
-  };
-
-  return (
-    <Card className="p-6">
-      <div className="space-y-6">
-        {module.quiz.map((question, idx) => (
-          <div key={question.id} className="rounded-xl border border-[#16243d]/15 bg-white/50 p-5">
-            <p className="font-medium text-sm text-[#16243d] mb-4">{idx + 1}. {question.prompt}</p>
-            <div className="space-y-2">
-              {question.options.map((option, optIdx) => {
-                const isSelected = answers[question.id] === optIdx;
-                const isCorrect = question.correctOption === optIdx;
-                const showResult = submitted && (isSelected || isCorrect);
-                return (
-                  <button
-                    key={optIdx}
-                    onClick={() => !submitted && handleOptionSelect(question.id, optIdx)}
-                    disabled={submitted}
-                    className={`w-full text-left p-4 rounded-lg border transition-colors ${
-                      showResult
-                        ? isCorrect
-                          ? "border-[#2d6a4f] bg-[#2d6a4f]/10"
-                          : isSelected
-                            ? "border-[#c0392b] bg-[#c0392b]/10"
-                            : "border-[#16243d]/10"
-                        : isSelected
-                          ? "border-[#c9a34e] bg-[#ead9ae]/40"
-                          : "border-[#16243d]/10 hover:border-[#c9a34e] hover:bg-[#f7f3e8]/50"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className={`flex h-6 w-6 items-center justify-center rounded-full border shrink-0 ${
-                        showResult
-                          ? isCorrect
-                            ? "border-[#2d6a4f] bg-[#2d6a4f] text-white"
-                            : isSelected
-                              ? "border-[#c0392b] bg-[#c0392b] text-white"
-                              : "border-[#4a566a] bg-[#4a566a] text-white"
-                          : isSelected
-                            ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]"
-                            : "border-[#16243d]/20 text-[#4a566a]"
-                      }`}>
-                        {showResult && isCorrect ? <CheckCircle2 className="h-3 w-3" /> : String.fromCharCode(65 + optIdx)}
-                      </span>
-                      <span className="text-sm text-[#16243d]">{option}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-            {submitted && (
-              <p className="mt-3 text-sm text-[#4a566a]">
-                {question.explanation}
-              </p>
-            )}
-          </div>
-        ))}
-        {!submitted ? (
-          <Button
-            onClick={handleSubmit}
-            disabled={isSubmitting || Object.keys(answers).length < module.quiz.length}
-            className="w-full bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e] py-3 text-lg font-semibold"
-          >
-            {isSubmitting ? "Submitting…" : "Submit Quiz"}
-          </Button>
-        ) : (
-          <div className="text-center py-4">
-            <p className={`text-lg font-bold ${score !== null && score >= 50 ? "text-[#2d6a4f]" : "text-[#c0392b]"}`}>
-              {score !== null ? `Score: ${score}%` : "Quiz submitted!"}
-            </p>
-            {score !== null && score >= 50 && (
-              <p className="text-sm text-[#2d6a4f] mt-1">Congratulations! You passed. The next module is now unlocked.</p>
-            )}
-            {score !== null && score < 50 && (
-              <p className="text-sm text-[#c0392b] mt-1">Keep studying and try again. You need 50% to pass.</p>
-            )}
-          </div>
-        )}
-      </div>
-    </Card>
-  );
-}

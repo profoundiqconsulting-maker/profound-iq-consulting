@@ -1,7 +1,5 @@
 import QRCode from "qrcode";
-import { getGeneratedCopy } from "../shared/generatedCopy";
 import { CERTIFICATE_LOGO_DATA_URI } from "./certificateLogo";
-import { CERTIFICATE_SIGNATURE_DATA_URI } from "./certificateSignature";
 import { PUBLISHED_SITE_ORIGIN } from "../shared/siteOrigin";
 import type { CareerPathReport } from "../shared/careerPath";
 
@@ -15,6 +13,23 @@ export type CareerPathCertificateInput = {
   issuedOn: Date | string;
   verificationUrl?: string;
 };
+
+/* Profound IQ Consulting — CareerPath certificate (approved (13) design).
+ *
+ * 1100x778 landscape layout rasterised at 2200x1556: formal navy/gold
+ * double border, institution header with logo, serif certificate title,
+ * prominent recipient name, Primary Pathway / Fit Score achievement
+ * cards, signature and date row, navy certificate-number strip, and a
+ * verification QR code at bottom right.
+ */
+const VIEW_WIDTH = 1100;
+const VIEW_HEIGHT = 778;
+const RASTER_WIDTH = 2200;
+const RASTER_HEIGHT = 1556;
+const NAVY = "#101d35";
+const GOLD = "#c9a34e";
+const CREAM = "#f7f3e8";
+const MUTED = "#657084";
 
 function escapeXml(value: string) {
   return value.replace(
@@ -30,11 +45,11 @@ function escapeXml(value: string) {
   );
 }
 
-function renderQrCode(value: string, verifyLabel: string) {
+function renderQrCode(value: string, x: number, y: number, boxSize: number) {
   const qr = QRCode.create(value, { errorCorrectionLevel: "M" });
   const size = qr.modules.size;
-  const scale = 2.5;
-  const quiet = 3;
+  const quiet = 2;
+  const scale = boxSize / (size + quiet * 2);
   const cells = Array.from(qr.modules.data)
     .map((cell, index) =>
       cell
@@ -42,26 +57,11 @@ function renderQrCode(value: string, verifyLabel: string) {
         : ""
     )
     .join("");
-  const dimension = (size + quiet * 2) * scale;
-  const padding = 18;
-  const textHeight = 18;
-  const boxWidth = Math.max(dimension + padding * 2, 160);
-  const boxHeight = dimension + textHeight + padding * 2;
-  const qrOffsetX = (boxWidth - dimension) / 2;
-  const qrOffsetY = padding;
-  const textX = boxWidth / 2;
-  const textY = qrOffsetY + dimension + textHeight - 2;
-  return `<g transform="translate(1760 1120)"><rect x="0" y="0" width="${boxWidth}" height="${boxHeight}" rx="8" fill="#ffffff" stroke="#c9a34e" stroke-width="4"/><g fill="#102b59" transform="translate(${qrOffsetX}, ${qrOffsetY})">${cells}</g><text x="${textX}" y="${textY}" text-anchor="middle" fill="#102b59" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="0.5">${escapeXml(verifyLabel)}</text></g>`;
-}
-
-function pathwayBar(score: number, maxWidth: number, color: string) {
-  const width = Math.max(0, Math.min(maxWidth, (maxWidth * score) / 100));
-  return `<rect x="0" y="0" width="${width}" height="18" rx="3" fill="${color}"/>`;
+  return `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="${boxSize}" height="${boxSize}" fill="#ffffff"/><g fill="${NAVY}">${cells}</g></g>`;
 }
 
 export function renderCareerPathCertificateSvg(input: CareerPathCertificateInput) {
-  const copy = getGeneratedCopy();
-  const recipient = escapeXml(input.recipientName.trim());
+  const recipient = input.recipientName.trim();
   const number = escapeXml(input.certificateNumber.trim());
   const issuedDate = new Date(input.issuedOn);
   const issuedOn = escapeXml(
@@ -76,121 +76,56 @@ export function renderCareerPathCertificateSvg(input: CareerPathCertificateInput
     `${SITE_ORIGIN}/verify/certificate?certificate=${encodeURIComponent(input.certificateNumber.trim())}`;
 
   const primary = input.report.primary;
-  const secondary = input.report.secondary;
-  const alternative = input.report.alternative;
+  const primaryLabel = escapeXml(primary.label);
+  const primaryBand = escapeXml(primary.band);
 
-  const pathwayColors: Record<string, string> = {
-    STEM: "#0f6ea8",
-    "Social Sciences": "#073f63",
-    "Arts and Sports Science": "#2e8b57",
-  };
+  const nameFontSize = recipient.length > 32 ? 34 : recipient.length > 24 ? 42 : recipient.length > 18 ? 48 : 54;
+  const nameTextLength =
+    recipient.length > 18 ? ` textLength="1000" lengthAdjust="spacingAndGlyphs"` : "";
+  const pathwayFontSize = primary.label.length > 20 ? 26 : 30;
 
-  const trackScores = input.report.tracks
-    .slice()
-    .sort((a, b) => b.score - a.score);
-
-  const trackBars = trackScores
-    .map(track => {
-      const pathway = primary.label; // Use primary pathway color for all
-      const color = pathwayColors[pathway] ?? "#0f6ea8";
-      const barWidth = 480;
-      const filledWidth = (barWidth * track.score) / 100;
-      return `
-        <g transform="translate(200 ${1080 + trackScores.indexOf(track) * 55})">
-          <text x="0" y="14" font-family="Georgia,serif" font-size="16" font-weight="600" fill="#102b59">${escapeXml(track.label)}</text>
-          <rect x="0" y="22" width="${barWidth}" height="18" rx="3" fill="#e6dfd0"/>
-          ${pathwayBar(track.score, barWidth, color)}
-          <text x="${barWidth + 10}" y="36" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#102b59" text-anchor="start">${track.score}</text>
-        </g>
-      `;
-    })
-    .join("");
-
-  const topPathways = `
-    <g transform="translate(200 820)">
-      <text x="0" y="0" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#102b59">Pathway Scores</text>
-      ${[
-        { label: primary.label, score: primary.score, band: primary.band, color: pathwayColors[primary.label] ?? "#0f6ea8" },
-        { label: secondary.label, score: secondary.score, band: secondary.band, color: pathwayColors[secondary.label] ?? "#0f6ea8" },
-        { label: alternative.label, score: alternative.score, band: alternative.band, color: pathwayColors[alternative.label] ?? "#0f6ea8" },
-      ]
-        .map((p, i) => `
-          <g transform="translate(0 ${i * 70})">
-            <text x="0" y="0" font-family="Georgia,serif" font-size="18" font-weight="700" fill="${p.color}">${escapeXml(p.label)}</text>
-            <text x="0" y="30" font-family="Arial,sans-serif" font-size="14" fill="#657084">${escapeXml(p.band)} · ${p.score}/100</text>
-            <rect x="0" y="45" width="480" height="12" rx="2" fill="#e6dfd0"/>
-            <rect x="0" y="45" width="${(480 * p.score) / 100}" height="12" rx="2" fill="${p.color}"/>
-          </g>
-        `)
-        .join("")}
-    </g>
-  `;
-
-  const qrCode = renderQrCode(verificationUrl, "Verify at profound-iq.org");
+  const logoImage = CERTIFICATE_LOGO_DATA_URI
+    ? `<image href="${CERTIFICATE_LOGO_DATA_URI}" x="40" y="30" width="60" height="60"/>`
+    : "";
+  const qrCode = renderQrCode(verificationUrl, 948, 594, 112);
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="2480" height="1754" viewBox="0 0 2480 1754" role="img" aria-labelledby="certTitle">
-  <defs>
-    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#f8e6b1"/>
-      <stop offset="100%" style="stop-color:#c9a34e"/>
-    </linearGradient>
-    <linearGradient id="navyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#102b59"/>
-      <stop offset="100%" style="stop-color:#0d1f3d"/>
-    </linearGradient>
-  </defs>
-  <rect width="100%" height="100%" fill="#f7f3e8"/>
-  <!-- Decorative border -->
-  <rect x="40" y="40" width="2400" height="1674" rx="20" fill="none" stroke="url(#goldGrad)" stroke-width="8"/>
-  <rect x="60" y="60" width="2360" height="1634" rx="12" fill="none" stroke="#c9a34e" stroke-width="2" stroke-dasharray="10,8"/>
-  <!-- Top decorative line -->
-  <line x1="200" y1="160" x2="2280" y2="160" stroke="url(#goldGrad)" stroke-width="4"/>
-  <!-- Header -->
-  <text id="certTitle" x="1240" y="240" text-anchor="middle" font-family="Georgia,serif" font-size="48" font-weight="700" fill="url(#navyGrad)">
-    ${escapeXml(copy.certificateOfCompletion)}
-  </text>
-  <text x="1240" y="300" text-anchor="middle" font-family="Georgia,serif" font-size="28" font-weight="500" fill="#102b59">
-    CareerPath Talent Fit Assessment
-  </text>
-  <line x1="800" y1="320" x2="1680" y2="320" stroke="#c9a34e" stroke-width="3"/>
-  <!-- Recipient -->
-  <g transform="translate(200 400)">
-    <text x="0" y="0" font-family="Arial,sans-serif" font-size="16" font-weight="600" fill="#657084" letter-spacing="1.5">Awarded to</text>
-    <text x="0" y="40" font-family="Georgia,serif" font-size="42" font-weight="700" fill="#102b59">${recipient}</text>
-  </g>
-  <!-- Certificate number and date -->
-  <g transform="translate(200 520)">
-    <text x="0" y="0" font-family="Arial,sans-serif" font-size="14" font-weight="600" fill="#657084" letter-spacing="1">Certificate No.</text>
-    <text x="0" y="28" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#102b59">${number}</text>
-    <text x="1000" y="0" font-family="Arial,sans-serif" font-size="14" font-weight="600" fill="#657084" letter-spacing="1" text-anchor="end">Issued</text>
-    <text x="1000" y="28" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#102b59" text-anchor="end">${issuedOn}</text>
-  </g>
-  <!-- Pathway scores -->
-  ${topPathways}
-  <!-- Track scores -->
-  <g transform="translate(200 1050)">
-    <text x="0" y="0" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#102b59">Track Scores</text>
-    ${trackBars}
-  </g>
-  <!-- Verification QR and URL -->
-  <g transform="translate(1800 820)">
-    ${qrCode}
-    <text x="-150" y="340" font-family="Arial,sans-serif" font-size="12" fill="#657084" text-anchor="end">
-      ${escapeXml(verificationUrl)}
-    </text>
-  </g>
-  <!-- Signature line replaced with CareerPath URL -->
-  <g transform="translate(200 1520)">
-    <line x1="0" y1="0" x2="800" y2="0" stroke="#c9a34e" stroke-width="2"/>
-    <text x="0" y="30" font-family="Arial,sans-serif" font-size="14" font-weight="600" fill="#102b59">CareerPath Assessment</text>
-    <text x="0" y="55" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#0f6ea8">${SITE_ORIGIN}/careerpath</text>
-    <text x="0" y="80" font-family="Arial,sans-serif" font-size="12" fill="#657084">Verification: ${verificationUrl}</text>
-  </g>
-  <!-- Footer -->
-  <text x="1240" y="1700" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#657084">
-    Profound IQ Consulting · Educational Guidance · ${SITE_ORIGIN}
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" width="${RASTER_WIDTH}" height="${RASTER_HEIGHT}" viewBox="0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}" role="img" aria-labelledby="certTitle">
+  <rect width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}" fill="#ffffff"/>
+  <rect x="5" y="5" width="1090" height="768" fill="none" stroke="${NAVY}" stroke-width="5"/>
+  <rect x="12" y="12" width="1076" height="754" fill="none" stroke="${GOLD}" stroke-width="2.5"/>
+  <rect x="40" y="114" width="1020" height="10" fill="${GOLD}"/>
+  ${logoImage}
+  <text x="116" y="72" font-family="system-ui,sans-serif" font-weight="900" font-size="17" letter-spacing="4" fill="${NAVY}">PROFOUND IQ CONSULTING</text>
+  <text x="116" y="94" font-family="system-ui,sans-serif" font-weight="700" font-size="11.5" letter-spacing="1.2" fill="${MUTED}">CareerPath · Talent Fit Assessment</text>
+  <text x="1060" y="70" font-family="system-ui,sans-serif" font-weight="900" font-size="10" letter-spacing="2" text-anchor="end" fill="${NAVY}">OFFICIAL DOCUMENT</text>
+  <text id="certTitle" x="550" y="148" font-family="system-ui,sans-serif" font-weight="900" font-size="14" letter-spacing="6" text-anchor="middle" fill="${GOLD}">CERTIFICATE OF COMPLETION</text>
+  <text x="550" y="188" font-family="Georgia,serif" font-weight="700" font-size="44" text-anchor="middle" fill="${NAVY}">Career Pathway Assessment</text>
+  <text x="550" y="218" font-family="system-ui,sans-serif" font-weight="600" font-size="14" text-anchor="middle" fill="${NAVY}">Profound IQ CareerPath Talent Fit Assessment</text>
+  <text x="550" y="276" font-family="system-ui,sans-serif" font-weight="600" font-size="15" text-anchor="middle" fill="${MUTED}">This is to certify that</text>
+  <text x="550" y="340" font-family="Georgia,serif" font-weight="800" font-size="${nameFontSize}"${nameTextLength} text-anchor="middle" fill="${NAVY}">${escapeXml(recipient)}</text>
+  <text x="550" y="394" font-family="system-ui,sans-serif" font-weight="500" font-size="13.5" text-anchor="middle" fill="${MUTED}">has successfully completed the CareerPath Talent Fit Assessment and demonstrated a</text>
+  <rect x="40" y="422" width="500" height="172" fill="${CREAM}" stroke="${NAVY}" stroke-width="1.5"/>
+  <rect x="40" y="422" width="500" height="4" fill="${GOLD}"/>
+  <text x="74" y="456" font-family="system-ui,sans-serif" font-weight="900" font-size="11.5" letter-spacing="2.5" fill="${GOLD}">PRIMARY PATHWAY</text>
+  <text x="74" y="494" font-family="Georgia,serif" font-weight="800" font-size="${pathwayFontSize}" fill="${NAVY}">${primaryLabel}</text>
+  <text x="74" y="524" font-family="system-ui,sans-serif" font-weight="700" font-size="11" letter-spacing="1.2" fill="${GOLD}">${primaryBand}</text>
+  <rect x="560" y="422" width="500" height="172" fill="${CREAM}" stroke="${NAVY}" stroke-width="1.5"/>
+  <rect x="560" y="422" width="500" height="4" fill="${GOLD}"/>
+  <text x="594" y="456" font-family="system-ui,sans-serif" font-weight="900" font-size="11.5" letter-spacing="2.5" fill="${GOLD}">FIT SCORE</text>
+  <text x="594" y="498" font-family="Georgia,serif" font-weight="900" font-size="64" fill="${NAVY}">${primary.score}</text>
+  <text x="742" y="512" font-family="system-ui,sans-serif" font-weight="700" font-size="17" fill="${MUTED}">/ 100</text>
+  <text x="594" y="536" font-family="system-ui,sans-serif" font-weight="700" font-size="11" letter-spacing="1.2" fill="${GOLD}">${primaryBand}</text>
+  <text x="40" y="646" font-family="system-ui,sans-serif" font-weight="900" font-size="10.5" letter-spacing="2.5" fill="${GOLD}">AUTHORIZED SIGNATURE</text>
+  <line x1="40" y1="664" x2="240" y2="664" stroke="${NAVY}" stroke-width="1.5"/>
+  <text x="40" y="690" font-family="Georgia,serif" font-weight="700" font-size="15" fill="${NAVY}">Profound IQ Consulting</text>
+  <text x="916" y="656" font-family="system-ui,sans-serif" font-weight="900" font-size="10.5" letter-spacing="2.5" text-anchor="end" fill="${GOLD}">DATE ISSUED</text>
+  <text x="916" y="674" font-family="Georgia,serif" font-weight="700" font-size="15" text-anchor="end" fill="${NAVY}">${issuedOn}</text>
+  <rect x="40" y="712" width="1020" height="40" fill="${NAVY}"/>
+  <text x="62" y="738" font-family="system-ui,sans-serif" font-weight="900" font-size="10.5" letter-spacing="2.5" fill="${GOLD}">Certificate No.</text>
+  <text x="204" y="738" font-family="system-ui,sans-serif" font-weight="900" font-size="11.5" letter-spacing="1.2" fill="#ffffff">${number}</text>
+  ${qrCode}
+  <text x="1004" y="764" font-family="system-ui,sans-serif" font-weight="900" font-size="8" letter-spacing="1.5" text-anchor="middle" fill="${GOLD}">SCAN TO VERIFY</text>
 </svg>`;
 }
 
@@ -198,8 +133,9 @@ export async function renderCareerPathCertificatePdf(input: CareerPathCertificat
   const PDFDocument = (await import("pdfkit")).default;
   const doc = new PDFDocument({
     size: "A4",
+    layout: "landscape",
     compress: false,
-    margins: { top: 52, right: 52, bottom: 52, left: 52 },
+    margins: { top: 0, right: 0, bottom: 0, left: 0 },
     info: {
       Title: "Profound IQ CareerPath Certificate",
       Author: "Profound IQ Consulting",
@@ -211,10 +147,8 @@ export async function renderCareerPathCertificatePdf(input: CareerPathCertificat
     doc.on("end", () => resolve(Buffer.concat(chunks)));
     doc.on("error", reject);
   });
-  const svg = renderCareerPathCertificateSvg(input);
-  const sharp = (await import("sharp")).default;
-  const pngBuffer = await sharp(Buffer.from(svg)).png().toBuffer();
-  doc.image(pngBuffer, 52, 52, { fit: [491, 742] });
+  const pngBuffer = await renderCareerPathCertificatePng(input);
+  doc.image(pngBuffer, 0, 0, { width: 841.89, height: 595.28 });
   doc.end();
   return finished;
 }

@@ -464,13 +464,6 @@ export default function Surveys() {
                         url={shareUrl}
                         title={survey.title}
                         text={shareText}
-                        platforms={[
-                          "linkedin",
-                          "x",
-                          "facebook",
-                          "whatsapp",
-                          "copy",
-                        ]}
                         className="mt-4"
                       />
                     </article>

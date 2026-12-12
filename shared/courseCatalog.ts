@@ -18,6 +18,8 @@ export type LessonResponseTask = {
 };
 import type { GeneratedVisualAsset } from "./courseVisuals";
 import { generateLessonVisuals } from "./courseVisuals";
+import { enrichCourseLesson } from "./lessonEnrichment";
+import { getPreUniCourse } from "./preUniversityMentorshipCourse";
 
 export type LessonIllustration = {
   label: string;
@@ -32,6 +34,38 @@ export type LessonIllustration = {
   experientialOptions: string[];
   experientialFeedback: string[];
   experientialReflectionPrompt: string;
+};
+export type LessonQuote = {
+  text: string;
+  attribution: string;
+  kind: "quote" | "finding";
+};
+export type LessonFramework = {
+  title: string;
+  source: string;
+  summary: string;
+  steps: string[];
+};
+export type LessonChart = {
+  title: string;
+  kind: "bar" | "line";
+  unit: string;
+  labels: string[];
+  values: number[];
+  caption: string;
+};
+export type LessonExerciseKind = "sequence" | "cloze" | "match" | "judge";
+export type LessonExercise = {
+  kind?: LessonExerciseKind;
+  prompt: string;
+  items: string[];
+  blankedSentence?: string;
+  options?: string[];
+  answer?: string;
+  pairs?: { term: string; definition: string }[];
+  statement?: string;
+  statementTrue?: boolean;
+  explanation?: string;
 };
 export type CourseLesson = {
   id: string;
@@ -49,12 +83,17 @@ export type CourseLesson = {
   keyTakeaway: string;
   illustration: LessonIllustration;
   visualAssets: GeneratedVisualAsset[];
+  quote?: LessonQuote;
+  framework?: LessonFramework;
+  chart?: LessonChart;
+  exercise?: LessonExercise;
 };
 export type CourseQuizQuestion = {
   id: string;
   prompt: string;
   options: string[];
   correctOption: number;
+  format?: "mcq" | "trueFalse";
   sourceLessonId: string;
   sourceLessonTitle: string;
   explanation: string;
@@ -64,6 +103,7 @@ export type CourseModule = {
   id: string;
   title: string;
   promise: string;
+  milestone?: string;
   lessons: CourseLesson[];
   quiz: CourseQuizQuestion[];
 };
@@ -105,27 +145,14 @@ export type CourseDefinition = {
   coverImage: string;
 };
 
-const explanatoryVisuals = [
-  {
-    url: "/piq-explainer-journey_6b36511b.svg",
-    alt: "A rising pathway connecting insight to purposeful action.",
-  },
-  {
-    url: "/piq-explainer-feedback-loop_8245cc4d.svg",
-    alt: "A circular feedback loop connecting observation, interpretation, action, and learning.",
-  },
-  {
-    url: "/piq-explainer-decision-matrix_22a2f148.svg",
-    alt: "A decision matrix with a marker moving toward a high-value quadrant.",
-  },
-  {
-    url: "/piq-explainer-iceberg_dcd03685.svg",
-    alt: "An iceberg showing visible behaviour above deeper assumptions and systems.",
-  },
-  {
-    url: "/piq-explainer-bridge_916cd9ec.svg",
-    alt: "A bridge connecting theory to everyday practice.",
-  },
+const moduleMotifAlts = [
+  "A rising pathway connecting insight to purposeful action.",
+  "A circular feedback loop connecting observation, interpretation, action, and learning.",
+  "A decision matrix with a marker moving toward a high-value quadrant.",
+  "An iceberg showing visible behaviour above deeper assumptions and systems.",
+  "A bridge connecting theory to everyday practice.",
+  "Steps rising toward a goal marker, one level at a time.",
+  "A radar sweep locating signals across fields of interest and strength.",
 ] as const;
 
 const lessonBlueprints = [
@@ -377,6 +404,80 @@ const lessonContent = (
     },
   ];
 
+  const exerciseKind = (["sequence", "cloze", "match", "judge"] as const)[
+    (moduleIndex * 7 + lessonIndex) % 4
+  ];
+  const exerciseItems = [
+    `Notice the signal around ${theme}`,
+    `Frame the decision for ${lessonTitle.toLowerCase()}`,
+    `Choose to ${practice}`,
+    "Act on the smallest useful move",
+    "Review the evidence and adjust",
+  ];
+  const keyTakeawaySentence = `A useful ${lessonTitle.toLowerCase()} practice turns ${theme} into one observable decision, behaviour, or review point that improves an ordinary situation.`;
+  const exercise: LessonExercise =
+    exerciseKind === "cloze"
+      ? (() => {
+          const pool = [theme, "time management", "delegation", "memorisation"].filter(
+            candidate => candidate !== theme
+          );
+          const options = [theme, ...pool.slice(0, 3)];
+          const rotation = lessonIndex % options.length;
+          return {
+            kind: exerciseKind,
+            prompt: `Complete the key idea of '${lessonTitle}': choose the context that belongs in the blank.`,
+            items: exerciseItems,
+            blankedSentence: keyTakeawaySentence.replace(theme, "______"),
+            options: [
+              ...options.slice(rotation),
+              ...options.slice(0, rotation),
+            ],
+            answer: theme,
+            explanation: `The sentence is about ${theme}: ${lessonTitle.toLowerCase()} turns that context into one observable decision or review point.`,
+          };
+        })()
+      : exerciseKind === "match"
+        ? {
+            kind: exerciseKind,
+            prompt: `Match each term from '${lessonTitle}' with its meaning.`,
+            items: exerciseItems,
+            pairs: [
+              {
+                term: lessonTitle,
+                definition: `A practical way of seeing and responding within ${theme}.`,
+              },
+              {
+                term: practice,
+                definition: `How you respond when ${dailyContext}.`,
+              },
+              {
+                term: "Review point",
+                definition:
+                  "The moment you check the evidence and adjust the next move.",
+              },
+            ],
+            explanation: keyTakeawaySentence,
+          }
+        : exerciseKind === "judge"
+          ? (() => {
+              const statementTrue = (moduleIndex + lessonIndex) % 2 === 0;
+              return {
+                kind: exerciseKind,
+                prompt: `True or false? Judge this statement about '${lessonTitle}'.`,
+                items: exerciseItems,
+                statement: statementTrue
+                  ? keyTakeawaySentence
+                  : keyTakeawaySentence.replace(theme, "avoiding the issue entirely"),
+                statementTrue,
+                explanation: `In ${theme}, ${lessonTitle.toLowerCase()} becomes useful when it changes what you notice, what you say, or what you do next.`,
+              };
+            })()
+          : {
+              kind: exerciseKind,
+              prompt: `Put these steps for '${lessonTitle}' in the order you would follow them.`,
+              items: exerciseItems,
+            };
+
   return {
     durationMinutes: 30,
     objectives: [
@@ -480,14 +581,8 @@ const lessonContent = (
       explanatory: `Think of ${lessonTitle.toLowerCase()} as a route map: the situation is the starting point, ${practice} is the next turn, and the review point tells you whether the route is taking you toward the intended outcome.`,
       applicational: `In an ordinary week, use this lens when you are ${dailyContext}. Pause long enough to name the outcome, the constraint, and one small move you can observe before the day ends.`,
       experiential: `Recall a moment when ${theme} carried real weight for you. Notice the tone of the room, the pressure in your body, and the first story your mind told. Now imagine choosing ${practice} with enough calm to leave the situation clearer than you found it.`,
-      visualUrl:
-        explanatoryVisuals[
-          (moduleIndex * 7 + lessonIndex) % explanatoryVisuals.length
-        ].url,
-      visualAlt:
-        explanatoryVisuals[
-          (moduleIndex * 7 + lessonIndex) % explanatoryVisuals.length
-        ].alt,
+      visualUrl: `/piq-explainer-${courseSlug}-m${moduleIndex + 1}.svg`,
+      visualAlt: `Module illustration for ${theme}: ${moduleMotifAlts[moduleIndex % moduleMotifAlts.length]}`,
       experientialQuestion: `The story asks you to pause inside the pressure of ${theme}. Which response best turns that felt insight into a responsible next move?`,
       experientialOptions: [
         `Name what you noticed, choose one small action, and return later to review what changed.`,
@@ -502,6 +597,7 @@ const lessonContent = (
       experientialReflectionPrompt: `What detail from this story—its atmosphere, pressure, or moment of possibility—connects with your own life, and what will you do differently because of it?`,
     },
     visualAssets,
+    exercise,
   };
 };
 
@@ -889,14 +985,8 @@ const buildIcpcModules = (course: {
         explanatory: `Use a curriculum map: the intended learner outcome is the destination, ${lessonTitle.toLowerCase()} is the design choice, and the evidence check shows whether the route is working.`,
         applicational: `In a class, tutoring session, or home-learning routine, apply this practice by making one learner decision visible and reviewing the response before the next teaching move.`,
         experiential: `Picture the room after a learner finally sees the connection: attention settles, questions become more precise, and the teacher can feel the difference between activity and meaningful learning.`,
-        visualUrl:
-          explanatoryVisuals[
-            (moduleIndex * 7 + lessonIndex) % explanatoryVisuals.length
-          ].url,
-        visualAlt:
-          explanatoryVisuals[
-            (moduleIndex * 7 + lessonIndex) % explanatoryVisuals.length
-          ].alt,
+        visualUrl: `/piq-explainer-${course.slug}-m${moduleIndex + 1}.svg`,
+        visualAlt: `Module illustration for ${theme}: ${moduleMotifAlts[moduleIndex % moduleMotifAlts.length]}`,
         experientialQuestion: `The story asks you to pause inside the pressure of ${theme}. Which response best turns that felt insight into a responsible next move?`,
         experientialOptions: [
           `Name what you noticed, choose one small action, and return later to review what changed.`,
@@ -924,6 +1014,90 @@ const buildIcpcModules = (course: {
       ),
     };
   });
+
+const buildPreUniCatalogModules = (course: {
+  slug: string;
+  title: string;
+}): CourseModule[] => {
+  const preUni = getPreUniCourse();
+  return preUni.modules.map((mod, moduleIndex) => ({
+    id: `module-${moduleIndex + 1}`,
+    title: mod.title,
+    promise: mod.promise,
+    milestone: mod.milestone,
+    lessons: mod.lessons.map((lesson, lessonIndex) => ({
+      id: `${course.slug}-module-${moduleIndex + 1}-lesson-${lessonIndex + 1}`,
+      title: lesson.title,
+      summary: lesson.summary,
+      outcome: lesson.outcome,
+      durationMinutes: lesson.durationMinutes,
+      objectives: [...lesson.objectives],
+      sections: lesson.sections.map(section => ({ ...section })),
+      example: { ...lesson.example },
+      simulation: {
+        ...lesson.simulation,
+        options: [...lesson.simulation.options],
+        feedback: [...lesson.simulation.feedback],
+      },
+      responseTasks: lesson.responseTasks.map(task => ({ ...task })),
+      deepDive: lesson.deepDive,
+      reflectionPrompt: lesson.reflectionPrompt,
+      keyTakeaway: lesson.keyTakeaway,
+      illustration: {
+        ...lesson.illustration,
+        experientialOptions: [...lesson.illustration.experientialOptions],
+        experientialFeedback: [...lesson.illustration.experientialFeedback],
+      },
+      quote: { ...lesson.quote },
+      framework: {
+        ...lesson.framework,
+        steps: [...lesson.framework.steps],
+      },
+      chart: {
+        ...lesson.chart,
+        labels: [...lesson.chart.labels],
+        values: [...lesson.chart.values],
+      },
+      exercise: {
+        ...lesson.exercise,
+        items: [...lesson.exercise.items],
+        options: lesson.exercise.options
+          ? [...lesson.exercise.options]
+          : undefined,
+        pairs: lesson.exercise.pairs
+          ? lesson.exercise.pairs.map(pair => ({ ...pair }))
+          : undefined,
+      },
+      visualAssets: generateLessonVisuals(
+        course.slug,
+        course.title,
+        "Communication & Career",
+        mod.title,
+        lesson.title,
+        moduleIndex,
+        lessonIndex
+      ),
+    })),
+    quiz: mod.quiz.map((question, questionIndex) => {
+      const sourceIndex = mod.lessons.findIndex(
+        lesson => lesson.id === question.sourceLessonId
+      );
+      return {
+        id: `${course.slug}-module-${moduleIndex + 1}-q${questionIndex + 1}`,
+        prompt: question.prompt,
+        options: [...question.options],
+        correctOption: question.correctOption,
+        format: question.format ?? "mcq",
+        sourceLessonId: `${course.slug}-module-${moduleIndex + 1}-lesson-${
+          sourceIndex >= 0 ? sourceIndex + 1 : 1
+        }`,
+        sourceLessonTitle: question.sourceLessonTitle,
+        explanation: question.explanation,
+        optionExplanations: [...question.optionExplanations],
+      };
+    }),
+  }));
+};
 
 const extendedModuleThemes: Record<string, readonly string[]> = {
   "personal-growth-self-discovery": [
@@ -1576,20 +1750,22 @@ const courseSeeds = [
   {
     slug: "pre-university-mentorship",
     index: "07",
-    title: "Pre-University Mentorship Certificate",
+    title: "Mentoring Course: Essential Life Skills",
     strapline:
-      "Prepare for college and university with confidence, character, and capability.",
+      "Money, health, manners, order, communication, emotions, and problem-solving — the capabilities adulthood demands.",
     description:
-      "A comprehensive transition course for senior students and freshers covering what to expect in college or university, leadership, interpersonal skills, personal and mental health, communication, careers, and entrepreneurship. Supports character formation, assertiveness, and holistic excellence in education, life, and career.",
+      "A seven-module mentoring course in the essential life skills every Kenyan teenager needs: budgeting and saving money wisely; personal healthcare and basic first aid; social skills and manners; organization and personal presentation; communication and behavioural skills; coping with emotions; and problem-solving. Each module pairs practical concepts with worked Kenyan examples, a guided practice, and a portfolio artifact the learner builds across seven lessons.",
     audience:
-      "Senior secondary school students transitioning to college or university, and first-year university students (freshers).",
-    duration: "7 modules · 49 lessons · 7 applied quizzes",
+      "Kenyan teenagers — secondary school students and young people preparing for independent life, including freshers transitioning to university.",
+    duration: "7 modules · 49 lessons · 7 applied quizzes · 1,470 guided minutes",
     outcomes: [
-      "Navigate university academic and social life with confidence.",
-      "Practise leadership, assertiveness, and interpersonal effectiveness.",
-      "Manage personal wellbeing, mental health, and finances.",
-      "Communicate clearly in academic and professional settings.",
-      "Explore career pathways and entrepreneurial thinking.",
+      "Run a one-month money plan: budget, records, savings account, price judgement, and impulse control.",
+      "Protect your health daily, care for common illness safely at home, know when to see a doctor, and give basic first aid.",
+      "Present courteous manners, pursue hobbies, build and maintain friendships, and nurture relationships across differences.",
+      "Stay organized with Kaizen systems and present yourself well — fit, occasion dress, laundry, ironing, labels, and repairs.",
+      "Communicate without offence, listen first, own mistakes, apologise cleanly, and live by a moral code you can defend.",
+      "Name and accept emotions, pause before reacting, avoid impulsive decisions, handle loneliness and stress, and cope healthily.",
+      "Solve real problems end-to-end: face it, define it, list options, weigh them, decide, act, and review the result.",
     ],
     priceKes: 3999,
     stageAmountsKes: [1333, 1333, 1333],
@@ -2421,15 +2597,28 @@ export const courseCatalog: CourseDefinition[] = [
   ...additionalCourseSeeds,
 ].map(course => {
   const category = courseCategoryFor(course);
+  const builtModules =
+    course.slug === "pre-university-mentorship"
+      ? buildPreUniCatalogModules(course)
+      : course.slug ===
+          "professional-certificate-international-curriculum-pedagogy"
+        ? buildIcpcModules(course)
+        : buildModules(course);
   return {
     ...course,
-    modules:
-      course.slug ===
-      "professional-certificate-international-curriculum-pedagogy"
-        ? buildIcpcModules(course)
-        : buildModules(course),
-    category,
-    skillLevel: courseSkillLevelFor(course),
+    modules: builtModules.map(module => ({
+      ...module,
+      // Typographic emphasis + sensory/cognitive hooks on every lesson.
+      lessons: module.lessons.map(lesson => enrichCourseLesson(lesson)),
+    })),
+    category:
+      course.slug === "pre-university-mentorship"
+        ? "Communication & Career"
+        : category,
+    skillLevel:
+      course.slug === "pre-university-mentorship"
+        ? "Foundation"
+        : courseSkillLevelFor(course),
     coverImage: "",
   };
 });

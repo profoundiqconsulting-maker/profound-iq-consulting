@@ -72,7 +72,7 @@ Five distinct user portals, each with tailored content, tools, and navigation:
 
 **Junior School:**
 - `/portal/junior/dashboard` — Student dashboard
-- `/portal/junior/assessments` — Age-appropriate assessments
+- `/portal/junior/careerpath` — CareerPath assessment journey (legacy `/portal/junior/assessments` redirects here)
 - `/portal/junior/learning` — Gamified learning modules
 - `/portal/junior/parent` — Parent dashboard
 - `/portal/junior/progress` — Progress tracking

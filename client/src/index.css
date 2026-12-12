@@ -37,6 +37,121 @@
     U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
 }
 
+/* Learner-friendly rounded fonts for CareerPath (junior learners, ~ages 10–15):
+   Fredoka headings + Nunito body. Self-hosted Latin subsets, OFL licensed. */
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/fredoka-500.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/fredoka-600.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/fredoka-700.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/nunito-400.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/nunito-600.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/nunito-700.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/nunito-800.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("/fonts/nunito-900.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+
+/* CareerPath learner typography: rounded, friendly type for young learners.
+   Scoped to .cp-learner wrappers so the rest of the site keeps Fraunces/Manrope.
+   Colour rules here only set font-family (never colour) so utility colours —
+   navy-on-white, white-on-navy, pathway accents — are never overridden. */
+.cp-learner {
+  font-family: "Nunito", var(--font-body), system-ui, sans-serif;
+}
+
+.cp-learner .text-display,
+.cp-learner h1,
+.cp-learner h2 {
+  font-family: "Fredoka", "Nunito", var(--font-body), sans-serif;
+  letter-spacing: 0.01em;
+}
+
+.cp-learner h3 {
+  font-family: "Fredoka", "Nunito", var(--font-body), sans-serif;
+  letter-spacing: 0.01em;
+}
+
+/* Course lesson editorial typography: serif drop cap on the opening
+   paragraph of a section, signalling a designed reading rhythm. */
+.lesson-dropcap > div:first-of-type > p:first-of-type::first-letter {
+  font-family: var(--font-display);
+  font-weight: 700;
+  float: left;
+  font-size: 3.3em;
+  line-height: 0.78;
+  padding-right: 0.09em;
+  padding-top: 0.06em;
+  color: #8b5e14;
+}
+
 /* ──────────────────────────────────────────────────────────────────────────
    SEMANTIC COLOR TOKENS (OKLCH)
    Light mode: High contrast, paper-like
@@ -184,6 +299,23 @@
   --popover: oklch(1 0 0);
   --popover-fg: var(--fg);
   --popover-border: var(--border-strong);
+  /* Aliases (shadcn-style names) used by assessment/report pages.
+     These were referenced but never defined, so navy sections rendered
+     transparent with white text. Map them onto the core tokens. */
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --muted: var(--bg-sunken);
+  --muted-foreground: var(--fg-muted);
+  --bg-card: var(--card);
+  --navy-deep: #101d35;
+  --ivory: #f7f3e8;
+  --gold: var(--brand);
+  --gold-on-dark: #e8c97a;
+  --gold-muted: #f6ecd2;
+  --brand-rgb: 201, 163, 78;
+  --muted-on-dark: #aeb9cc;
+  --text-on-dark: #f5f4f0;
+  --fg-light: var(--fg);
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -241,6 +373,21 @@
   --popover: oklch(0.13 0.028 260);
   --popover-fg: var(--fg);
   --popover-border: var(--border-strong);
+  /* Aliases (see light mode) */
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --muted: oklch(0.19 0.03 260);
+  --muted-foreground: var(--fg-muted);
+  --bg-card: var(--card);
+  --navy-deep: #0a1428;
+  --ivory: #f7f3e8;
+  --gold: var(--brand);
+  --gold-on-dark: #e8c97a;
+  --gold-muted: oklch(0.24 0.05 80);
+  --brand-rgb: 212, 168, 67;
+  --muted-on-dark: #aeb9cc;
+  --text-on-dark: #f5f4f0;
+  --fg-light: var(--fg);
 }
 
 /* ──────────────────────────────────────────────────────────────────────────

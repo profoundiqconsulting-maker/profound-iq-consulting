@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Illustration of a laptop showing code with a growing sprout beside it">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef6fb"/>
+      <stop offset="1" stop-color="#d9ecf7"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="3" fill="#0f6ea8" opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="700" cy="60" r="185" fill="#2e8b57" opacity="0.10"/>
+  <circle cx="75" cy="455" r="155" fill="#0f6ea8" opacity="0.08"/>
+  <rect x="614" y="24" width="160" height="104" fill="url(#dots)" opacity="0.5"/>
+  <rect x="26" y="370" width="156" height="104" fill="url(#dots)" opacity="0.45"/>
+  <!-- laptop -->
+  <g>
+    <rect x="238" y="138" width="282" height="190" rx="12" fill="#073f63"/>
+    <rect x="253" y="153" width="252" height="160" rx="6" fill="#0f6ea8"/>
+    <path d="M322 196 L288 233 L322 270" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M436 196 L470 233 L436 270" fill="none" stroke="#c9a34e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M392 188 L366 278" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+    <rect x="270" y="170" width="54" height="9" rx="4.5" fill="#ffffff" opacity="0.75"/>
+    <rect x="270" y="288" width="96" height="9" rx="4.5" fill="#7cc0e4"/>
+    <rect x="392" y="288" width="64" height="9" rx="4.5" fill="#2e8b57"/>
+    <path d="M218 340 H540 L570 374 Q574 380 566 380 H192 Q184 380 188 374 Z" fill="#052f4a"/>
+    <rect x="356" y="340" width="46" height="8" rx="4" fill="#7cc0e4"/>
+  </g>
+  <!-- sprout -->
+  <g>
+    <path d="M622 380 C622 348 616 330 604 312" fill="none" stroke="#2e8b57" stroke-width="8" stroke-linecap="round"/>
+    <path d="M606 314 C578 306 556 312 544 334 C568 346 596 338 606 314 Z" fill="#2e8b57"/>
+    <path d="M608 308 C622 282 646 272 670 282 C664 310 634 322 608 308 Z" fill="#57b47e"/>
+    <path d="M572 382 Q622 356 672 382 Z" fill="#9c6b3c"/>
+  </g>
+  <!-- flask deco -->
+  <g transform="translate(150 210) scale(1.05)">
+    <rect x="-14" y="-36" width="28" height="10" rx="3" fill="#073f63"/>
+    <path d="M-9 -26 L9 -26 L9 -2 L27 27 Q30 34 21 34 H-21 Q-30 34 -27 27 L-9 -2 Z" fill="#ffffff" stroke="#073f63" stroke-width="4"/>
+    <path d="M-16 12 H16 L22 27 Q22 34 14 34 H-14 Q-22 34 -22 27 Z" fill="#2e8b57" opacity="0.85"/>
+  </g>
+  <!-- gear deco -->
+  <g transform="translate(168 360) scale(0.62)" fill="#c9a34e">
+    <circle r="36"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(45)"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(90)"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(135)"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(180)"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(225)"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(270)"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(315)"/>
+    <circle r="15" fill="#e8f3fa"/>
+  </g>
+  <path d="M0 440 Q200 414 400 436 T800 430 V500 H0 Z" fill="#0f6ea8" opacity="0.12"/>
+</svg>

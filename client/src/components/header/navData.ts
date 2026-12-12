@@ -1,24 +1,17 @@
 import type { NavSection, NavSectionKey } from "./types";
 
 export const NAV_PRIMARY_ITEMS: { label: string; href: string; section?: NavSectionKey }[] = [
-  { label: "Home", href: "/" },
-  { label: "Services", href: "/services" },
-  { label: "Courses", href: "/courses", section: "courses" },
-  { label: "Psychometrics", href: "/psychometrics", section: "psychometrics" },
-  { label: "Self Assessment", href: "/assessment", section: "assessment" },
-  { label: "CareerPath", href: "/careerpath", section: "careerpath" },
-  { label: "Insights", href: "/blog" },
-  { label: "Resources", href: "/resources" },
-  { label: "Contact", href: "/contact" },
-  { label: "Portals", href: "/portal", section: "portals" },
+  { label: "Career Path", href: "/portal/junior", section: "careerpath" },
+  { label: "Uni Path", href: "/portal/senior", section: "portals" },
+  { label: "Best Fit", href: "/assessment", section: "assessment" },
+  { label: "About", href: "/about" },
 ];
 
 export const PRIMARY_NAV_HREFS = [
-  "/courses",
-  "/psychometrics",
+  "/portal/junior",
+  "/portal/senior",
   "/assessment",
-  "/careerpath",
-  "/portal",
+  "/about",
 ];
 
 export const SEARCH_ITEMS = [
@@ -107,7 +100,6 @@ export const NAV_SECTIONS: NavSection[] = [
     links: [
       { label: "Junior School", href: "/portal/junior/dashboard" },
       { label: "Senior School", href: "/portal/senior/dashboard" },
-      { label: "Tertiary / University", href: "/portal/tertiary/dashboard" },
       { label: "Professional", href: "/portal/professional/dashboard" },
       { label: "Organisation", href: "/portal/organisation/dashboard" },
     ],

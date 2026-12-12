@@ -589,6 +589,27 @@
       "when": 1796831494578,
       "tag": "0083_hot_satana",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "5",
+      "when": 1796930319814,
+      "tag": "0084_enrollment_progress_snapshot",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "5",
+      "when": 1796978998702,
+      "tag": "0085_user_portals",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "5",
+      "when": 1796990250743,
+      "tag": "0086_kjsea_learner_records",
+      "breakpoints": true
     }
   ]
 }

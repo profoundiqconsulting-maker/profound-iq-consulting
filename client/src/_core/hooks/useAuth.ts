@@ -54,6 +54,10 @@ export function useAuth(options?: UseAuthOptions) {
   const state = useMemo(
     () => ({
       user: meQuery.data ?? null,
+      portals: meQuery.data?.portals ?? [],
+      hasPortal: (slug: string) =>
+        (meQuery.data?.portals ?? []).some(entry => entry.portal === slug),
+      primaryPortal: meQuery.data?.portals?.[0]?.portal ?? null,
       loading: meQuery.isLoading,
       error: meQuery.error ?? logoutMutation.error ?? null,
       isAuthenticated: Boolean(meQuery.data),

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Illustration of a science flask with orbiting atoms">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef6fb"/>
+      <stop offset="1" stop-color="#d9ecf7"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="3" fill="#0f6ea8" opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <circle cx="695" cy="55" r="180" fill="#0f6ea8" opacity="0.10"/>
+  <circle cx="75" cy="425" r="150" fill="#0f6ea8" opacity="0.08"/>
+  <rect x="24" y="300" width="170" height="120" fill="url(#dots)" opacity="0.55"/>
+  <rect x="610" y="24" width="156" height="104" fill="url(#dots)" opacity="0.4"/>
+  <!-- atom orbits -->
+  <g fill="none" stroke="#0f6ea8" stroke-width="3" opacity="0.5">
+    <ellipse cx="400" cy="190" rx="185" ry="64"/>
+    <ellipse cx="400" cy="190" rx="185" ry="64" transform="rotate(60 400 190)"/>
+    <ellipse cx="400" cy="190" rx="185" ry="64" transform="rotate(-60 400 190)"/>
+  </g>
+  <circle cx="585" cy="190" r="9" fill="#c9a34e"/>
+  <circle cx="492" cy="345" r="9" fill="#2e8b57"/>
+  <circle cx="492" cy="35" r="9" fill="#073f63"/>
+  <!-- flask -->
+  <g>
+    <rect x="360" y="122" width="80" height="15" rx="5" fill="#073f63"/>
+    <path d="M376 137 L424 137 L424 202 L480 328 Q487 345 467 345 H333 Q313 345 320 328 L376 202 Z" fill="#ffffff" stroke="#0f6ea8" stroke-width="6"/>
+    <path d="M350 270 H450 L467 328 Q467 345 449 345 H351 Q333 345 333 328 Z" fill="#0f6ea8" opacity="0.88"/>
+    <circle cx="385" cy="302" r="6" fill="#ffffff"/>
+    <circle cx="416" cy="322" r="4.5" fill="#ffffff"/>
+    <circle cx="401" cy="286" r="3.5" fill="#ffffff"/>
+    <rect x="386" y="150" width="9" height="46" rx="4.5" fill="#ffffff" opacity="0.65"/>
+  </g>
+  <!-- test tubes -->
+  <g transform="translate(140 330)">
+    <rect x="-34" y="-58" width="24" height="82" rx="12" fill="#ffffff" stroke="#0f6ea8" stroke-width="4"/>
+    <path d="M-34 -6 V12 Q-34 24 -22 24 Q-10 24 -10 12 V-6 Z" fill="#2e8b57"/>
+    <rect x="2" y="-68" width="24" height="92" rx="12" fill="#ffffff" stroke="#0f6ea8" stroke-width="4"/>
+    <path d="M2 8 V12 Q2 24 14 24 Q26 24 26 12 V8 Z" fill="#c9a34e"/>
+  </g>
+  <!-- gear -->
+  <g transform="translate(668 332)" fill="#c9a34e">
+    <circle r="36"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(45)"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(90)"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(135)"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(180)"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(225)"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(270)"/>
+    <rect x="-8" y="-52" width="16" height="20" rx="4" transform="rotate(315)"/>
+    <circle r="15" fill="#e8f3fa"/>
+  </g>
+  <path d="M0 392 Q200 362 400 388 T800 380 V450 H0 Z" fill="#0f6ea8" opacity="0.12"/>
+</svg>

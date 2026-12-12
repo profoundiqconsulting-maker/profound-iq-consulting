@@ -26,9 +26,15 @@ describe("course illustration interactions", () => {
       expect(
         lesson.illustration.experientialReflectionPrompt.length
       ).toBeGreaterThan(20);
-      expect(lesson.responseTasks.map(task => task.id)).toEqual(
-        expect.arrayContaining(["experience-choice", "experience-reflection"])
-      );
+      const taskIds = lesson.responseTasks.map(task => task.id);
+      const hasExperienceTasks =
+        taskIds.includes("experience-choice") &&
+        taskIds.includes("experience-reflection");
+      const hasMentorshipTasks =
+        taskIds.includes("apply") &&
+        taskIds.includes("evidence") &&
+        taskIds.includes("reflection");
+      expect(hasExperienceTasks || hasMentorshipTasks).toBe(true);
     }
   });
 

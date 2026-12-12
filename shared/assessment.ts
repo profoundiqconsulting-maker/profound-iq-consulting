@@ -284,7 +284,7 @@ export function buildReport(answers: AssessmentAnswer[]): AssessmentReport {
     "Share this report with a coach or manager to turn insight into action.",
   ];
   const executiveSummary = {
-    headline: `${overallScore}/100 · ${overallBand}`,
+    headline: `${overallScore}/100 - ${overallBand}`,
     overview: "Use this report as a professional development conversation starter, pairing the signal with observed behavior, context, feedback, and outcomes.",
     priorities: focusAreas.slice(0, 3),
     discussionPrompts: reportReflectionPoints,

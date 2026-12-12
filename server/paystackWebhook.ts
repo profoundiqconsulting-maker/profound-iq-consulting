@@ -26,6 +26,7 @@ import {
   recordAnalyticsEvent,
   createCoursePaymentEvent,
   getCoursePaymentStageByReference,
+listCoursePaymentStagesByReference,
   markCoursePaymentEventProcessed,
   updateCoursePaymentStageStatus,
   getPsychometricAttemptByReference,
@@ -92,8 +93,14 @@ async function reconcileCoursePayment(
   const data = event.data;
   const reference = data?.reference;
   if (!reference?.startsWith("piq-course-")) return false;
-  const stage = await getCoursePaymentStageByReference(reference);
-  if (!stage) return true;
+  const referenceStages =
+    await listCoursePaymentStagesByReference(reference);
+  if (referenceStages.length === 0) return true;
+  const stage = referenceStages[0];
+  const expectedTotalKes = referenceStages.reduce(
+    (sum, candidate) => sum + candidate.amountKes,
+    0
+  );
   const eventId = String(
     data?.id ?? `${event.event ?? "unknown"}:${reference}`
   );
@@ -114,13 +121,17 @@ async function reconcileCoursePayment(
   const validSuccess =
     event.event === "charge.success" &&
     data?.status === "success" &&
-    data.amount === stage.amountKes * 100 &&
+    data.amount === expectedTotalKes * 100 &&
     data.currency === "KES";
   if (validSuccess) {
-    await updateCoursePaymentStageStatus(stage.id, {
-      status: "paid",
-      paid: true,
-    });
+    for (const referenceStage of referenceStages) {
+      if (referenceStage.paymentStatus !== "paid") {
+        await updateCoursePaymentStageStatus(referenceStage.id, {
+          status: "paid",
+          paid: true,
+        });
+      }
+    }
     await markCoursePaymentEventProcessed(eventId);
     const enrollment = await getCourseEnrollmentById(stage.enrollmentId);
     if (enrollment) {
@@ -133,7 +144,7 @@ async function reconcileCoursePayment(
           participantName: enrollment.name,
           reference: stage.paystackReference ?? reference,
           productName: course?.title ?? "Course",
-          amountKes: stage.amountKes,
+          amountKes: expectedTotalKes,
           paidAt: new Date(),
           productType: "course_stage",
           courseSlug: enrollment.courseSlug,
@@ -142,14 +153,15 @@ async function reconcileCoursePayment(
       } catch (error) {
         console.error("[Paystack] Course receipt email failed:", error);
       }
-      if (stage.stage === 4 && course && enrollment.userOpenId) {
+      if (course && enrollment.userOpenId) {
         const state = await listCourseEnrollmentState(enrollment.userOpenId);
         const record = state.find(
           item => item.enrollment.id === stage.enrollmentId
         );
         if (
           record &&
-          record.stages.filter(s => s.paymentStatus === "paid").length >= 4 &&
+          record.stages.length > 0 &&
+          record.stages.every(s => s.paymentStatus === "paid") &&
           !record.certificates.length
         ) {
           const passed = new Set(

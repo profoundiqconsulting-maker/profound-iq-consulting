@@ -23,6 +23,7 @@ export default defineConfig({
       "shared/**/*.spec.ts",
       "client/**/*.test.ts",
       "client/**/*.spec.ts",
+      "tests/**/*.test.ts",
     ],
   },
 });

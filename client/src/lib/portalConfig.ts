@@ -1,5 +1,5 @@
 /* Profound IQ — Portal Configuration */
-export type PortalTier = "junior" | "senior" | "tertiary" | "professional" | "organisation";
+export type PortalTier = "junior" | "senior" | "professional" | "organisation";
 
 export type PortalConfig = {
   id: PortalTier;
@@ -24,14 +24,11 @@ export const PORTAL_CONFIG: Record<PortalTier, PortalConfig> = {
     headline: "Learn, Play, Grow — Your Junior Learning Adventure",
     subheadline: "Fun assessments and gamified lessons designed for curious minds aged 8-12.",
     cta: "Start Your Adventure",
-    aiFeatures: [
-      "AI Tutor 'Buddy' — child-friendly concept explanations via RAG",
-      "Adaptive difficulty based on performance",
-      "AI-generated weekly parent progress narratives",
-    ],
+    aiFeatures: [],
     routes: [
       { path: "/portal/junior/dashboard", label: "Dashboard" },
-      { path: "/portal/junior/assessments", label: "Assessments" },
+      { path: "/portal/junior/careerpath", label: "Career Path" },
+      { path: "/portal/junior/KJSEASubjects", label: "KJSEA Subjects" },
       { path: "/portal/junior/learning", label: "Learning" },
       { path: "/portal/junior/parent", label: "Parent Portal" },
       { path: "/portal/junior/progress", label: "Progress" },
@@ -58,28 +55,6 @@ export const PORTAL_CONFIG: Record<PortalTier, PortalConfig> = {
       { path: "/portal/senior/university-match", label: "University Match" },
       { path: "/portal/senior/progress", label: "Progress" },
       { path: "/portal/senior/ai-assistant", label: "AI Assistant" },
-    ],
-  },
-  tertiary: {
-    id: "tertiary",
-    label: "Tertiary / University",
-    description: "Advanced assessments, CV building, and internship matching for university students.",
-    icon: "🏛️",
-    signupGroup: "student",
-    headline: "Build Your Career. Launch Your Future.",
-    subheadline: "Advanced assessments, CV building, and internship matching for university students.",
-    cta: "Build Your CV",
-    aiFeatures: [
-      "CV Reviewer — ATS compatibility, keyword gaps, improvement suggestions",
-      "Internship Matcher — ranks opportunities by skill fit and career trajectory",
-      "Skill Gap Analyzer — compares skills to job requirements; recommends courses",
-    ],
-    routes: [
-      { path: "/portal/tertiary/dashboard", label: "Dashboard" },
-      { path: "/portal/tertiary/assessments", label: "Assessments" },
-      { path: "/portal/tertiary/cv-builder", label: "CV Builder" },
-      { path: "/portal/tertiary/internships", label: "Internships" },
-      { path: "/portal/tertiary/courses", label: "Courses" },
     ],
   },
   professional: {
@@ -133,8 +108,8 @@ export const SIGNUP_GROUPS = [
   {
     id: "student" as const,
     label: "Student",
-    description: "Junior, Senior, and Tertiary learning pathways",
-    portals: ["junior", "senior", "tertiary"] as PortalTier[],
+    description: "Junior and Senior learning pathways",
+    portals: ["junior", "senior"] as PortalTier[],
   },
   {
     id: "professional" as const,

@@ -1,5 +1,6 @@
 /* Profound IQ — Senior Portal Progress */
 import { SiteNavigation } from "@/components/SiteNavigation";
+import { SeniorHomeButton } from "@/components/portal/SeniorHomeButton";
 import { Card } from "@/components/ui/card";
 import { CheckCircle2, Circle, Clock } from "lucide-react";
 
@@ -17,6 +18,9 @@ export default function SeniorProgress() {
     <div className="min-h-screen bg-[var(--bg)]">
       <SiteNavigation variant="public" />
       <main className="container mx-auto px-4 py-8 sm:px-6">
+        <div className="mb-4">
+          <SeniorHomeButton />
+        </div>
         <h1 className="text-3xl font-bold text-[#16243d]">📈 Progress</h1>
         <p className="mt-2 text-[#4a566a]">
           Track your career pathway exploration, assessment completion, and university application readiness.

@@ -225,7 +225,7 @@ export function renderCourseDetailPage(
   const shareText = encodeURIComponent(
     `Explore ${course.title} from Profound IQ Consulting: ${url}`
   );
-  const shareLinks = `<nav class="share" aria-label="Share this course"><span>Share this course</span><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="mailto:?subject=${encodeURIComponent(`Course recommendation: ${course.title}`)}&body=${shareText}">Email</a></nav>`;
+  const shareLinks = `<nav class="share" aria-label="Share this course"><span>Share this course</span><a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook">Facebook</a><a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp">WhatsApp</a><a href="https://www.tiktok.com/share/video?url=${encodeURIComponent(url)}&text=${shareText}" target="_blank" rel="noopener noreferrer" aria-label="Share on TikTok">TikTok</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn">LinkedIn</a></nav>`;
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Course",

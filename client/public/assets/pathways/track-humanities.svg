@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Illustration of a columned building beside a bar chart">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2f5f9"/>
+      <stop offset="1" stop-color="#dde6f0"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="3" fill="#073f63" opacity="0.3"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="700" cy="60" r="185" fill="#0f6ea8" opacity="0.10"/>
+  <circle cx="70" cy="460" r="155" fill="#073f63" opacity="0.08"/>
+  <rect x="24" y="24" width="150" height="100" fill="url(#dots)" opacity="0.45"/>
+  <rect x="620" y="360" width="156" height="112" fill="url(#dots)" opacity="0.5"/>
+  <!-- building -->
+  <g>
+    <path d="M148 176 L300 104 L452 176 Z" fill="#073f63"/>
+    <rect x="144" y="176" width="312" height="18" rx="3" fill="#0f6ea8"/>
+    <g fill="#ffffff" stroke="#073f63" stroke-width="5">
+      <rect x="176" y="206" width="28" height="132"/>
+      <rect x="226" y="206" width="28" height="132"/>
+      <rect x="276" y="206" width="28" height="132"/>
+      <rect x="326" y="206" width="28" height="132"/>
+      <rect x="376" y="206" width="28" height="132"/>
+    </g>
+    <rect x="152" y="338" width="296" height="20" rx="3" fill="#073f63"/>
+    <rect x="132" y="358" width="336" height="16" rx="3" fill="#0f6ea8"/>
+    <circle cx="300" cy="146" r="13" fill="#c9a34e"/>
+  </g>
+  <!-- bar chart -->
+  <g>
+    <path d="M520 374 V190" stroke="#073f63" stroke-width="6" stroke-linecap="round"/>
+    <path d="M520 374 H700" stroke="#073f63" stroke-width="6" stroke-linecap="round"/>
+    <rect x="544" y="306" width="42" height="68" rx="7" fill="#0f6ea8"/>
+    <rect x="598" y="256" width="42" height="118" rx="7" fill="#2e8b57"/>
+    <rect x="652" y="206" width="42" height="168" rx="7" fill="#c9a34e"/>
+    <path d="M544 292 L619 242 L694 192" fill="none" stroke="#073f63" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 12"/>
+    <circle cx="694" cy="192" r="8" fill="#073f63"/>
+  </g>
+  <!-- globe deco -->
+  <g transform="translate(618 132)">
+    <circle r="44" fill="#7cc0e4" stroke="#073f63" stroke-width="5"/>
+    <path d="M-30 -14 C-17 -25 -1 -22 3 -11 C6 -1 -4 3 -13 1 C-24 -1 -35 -4 -30 -14 Z" fill="#2e8b57"/>
+    <path d="M11 10 C22 3 35 10 33 21 C31 32 16 35 8 27 C2 20 3 14 11 10 Z" fill="#2e8b57"/>
+    <ellipse rx="44" ry="15" fill="none" stroke="#073f63" stroke-width="3" opacity="0.55"/>
+    <ellipse rx="15" ry="44" fill="none" stroke="#073f63" stroke-width="3" opacity="0.55"/>
+  </g>
+  <path d="M0 446 Q200 420 400 442 T800 438 V500 H0 Z" fill="#073f63" opacity="0.10"/>
+</svg>

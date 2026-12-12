@@ -24,7 +24,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { CourseEnrollmentForm } from "@/components/CourseEnrollmentForm";
-import { TransformationNav } from "@/components/TransformationNav";
 import { CourseCoverImage } from "@/components/CourseCoverImage";
 import { CTABand } from "@/components/CTABand";
 import { cn } from "@/lib/utils";
@@ -46,6 +45,7 @@ type CourseCard = {
   outcomes: string[];
   modules: ModulePreview[];
   price: string;
+  stagedHint?: string;
   format: string;
   body: string;
   category: string;
@@ -148,6 +148,12 @@ export default function Courses() {
         promise: module.promise,
       })),
       price: `KES ${course.priceKes.toLocaleString()}`,
+      stagedHint: (() => {
+        const amounts = course.stageAmountsKes.filter(amount => amount > 0);
+        return amounts.length > 1
+          ? `or ${amounts.length} stages of KES ${Math.min(...amounts).toLocaleString()}`
+          : undefined;
+      })(),
       format: course.duration,
       body: course.description,
       category: course.category,
@@ -363,7 +369,6 @@ export default function Courses() {
   if (catalogList.isLoading || liveCatalog.isLoading) {
     return (
       <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] font-body">
-        <TransformationNav active="courses" />
         <main className="container py-20">
           <div
             className="flex items-center gap-3 text-sm"
@@ -389,7 +394,6 @@ export default function Courses() {
 
   return (
     <div className="min-h-screen bg-[#f6f4ee] font-body text-[#16243d]">
-      <TransformationNav active="courses" />
 
       <main>
         <section
@@ -745,6 +749,11 @@ export default function Courses() {
                               <p className="mt-1 text-lg font-bold text-[#16243d]">
                                 {course.price}
                               </p>
+                              {course.stagedHint && (
+                                <p className="mt-0.5 text-[11px] font-semibold text-[#8b5e14]">
+                                  {course.stagedHint}
+                                </p>
+                              )}
                             </div>
                             {course.modules.length > 0 && (
                               <p className="text-right text-[11px] text-[var(--fg-muted)]">
@@ -760,10 +769,13 @@ export default function Courses() {
                                     type="button"
                                     variant="outline"
                                     size="default"
-                                    disabled
-                                    className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none border-[#16243d]/15 bg-[#ead9ae]/40 text-[#8b5e14]"
+                                    onClick={() => {
+                                      window.location.href = `/courses/${course.slug}?workspace=1`;
+                                    }}
+                                    aria-label={`Review completed course ${course.title}`}
+                                    className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none border-[#16243d]/15 bg-[#ead9ae]/40 text-[#8b5e14] hover:bg-[#ead9ae]/60"
                                   >
-                                    Completed
+                                    Review course
                                   </Button>
                                 ) : (
                                   <>
@@ -1110,6 +1122,11 @@ export default function Courses() {
                             <span className="text-xl font-bold text-[var(--brand)]">
                               {course.price}
                             </span>
+                            {course.stagedHint && (
+                              <span className="text-[11px] font-semibold text-[#8b5e14]">
+                                {course.stagedHint}
+                              </span>
+                            )}
                             {isAuthenticated && enrolledSlugs.has(course.slug) ? (
                               <Button
                                 type="button"
@@ -1119,18 +1136,20 @@ export default function Courses() {
                                     : "primary"
                                 }
                                 size="default"
-                                disabled={
-                                  courseStatus.get(course.slug) === "completed"
-                                }
                                 onClick={() =>
-                                  courseStatus.get(course.slug) !== "completed"
-                                    ? (window.location.href = `/courses/${course.slug}`)
+                                  courseStatus.get(course.slug) === "completed"
+                                    ? (window.location.href = `/courses/${course.slug}?workspace=1`)
+                                    : (window.location.href = `/courses/${course.slug}`)
+                                }
+                                aria-label={
+                                  courseStatus.get(course.slug) === "completed"
+                                    ? `Review completed course ${course.title}`
                                     : undefined
                                 }
                                 className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none border-[#16243d]/15 bg-[#ead9ae]/40 text-[#8b5e14] hover:bg-[#ead9ae]/60"
                               >
                                 {courseStatus.get(course.slug) === "completed"
-                                  ? "Completed"
+                                  ? "Review course"
                                   : courseStatus.get(course.slug) === "in-progress"
                                     ? "Resume"
                                     : "Start"}

@@ -21,7 +21,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
-      <SiteNavigation variant="public" />
+      <SiteNavigation variant="public" hideSignup />
 
       {/* Hero — single decision point */}
       <section className="relative overflow-hidden bg-[#101d35] text-white">
@@ -101,7 +101,9 @@ export default function Home() {
               {/* Sign-up CTA */}
               {selectedPortal && (
                 <div className="mt-6 animate-in fade-in-0 slide-in-from-top-2 duration-200">
-                  <Link href={`/auth?mode=signup&portal=${selectedPortal}`}>
+                  <Link
+                    href={`/auth?mode=register&portal=${selectedPortal}&returnTo=${encodeURIComponent(PORTAL_CONFIG[selectedPortal].routes[0].path)}`}
+                  >
                     <Button
                       size="xl"
                       className="h-14 bg-[#d5b45f] px-8 text-[#101d35] hover:bg-[#e3c778] font-bold"
@@ -151,7 +153,11 @@ export default function Home() {
         headline="Ready to start your journey?"
         subhead="Choose your path and get started in under 60 seconds."
         primaryLabel="Get started"
-        primaryHref="/auth?mode=signup"
+        primaryHref={
+          selectedPortal
+            ? `/auth?mode=register&portal=${selectedPortal}&returnTo=${encodeURIComponent(PORTAL_CONFIG[selectedPortal].routes[0].path)}`
+            : "/auth?mode=register"
+        }
         secondaryLabel="Learn more"
         secondaryHref="/about"
       />

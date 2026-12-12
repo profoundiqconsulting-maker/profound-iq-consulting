@@ -7,14 +7,23 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  Brain,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Clock3,
+  Compass,
   CreditCard,
   Download,
+  Flag,
+  FlaskConical,
   GraduationCap,
+  Heart,
   Loader2,
+  Map,
+  Palette,
+  RotateCcw,
+  Trophy,
   LockKeyhole,
   Mail,
   MessageCircle,
@@ -66,14 +75,13 @@ import {
   BarChart, Bar, Tooltip,
 } from "recharts";
 
-type Page = "preview" | "assessment" | "checkout" | "reports";
+type Page = "preview" | "assessment" | "checkout" | "reports" | "certificate";
 
 function getCareerPathBase() {
   if (typeof window === "undefined") return "/careerpath";
   const pathname = window.location.pathname;
   if (pathname.startsWith("/portal/junior/careerpath"))
     return "/portal/junior/careerpath";
-  if (pathname.startsWith("/riasec")) return "/riasec";
   return "/careerpath";
 }
 
@@ -113,7 +121,7 @@ function CareerPathProgressRing({
   return (
     <nav
       aria-label="CareerPath progress"
-      className="sticky top-16 z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)] py-4 px-4 sm:px-6"
+      className="relative z-30 border-b border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-2.5 sm:px-6"
     >
       <div className="max-w-6xl mx-auto">
         <ol className="flex items-center gap-0" role="tablist">
@@ -138,7 +146,7 @@ function CareerPathProgressRing({
                 {/* Connecting line (except first) */}
                 {!isFirst && (
                   <div
-                    className="absolute top-4 left-0 w-full h-0.5 -translate-x-1/2 z-0"
+                    className="absolute top-[18px] left-0 w-full h-0.5 -translate-x-1/2 z-0"
                     style={{
                       backgroundColor: isComplete
                         ? "var(--success)"
@@ -156,7 +164,7 @@ function CareerPathProgressRing({
                     }
                   }}
                   className={cn(
-                    "relative z-10 flex flex-col items-center gap-2 w-full py-2 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-elevated)] rounded-lg",
+                    "relative z-10 flex flex-col items-center gap-1 w-full py-1 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-elevated)] rounded-lg",
                     isCurrent
                       ? "text-[var(--brand)]"
                       : isComplete
@@ -167,9 +175,9 @@ function CareerPathProgressRing({
                 >
                   <div
                     className={cn(
-                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-[10px] font-black transition-all duration-300",
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[10px] font-black transition-all duration-300",
                       isCurrent
-                        ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--navy-deep)] shadow-[0_0_0_4px_rgba(201,163,78,0.2)]"
+                        ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--foreground)] shadow-[0_0_0_4px_rgba(201,163,78,0.2)]"
                         : isComplete
                         ? "border-[var(--success)] bg-[var(--success)] text-white"
                         : "border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--muted-foreground)]"
@@ -227,10 +235,9 @@ function ValuePreviewPage({
         <p className="eyebrow text-[var(--brand)]">
           Step 1 of 3 — Discover Your Path
         </p>
-        <h1 className="text-display text-4xl font-semibold leading-[1.05] tracking-tight mt-3 sm:text-5xl lg:text-6xl text-[var(--navy-deep)]">
+        <h1 className="text-display text-4xl font-semibold leading-[1.05] tracking-tight mt-3 sm:text-5xl lg:text-6xl text-[var(--foreground)]">
           Discover your optimal{" "}
-          <span className="text-[var(--brand)]">career pathway</span> in 20
-          minutes
+          <span className="text-[var(--brand)]">career pathway</span>
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--muted-on-dark)]">
           The CareerPath Assessment maps your interests, abilities, learning
@@ -249,7 +256,7 @@ function ValuePreviewPage({
             ))}
           </div>
           <div>
-            <p className="font-semibold text-[var(--navy-deep)]">
+            <p className="font-semibold text-[var(--foreground)]">
               Used by 500+ organizations
             </p>
             <p className="text-xs text-[var(--muted-on-dark)]">
@@ -347,9 +354,9 @@ function ValuePreviewPage({
               desc: "Across 9 evidence areas",
             },
             {
-              icon: Clock3,
-              title: "35–45 minutes",
-              desc: "Complete in a quiet setting",
+              icon: Users,
+              title: "No account needed",
+              desc: "Start straight away with your name and email",
             },
             {
               icon: Shield,
@@ -361,10 +368,10 @@ function ValuePreviewPage({
               key={i}
               className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-sm transition-all hover:border-[var(--brand)]/30 hover:shadow-xl"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--brand)] text-[var(--navy-deep)] shadow-lg shadow-[var(--brand)]/25">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--brand)] text-[var(--foreground)] shadow-lg shadow-[var(--brand)]/25">
                 <item.icon size={22} aria-hidden="true" />
               </div>
-              <h3 className="mt-4 text-lg font-bold text-[var(--navy-deep)]">
+              <h3 className="mt-4 text-lg font-bold text-[var(--foreground)]">
                 {item.title.replace(
                   "{CAREER_PATH_PRICE_KES}",
                   String(CAREER_PATH_PRICE_KES)
@@ -465,7 +472,7 @@ function ValuePreviewPage({
               <ArrowRight size={18} className="mr-2" aria-hidden="true" />
               Start Assessment
               <span className="ml-2 text-xs opacity-80">
-                KES {CAREER_PATH_PRICE_KES} • 35–45 min
+                KES {CAREER_PATH_PRICE_KES}
               </span>
             </Button>
           </div>
@@ -506,6 +513,8 @@ function AssessmentPage({
     ? Math.round((answeredCount / allQuestions.length) * 100)
     : 0;
   const currentQuestion = allQuestions[currentIndex];
+  const currentQuestionIdRef = useRef<string | undefined>(undefined);
+  currentQuestionIdRef.current = currentQuestion?.id;
   const selected = currentQuestion ? answers[currentQuestion.id] : undefined;
   const isLastQuestion = currentIndex === allQuestions.length - 1;
 
@@ -564,12 +573,22 @@ function AssessmentPage({
     localStorage.setItem("careerpath-assessment", JSON.stringify(payload));
   }, [hydrated, name, email, consent, answers, currentIndex]);
 
+  // Clamp a restored index once questions have loaded.
+  useEffect(() => {
+    if (allQuestions.length && currentIndex > allQuestions.length - 1) {
+      setCurrentIndex(allQuestions.length - 1);
+    }
+  }, [allQuestions.length, currentIndex]);
+
   const savePulseEffect = () => {
     setSavedPulse(true);
     setTimeout(() => setSavedPulse(false), 1200);
   };
 
   const handleAnswer = (questionId: string, value: number) => {
+    // Ignore stale/duplicate events from the previous question (e.g. synthetic
+    // label clicks) so each selection advances exactly one question.
+    if (questionId !== currentQuestionIdRef.current) return;
     const next = { ...answers, [questionId]: value };
     setAnswers(next);
     // Auto-advance to the next question immediately after an answer is selected.
@@ -682,6 +701,7 @@ function AssessmentPage({
                 <LikertScale
                   id={currentQuestion.id}
                   question={currentQuestion.prompt}
+                  hideQuestion
                   value={selected}
                   onChange={value => handleAnswer(currentQuestion.id, value)}
                   options={[
@@ -822,6 +842,84 @@ function CheckoutPage({
   );
 }
 
+function CertificatePage({ onBack }: { onBack?: () => void }) {
+  const reference =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("reference")
+      : null;
+  const { data, isLoading, isError } = trpc.careerPath.getReport.useQuery(
+    { reference: reference ?? "" },
+    { enabled: Boolean(reference), retry: false }
+  );
+
+  return (
+    <main className="container py-6 sm:py-10 lg:py-14">
+      <div className="mb-6 flex items-center gap-3">
+        {onBack && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onBack}
+            aria-label="Back to report"
+          >
+            <ArrowLeft size={20} />
+          </Button>
+        )}
+        <div>
+          <p className="eyebrow text-[var(--brand)]">Your saved certificate</p>
+          <h1 className="text-display mt-1 text-2xl font-semibold text-[var(--foreground)]">
+            CareerPath Certificate
+          </h1>
+        </div>
+      </div>
+      {!reference || isLoading ? (
+        <div
+          className="flex items-center gap-3 text-sm"
+          role="status"
+          aria-live="polite"
+        >
+          <Loader2 className="animate-spin text-[var(--brand)]" size={18} />
+          Loading your saved certificate...
+        </div>
+      ) : isError || !data ? (
+        <div className="mx-auto max-w-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center">
+          <Award className="w-12 h-12 mx-auto text-[var(--muted-foreground)]/40 mb-4" />
+          <p className="font-medium text-[var(--foreground)]">
+            Certificate not available
+          </p>
+          <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+            We could not load the saved certificate for this reference. Please
+            open it from your report history.
+          </p>
+          <Link
+            href={getCareerPathBase()}
+            className="mt-6 inline-flex bg-[var(--brand)] px-5 py-3 text-sm font-bold text-[var(--foreground)]"
+          >
+            Back to CareerPath
+          </Link>
+        </div>
+      ) : (
+        <>
+          <CareerPathCertificate
+            report={data.report as CareerPathReport}
+            participantName={data.participantName}
+            reference={reference}
+            issuedAt={data.issuedAt ?? data.createdAt}
+          />
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a
+              href={`${getCareerPathBase()}/reports?reference=${encodeURIComponent(reference)}`}
+              className="inline-flex items-center gap-2 border border-[var(--brand)] px-4 py-2.5 text-xs font-black tracking-[0.1em] text-[var(--brand)] uppercase hover:bg-[var(--brand)]/5"
+            >
+              View full report
+            </a>
+          </div>
+        </>
+      )}
+    </main>
+  );
+}
+
 function ReportsPage({
   reference,
   onBack,
@@ -853,20 +951,10 @@ function ReportsPage({
     ? `I completed my Profound IQ CareerPath Assessment. My primary pathway is ${report.primary.label}.`
     : "I completed my Profound IQ CareerPath Assessment.";
   const handleShare = (platform: SocialPlatform) => {
-    const supportedPlatforms = [
-      "linkedin",
-      "whatsapp",
-      "facebook",
-      "x",
-      "email",
-    ] as const;
-    if (supportedPlatforms.includes(platform as any)) {
-      recordShare.mutate({
-        platform: platform as
-          "linkedin" | "whatsapp" | "facebook" | "x" | "email",
-        asset: "report",
-      });
-    }
+    recordShare.mutate({
+      platform,
+      asset: "report",
+    });
   };
 
   const { data: reportData, isLoading: reportLoading } =
@@ -933,6 +1021,12 @@ function ReportsPage({
     }
   };
 
+  const handleRetake = () => {
+    // Retaking always starts a brand-new assessment from the landing page.
+    localStorage.removeItem("careerpath-assessment");
+    window.location.href = getCareerPathBase();
+  };
+
   if (reportLoading) {
     return (
       <main className="container py-16">
@@ -965,7 +1059,7 @@ function ReportsPage({
           <div className="mt-6 flex justify-center gap-3">
             <Link
               href={getCareerPathBase()}
-              className="bg-[var(--brand)] px-5 py-3 text-sm font-bold text-[var(--navy-deep)]"
+              className="bg-[var(--brand)] px-5 py-3 text-sm font-bold text-[var(--foreground)]"
             >
               Start Assessment
             </Link>
@@ -983,53 +1077,204 @@ function ReportsPage({
 
   return (
     <main className="container py-6 sm:py-10 lg:py-14">
-      <div className="max-w-6xl">
-        <div className="mb-6 flex items-center gap-3">
-          {onBack && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onBack}
-              aria-label="Back"
-            >
-              <ArrowLeft size={20} />
-            </Button>
-          )}
-          <span className="eyebrow text-[var(--brand)]">
-            Step 4 of 4 — Your CareerPath Report
-          </span>
-        </div>
+      <div className="mx-auto max-w-6xl">
+        {/* ---------- Report hero ---------- */}
+        <section className="relative overflow-hidden rounded-3xl bg-[#101d35] text-white shadow-xl">
+          <div className="grid lg:grid-cols-[1.35fr_1fr]">
+            <div className="flex flex-col p-7 sm:p-10">
+              {/* Top bar: back + eyebrow (left), primary-fit badge (right) */}
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  {onBack && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={onBack}
+                      aria-label="Back"
+                      className="-ml-2 text-white hover:bg-white/10 hover:text-white"
+                    >
+                      <ArrowLeft size={20} />
+                    </Button>
+                  )}
+                  <span className="eyebrow text-[#c9a34e]">
+                    Step 4 of 4 — Your CareerPath Report
+                  </span>
+                </div>
+                <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-[#c9a34e] px-3 py-1.5 text-xs font-black text-[#101d35] sm:inline-flex">
+                  <Target size={13} aria-hidden="true" />
+                  {report.primary.score}/100
+                </span>
+              </div>
 
-        <CareerPathDownloadAllButton className="mb-10" />
+              <h1 className="text-display mt-6 text-4xl font-semibold leading-tight sm:text-5xl">
+                Your strongest pathway is{" "}
+                <span className="text-[#c9a34e]">{report.primary.label}</span>
+              </h1>
+              <p className="mt-4 max-w-[62ch] text-sm leading-7 text-white/80 sm:text-base">
+                This report maps your interests and strengths to the Senior School
+                pathways, tracks and everyday junior-school experiences behind them.
+                Keep it, share it with a teacher or parent, or retake the assessment
+                any time your thinking changes.
+              </p>
 
-        {/* Actions */}
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button variant="brand" size="lg" onClick={downloadReport} className="gap-2">
-            <Download size={16} />
-            Download Full Report
-          </Button>
-          <Button variant="outline" size="lg" onClick={downloadCertificate} className="gap-2 border-[var(--brand)] text-[var(--brand)] hover:bg-[var(--brand)]/5">
-            <Award size={16} />
-            Download Certificate
-          </Button>
-          <SocialSharing
-            url={shareUrl}
-            title={shareTitle}
-            text={shareMessage}
-            platforms={[
-              "linkedin",
-              "x",
-              "facebook",
-              "instagram",
-              "tiktok",
-              "whatsapp",
-              "copy",
-              "native",
-            ]}
-            onShare={handleShare}
-            className="bg-transparent border-transparent shadow-none"
-          />
-        </div>
+              {/* At-a-glance stats: three evenly arranged cells */}
+              <div className="mt-7 grid grid-cols-3 divide-x divide-white/15 rounded-2xl border border-white/15 bg-white/5">
+                <div className="px-3 py-4 text-center sm:px-4">
+                  <Target size={18} className="mx-auto text-[#c9a34e]" aria-hidden="true" />
+                  <p className="mt-1.5 text-base font-black sm:text-lg">
+                    {report.primary.score}
+                    <span className="text-white/60">/100</span>
+                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-[.12em] text-white/60">
+                    Primary fit
+                  </p>
+                </div>
+                <div className="px-3 py-4 text-center sm:px-4">
+                  <BookOpen size={18} className="mx-auto text-[#c9a34e]" aria-hidden="true" />
+                  <p className="mt-1.5 text-base font-black sm:text-lg">
+                    {report.tracks.length}
+                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-[.12em] text-white/60">
+                    Tracks analysed
+                  </p>
+                </div>
+                <div className="px-3 py-4 text-center sm:px-4">
+                  <Clock3 size={18} className="mx-auto text-[#c9a34e]" aria-hidden="true" />
+                  <p className="mt-1.5 text-base font-black sm:text-lg">~15 min</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[.12em] text-white/60">
+                    Retake time
+                  </p>
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="mb-8 mt-8 flex flex-wrap items-center gap-3">
+                <Button variant="brand" size="lg" onClick={downloadReport} className="gap-2">
+                  <Download size={16} />
+                  Download Full Report
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={downloadCertificate}
+                  className="gap-2 border-white/40 text-white hover:bg-white/10"
+                >
+                  <Award size={16} />
+                  Download Certificate
+                </Button>
+                <SocialSharing
+                  compact
+                  url={shareUrl}
+                  title={shareTitle}
+                  text={shareMessage}
+                  onShare={handleShare}
+                />
+              </div>
+
+              {/* Retake strip: prompt (left) + button (right), full width */}
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-6">
+                <p className="pt-1 text-sm text-white/75">
+                  <strong className="text-white">Not satisfied with these results?</strong>{" "}
+                  Retake the assessment for a fresh read.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleRetake}
+                  className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#c9a34e] px-4 py-2 text-sm font-bold text-[#101d35] transition hover:bg-[#b8943f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101d35]"
+                >
+                  <RotateCcw size={14} aria-hidden="true" />
+                  Retake assessment
+                </button>
+              </div>
+            </div>
+
+            {/* Right column: framed photo + pathway fit card (balances left column) */}
+            <div className="flex flex-col gap-4 p-4 pt-0 sm:p-5 sm:pt-0 lg:py-5 lg:pl-0 lg:pr-5">
+              <figure className="relative overflow-hidden rounded-2xl ring-1 ring-white/20">
+                <img
+                  src="/assets/report/hero-classroom.jpg"
+                  alt="Junior School learners raising their hands during a classroom activity"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#101d35]/55 via-transparent to-transparent" />
+                <figcaption className="absolute inset-x-3 bottom-3 rounded-xl bg-[#101d35]/85 p-3 backdrop-blur-sm sm:inset-x-4 sm:bottom-4">
+                  <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#c9a34e]">
+                    Junior School in action
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium leading-5 text-white/90">
+                    Pathway interests first take shape here — in labs, libraries,
+                    studios and on the field.
+                  </p>
+                </figcaption>
+              </figure>
+
+              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#c9a34e]">
+                    Pathway fit at a glance
+                  </p>
+                  <BarChart3 size={15} className="text-white/60" aria-hidden="true" />
+                </div>
+                <ul className="mt-3 space-y-3">
+                  {report.pathways.map((pathway, index) => {
+                    const PathwayIcon =
+                      pathway.key === "stem"
+                        ? FlaskConical
+                        : pathway.key === "socialSciences"
+                          ? BookOpen
+                          : Palette;
+                    const isPrimary = index === 0;
+                    return (
+                      <li key={pathway.key} className="flex items-center gap-3">
+                        <span
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white"
+                          style={{
+                            backgroundColor: isPrimary ? "#c9a34e" : "rgba(255,255,255,0.14)",
+                          }}
+                        >
+                          <PathwayIcon size={16} aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="truncate text-sm font-bold text-white">
+                              {pathway.label}
+                            </span>
+                            <span
+                              className="shrink-0 text-sm font-black"
+                              style={{ color: isPrimary ? "#c9a34e" : "rgba(255,255,255,0.75)" }}
+                            >
+                              {pathway.score}
+                              <span className="text-[10px] font-bold text-white/50">/100</span>
+                            </span>
+                          </div>
+                          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${pathway.score}%`,
+                                backgroundColor: isPrimary ? "#c9a34e" : "rgba(255,255,255,0.65)",
+                              }}
+                            />
+                          </div>
+                        </div>
+                        <span className="hidden w-16 shrink-0 text-right text-[10px] font-black uppercase tracking-[.1em] text-white/55 sm:block">
+                          {pathway.band}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="mt-3 border-t border-white/10 pt-3 text-xs leading-5 text-white/65">
+                  Full radar, tracks and evidence breakdown follows below — keep this
+                  report and compare it with a fresh retake any time.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Fixed floating downloads trigger (renders bottom-right) */}
+          <CareerPathDownloadAllButton />
+        </section>
 
         {/* Overview at a glance — graphical summary */}
         <section className="mt-12 border border-[var(--border)] bg-gradient-to-br from-[var(--card)] to-[var(--bg-elevated)] rounded-3xl p-8 sm:p-12 shadow-sm">
@@ -1038,7 +1283,7 @@ function ReportsPage({
               <p className="eyebrow text-[var(--brand)]">
                 Pathway Fit Overview
               </p>
-              <h2 className="text-display mt-2 text-3xl font-semibold text-[var(--foreground)]">
+              <h2 className="text-display mt-2 text-3xl font-semibold text-[#0f6ea8]">
                 Your scores at a glance
               </h2>
             </div>
@@ -1093,10 +1338,16 @@ function ReportsPage({
                 const accentColor = isPrimary ? "var(--brand)" : "#c9a34e";
                 const bgColor = isPrimary ? "rgba(var(--brand-rgb), 0.08)" : "rgba(201, 163, 78, 0.08)";
                 const borderColor = isPrimary ? "var(--brand)" : "#c9a34e";
+                const PathwayIcon =
+                  pathway.key === "stem"
+                    ? FlaskConical
+                    : pathway.key === "socialSciences"
+                      ? BookOpen
+                      : Palette;
                 return (
                   <article key={pathway.key} className="flex items-center gap-4 p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--brand)]/30 hover:shadow-md transition-all duration-200">
-                    <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: accentColor }}>
-                      <span className="text-[11px] font-black text-white">{index + 1}</span>
+                    <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 text-white" style={{ backgroundColor: accentColor }}>
+                      <PathwayIcon size={22} aria-hidden="true" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1.5">
@@ -1115,33 +1366,116 @@ function ReportsPage({
           </div>
         </section>
 
-        {/* Cross-sell: Recommended Psychometric */}
-        <section className="mt-10 rounded-2xl border border-[var(--success)]/20 bg-gradient-to-r from-[var(--success-muted)] via-[var(--card)] to-[var(--card)] p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-start gap-4">
-              <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-[var(--success)]/10 flex items-center justify-center border border-[var(--success)]/20">
-                <Sparkles className="w-6 h-6 text-[var(--success)]" />
+        {/* Junior School in action — real moments behind each pathway */}
+        <section className="mt-10" aria-label="Junior School activities behind each pathway">
+          <div className="mb-5 flex items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow text-[var(--brand)]">Junior School in action</p>
+              <h2 className="text-display mt-1 text-2xl font-semibold text-[#0e7c66]">
+                Where your pathway signal comes from
+              </h2>
+            </div>
+            <p className="hidden max-w-[38ch] text-right text-xs leading-5 text-[var(--muted-foreground)] sm:block">
+              The activities you enjoy in Grades 7–9 are the earliest honest signal of
+              where you thrive.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {([
+              {
+                image: "/assets/report/science-lab.jpg",
+                alt: "Colourful laboratory flasks during a science practical lesson",
+                icon: FlaskConical,
+                title: "STEM in the lab",
+                caption: "Experiments, coding and building things that work.",
+              },
+              {
+                image: "/assets/report/art-making.jpg",
+                alt: "Learners painting with their hands during an art activity",
+                icon: Palette,
+                title: "Arts in the studio",
+                caption: "Making, performing and designing — learning by doing.",
+              },
+              {
+                image: "/assets/report/sports-action.jpg",
+                alt: "Young athlete in action during a sporting event",
+                icon: Trophy,
+                title: "Sport on the field",
+                caption: "Training, teamwork and competing at your best.",
+              },
+            ] as const).map(item => {
+              const ActivityIcon = item.icon;
+              return (
+                <figure
+                  key={item.title}
+                  className="group relative overflow-hidden rounded-2xl shadow-sm ring-1 ring-black/5"
+                >
+                  <img
+                    src={item.image}
+                    alt={item.alt}
+                    loading="lazy"
+                    className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-[1.04]"
+                  />
+                  <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#101d35]/85 via-[#101d35]/45 to-transparent p-4 pt-10 text-white">
+                    <span className="flex items-center gap-1.5 text-sm font-bold">
+                      <ActivityIcon size={15} className="text-[#c9a34e]" aria-hidden="true" />
+                      {item.title}
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-5 text-white/85">
+                      {item.caption}
+                    </span>
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Deep dive: not satisfied? Retake the Career Path assessment */}
+        <section className="mt-10 overflow-hidden rounded-3xl border border-[var(--success)]/25 bg-[var(--card)] shadow-sm">
+          <div className="grid md:grid-cols-[1fr_1.15fr]">
+            <div className="relative min-h-[220px]">
+              <img
+                src="/assets/report/focused-study.jpg"
+                alt="A learner concentrating on schoolwork at a desk with a laptop"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            </div>
+            <div className="p-6 sm:p-8">
+              <p className="eyebrow text-[var(--success)]">Deep dive · Leadership Psychometric</p>
+              <h2 className="text-display mt-2 text-2xl font-semibold text-[var(--foreground)]">
+                Not satisfied with this result? Retake and refine it.
+              </h2>
+              <p className="mt-3 text-sm leading-7 text-[var(--muted-foreground)]">
+                Your profile suggests a deeper read with the{" "}
+                <strong className="text-[var(--foreground)]">Leadership Psychometric</strong>.
+                If this pathway fit does not feel right, retake the Career Path
+                assessment — about 15 minutes — and explore cognitive reasoning,
+                emotional intelligence and leadership style with a fresh, honest set
+                of answers.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success-muted)] px-3 py-1.5 text-xs font-bold text-[var(--success)]">
+                  <Brain size={13} aria-hidden="true" /> Cognitive reasoning
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success-muted)] px-3 py-1.5 text-xs font-bold text-[var(--success)]">
+                  <Heart size={13} aria-hidden="true" /> Emotional intelligence
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success-muted)] px-3 py-1.5 text-xs font-bold text-[var(--success)]">
+                  <Flag size={13} aria-hidden="true" /> Leadership style
+                </span>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-semibold text-[var(--foreground)]">
-                  Deep dive: Your profile suggests <strong>Leadership Psychometric</strong>
-                </p>
-                <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-                  Explore cognitive reasoning, emotional intelligence, and leadership style in 15 minutes.
-                </p>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-[var(--muted-foreground)]">
+                  Starts from the beginning · about 15 minutes
+                </span>
+                <Button variant="brand" size="lg" onClick={handleRetake} className="ml-auto gap-2">
+                  <RotateCcw size={16} aria-hidden="true" />
+                  Retake
+                </Button>
               </div>
             </div>
-            <Button
-              variant="brand"
-              size="sm"
-              onClick={() =>
-                (window.location.href = "/psychometrics/leadership-psychometric")
-              }
-              className="shrink-0"
-            >
-              <ArrowRight size={14} className="mr-1" />
-              Explore
-            </Button>
           </div>
         </section>
 
@@ -1161,14 +1495,30 @@ function ReportsPage({
                         const bgColor = isPrimary ? "rgba(var(--brand-rgb), 0.06)" : "rgba(201, 163, 78, 0.06)";
                         const labelText = index === 0 ? "Primary pathway" : index === 1 ? "Secondary pathway" : "Alternative pathway";
                         return (
-                          <article key={pathway.key} className="border border-[var(--border)] bg-[var(--card)] rounded-2xl p-6 sm:p-8 hover:shadow-xl hover:border-[var(--brand)]/30 transition-all duration-300">
+                          <article key={pathway.key} className="overflow-hidden border border-[var(--border)] bg-[var(--card)] rounded-2xl hover:shadow-xl hover:border-[var(--brand)]/30 transition-all duration-300">
+                            <img
+                              src={
+                                pathway.key === "stem"
+                                  ? "/assets/pathways/pathway-stem.svg"
+                                  : pathway.key === "socialSciences"
+                                    ? "/assets/pathways/pathway-social.svg"
+                                    : "/assets/pathways/pathway-arts-sports.svg"
+                              }
+                              alt={`${pathway.label} pathway`}
+                              loading="lazy"
+                              className="h-36 w-full object-cover"
+                            />
+                            <div className="p-6 sm:p-8">
                             <div className="flex flex-col items-center text-center mb-5">
                               <div className="w-24 h-24 rounded-full flex items-center justify-center mb-4 border-4" style={{ borderColor: accentColor, backgroundColor: bgColor }}>
                                 <span className="text-4xl font-black" style={{ color: accentColor }}>{pathway.score}</span>
                               </div>
                               <span className="text-[10px] font-black uppercase tracking-[.16em] text-[var(--muted-foreground)]">{labelText}</span>
                             </div>
-                            <h2 className="text-display mt-4 text-3xl text-center text-[var(--foreground)]">
+                            <h2
+                              className="text-display mt-4 text-3xl text-center"
+                              style={{ color: isPrimary ? accentColor : "#8a6d2b" }}
+                            >
                               {pathway.label}
                             </h2>
                             <p className="mt-3 text-xs font-bold uppercase tracking-[.12em] text-center" style={{ color: accentColor }}>
@@ -1181,6 +1531,7 @@ function ReportsPage({
                               {[...Array(5)].map((_, i) => (
                                 <div key={i} className="w-2 h-2 rounded-full transition-colors" style={{ backgroundColor: i < Math.floor(pathway.score / 20) ? accentColor : "#e7ebf0" }} />
                               ))}
+                            </div>
                             </div>
                           </article>
                         );
@@ -1278,19 +1629,19 @@ function ReportsPage({
                       ))}
                     </div>
                   </article>
-                  <article className="border border-[var(--border)] bg-gradient-to-br from-[var(--gold-muted)] to-[var(--card)] rounded-2xl p-6 sm:p-8 text-[var(--navy-deep)]">
+                  <article className="border border-[var(--border)] bg-gradient-to-br from-[var(--gold-muted)] to-[var(--card)] rounded-2xl p-6 sm:p-8 text-[var(--foreground)]">
                     <div className="flex items-center gap-3 mb-4">
                       <div className="w-10 h-10 rounded-lg bg-[var(--brand)] flex items-center justify-center">
                         <Sparkles size={20} className="text-white" />
                       </div>
                       <div>
                         <p className="eyebrow text-[var(--brand)]">Important context</p>
-                        <h2 className="text-display mt-1 text-2xl font-semibold text-[var(--navy-deep)]">Guidance & disclaimer</h2>
+                        <h2 className="text-display mt-1 text-2xl font-semibold text-[var(--foreground)]">Guidance & disclaimer</h2>
                       </div>
                     </div>
                     <div className="space-y-4">
                       {report.importantContext.map((item: string) => (
-                        <p key={item} className="text-sm leading-7 text-[var(--navy-deep)]/80">{item}</p>
+                        <p key={item} className="text-sm leading-7 text-[var(--foreground)]/80">{item}</p>
                       ))}
                     </div>
                     <p className="mt-7 border-t border-[var(--brand)]/20 pt-5 text-xs leading-6 text-[var(--muted-foreground)]">
@@ -1349,10 +1700,10 @@ function ReportsPage({
                             </span>
                             {Boolean(item.report) && item.paystackReference && (
                               <a
-                                href={`${getCareerPathBase()}/reports?reference=${encodeURIComponent(item.paystackReference)}`}
+                                href={`${getCareerPathBase()}/certificate?reference=${encodeURIComponent(item.paystackReference)}`}
                                 onClick={e => {
                                   e.preventDefault();
-                                  window.location.href = `${getCareerPathBase()}/reports?reference=${encodeURIComponent(item.paystackReference)}`;
+                                  window.location.href = `${getCareerPathBase()}/certificate?reference=${encodeURIComponent(item.paystackReference)}`;
                                 }}
                                 className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[.1em] text-[#c9a34e] hover:underline underline-offset-2"
                                 aria-label={`View certificate for ${item.receiptTitle || "CareerPath Assessment"}`}
@@ -1371,6 +1722,86 @@ function ReportsPage({
             },
           ]}
         />
+
+        {/* Closing retake prompt */}
+        <section className="mt-10 overflow-hidden rounded-3xl bg-[#101d35] text-white shadow-lg">
+          <div className="grid items-center md:grid-cols-[1.3fr_1fr]">
+            <div className="p-7 sm:p-9">
+              <p className="eyebrow text-[#c9a34e]">Still thinking it over?</p>
+              <h2 className="text-display mt-2 text-2xl font-semibold">
+                Results can change as you grow — and so can your answers.
+              </h2>
+              <p className="mt-3 max-w-[58ch] text-sm leading-7 text-white/80">
+                If this report does not feel like you, retake the Career Path
+                assessment today. Answer for who you are now, and compare the new
+                profile with this one alongside a teacher or parent.
+              </p>
+              <div className="mt-6 flex sm:justify-end">
+                <button
+                  type="button"
+                  onClick={handleRetake}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#c9a34e] px-5 py-3 text-sm font-bold text-[#101d35] transition hover:bg-[#b8943f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101d35]"
+                >
+                  <RotateCcw size={16} aria-hidden="true" />
+                  Retake the assessment
+                </button>
+              </div>
+            </div>
+            <img
+              src="/assets/report/reading-books.jpg"
+              alt="A learner reading and studying with a stack of books"
+              loading="lazy"
+              className="h-56 w-full object-cover md:h-full"
+            />
+          </div>
+        </section>
+
+        {/* Bottom navigation: Discover + Pathways */}
+        <nav aria-label="Continue exploring" className="mt-10 grid gap-4 sm:grid-cols-2">
+          <Link
+            href="/discover"
+            className="group flex items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm transition hover:border-[var(--brand)]/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#073f63] text-white transition group-hover:bg-[#0f6ea8]">
+              <Compass size={22} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-bold text-[var(--foreground)]">
+                Discover what you enjoy
+              </span>
+              <span className="mt-0.5 block text-sm leading-6 text-[var(--muted-foreground)]">
+                Describe a few activities you love and see which subjects they point to.
+              </span>
+            </span>
+            <ArrowRight
+              size={18}
+              aria-hidden="true"
+              className="shrink-0 text-[var(--brand)] transition group-hover:translate-x-1"
+            />
+          </Link>
+
+          <Link
+            href="/pathways"
+            className="group flex items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm transition hover:border-[var(--brand)]/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#2e8b57] text-white transition group-hover:bg-[#26734a]">
+              <Map size={22} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-bold text-[var(--foreground)]">
+                Explore the pathways
+              </span>
+              <span className="mt-0.5 block text-sm leading-6 text-[var(--muted-foreground)]">
+                Browse every Senior School pathway, its tracks, subjects and careers.
+              </span>
+            </span>
+            <ArrowRight
+              size={18}
+              aria-hidden="true"
+              className="shrink-0 text-[var(--brand)] transition group-hover:translate-x-1"
+            />
+          </Link>
+        </nav>
       </div>
     </main>
   );
@@ -1378,6 +1809,10 @@ function ReportsPage({
 
 export default function CareerPath() {
   const [page, setPage] = useState<Page>("preview");
+  const [startData, setStartData] = useState<{
+    name: string;
+    email: string;
+  } | null>(null);
   const [completedAssessment, setCompletedAssessment] = useState<{
     name: string;
     email: string;
@@ -1399,6 +1834,7 @@ export default function CareerPath() {
     assessment: "CareerPath Assessment — Profound IQ Consulting",
     checkout: "Secure Checkout — Profound IQ Consulting",
     reports: "Your CareerPath Report — Profound IQ Consulting",
+    certificate: "Your CareerPath Certificate — Profound IQ Consulting",
   };
 
   const { redirect, navigate } = usePostPaymentRedirect({
@@ -1428,9 +1864,17 @@ export default function CareerPath() {
 
   useEffect(() => {
     const pathname = window.location.pathname;
-    if (pathname.endsWith("/careerpath/assessment") || pathname === "/riasec/assessment") setPage("assessment");
-    else if (pathname.endsWith("/careerpath/checkout") || pathname === "/riasec/checkout") setPage("checkout");
-    else if (pathname.endsWith("/careerpath/reports") || pathname === "/riasec/reports") setPage("reports");
+    const base = getCareerPathBase();
+    if (pathname === base || pathname === `${base}/`) {
+      // Always start from the beginning at the CareerPath landing page:
+      // discard any saved in-progress assessment draft.
+      localStorage.removeItem("careerpath-assessment");
+    }
+    if (pathname.endsWith("/careerpath/assessment")) setPage("assessment");
+    else if (pathname.endsWith("/careerpath/checkout")) setPage("checkout");
+    else if (pathname.endsWith("/careerpath/reports")) setPage("reports");
+    else if (pathname.endsWith("/careerpath/certificate")) setPage("certificate");
+    else if (pathname === base || pathname === `${base}/`) setPage("preview");
 
     const query = new URLSearchParams(window.location.search);
     const reference = query.get("reference");
@@ -1449,22 +1893,13 @@ export default function CareerPath() {
         }
       );
     }
-  }, [location]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const saved = localStorage.getItem("careerpath-assessment");
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed.answers && Object.keys(parsed.answers).length > 0) {
-          setPage("assessment");
-        }
-      } catch {
-        localStorage.removeItem("careerpath-assessment");
-      }
+    if (
+      reference &&
+      (pathname.endsWith("/reports") || pathname.endsWith("/certificate"))
+    ) {
+      setCheckoutReference(reference);
     }
-  }, []);
+  }, [location]);
 
   const handleAssessmentComplete = (data: {
     name: string;
@@ -1498,10 +1933,39 @@ export default function CareerPath() {
     setLocation(path);
   };
 
+  if (page === "certificate") {
+    return (
+      <div
+        className="cp-learner min-h-screen bg-[var(--background)] text-[var(--foreground)]"
+        id="main-content"
+        tabIndex={-1}
+      >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--brand)] focus:text-white focus:rounded focus:font-bold"
+        >
+          Skip to main content
+        </a>
+        <CertificatePage
+          onBack={() => {
+            const ref = new URLSearchParams(window.location.search).get(
+              "reference"
+            );
+            if (ref) setCheckoutReference(ref);
+            navigateTo(
+              "reports",
+              `${getCareerPathBase()}/reports${ref ? `?reference=${encodeURIComponent(ref)}` : ""}`
+            );
+          }}
+        />
+      </div>
+    );
+  }
+
   if (page === "reports" && (unlockedReport || checkoutReference)) {
     return (
       <div
-        className="min-h-screen bg-[var(--background)] text-[var(--foreground)]"
+        className="cp-learner min-h-screen bg-[var(--background)] text-[var(--foreground)]"
         id="main-content"
         tabIndex={-1}
       >
@@ -1522,7 +1986,7 @@ export default function CareerPath() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
+    <div className="cp-learner min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--brand)] focus:text-white focus:rounded focus:font-bold"
@@ -1542,11 +2006,9 @@ export default function CareerPath() {
         {page === "preview" && (
           <ValuePreviewPage
             onStart={data => {
-              // Store name/email for assessment page
-              localStorage.setItem(
-                "careerpath-participant",
-                JSON.stringify(data)
-              );
+              // Always begin a fresh assessment from the preview form.
+              localStorage.removeItem("careerpath-assessment");
+              setStartData(data);
               navigateTo(
                 "assessment",
                 `${getCareerPathBase()}/assessment`
@@ -1560,8 +2022,8 @@ export default function CareerPath() {
           <AssessmentPage
             onComplete={handleAssessmentComplete}
             onBack={() => navigateTo("preview", getCareerPathBase())}
-            defaultName={completedAssessment?.name}
-            defaultEmail={completedAssessment?.email}
+            defaultName={startData?.name ?? completedAssessment?.name}
+            defaultEmail={startData?.email ?? completedAssessment?.email}
           />
         )}
         {page === "checkout" && completedAssessment && (

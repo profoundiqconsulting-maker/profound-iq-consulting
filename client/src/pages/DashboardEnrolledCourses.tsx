@@ -93,7 +93,7 @@ function getCourseStatus(
       stage.paymentStatus === "failed" || stage.paymentStatus === "cancelled"
   );
   const allStagesPaid =
-    (record.stages ?? []).length >= 4 &&
+    (record.stages ?? []).length > 0 &&
     record.stages.every(stage => stage.paymentStatus === "paid");
 
   if (hasFailedPayment && !allStagesPaid) return "expired";
@@ -552,7 +552,13 @@ export default function DashboardEnrolledCourses() {
                       )}
 
                       <div className="flex items-center justify-between gap-2">
-                        <Link href={`/courses/${record.enrollment.courseSlug}`}>
+                        <Link
+                          href={
+                            status === "completed"
+                              ? `/courses/${record.enrollment.courseSlug}?workspace=1`
+                              : `/courses/${record.enrollment.courseSlug}`
+                          }
+                        >
                           <Button
                             variant={
                               status === "completed" || status === "in-progress"

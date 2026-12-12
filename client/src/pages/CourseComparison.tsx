@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Copy, Share2, X } from "lucide-react";
 import { Link } from "wouter";
 import { toast } from "sonner";
-import { SiteNavigation } from "@/components/SiteNavigation";
 import { CourseCoverImage } from "@/components/CourseCoverImage";
 import { CourseShareActions } from "@/components/CourseShareActions";
 import { courseCatalog } from "@shared/courseCatalog";
@@ -94,7 +93,6 @@ export default function CourseComparison() {
 
   return (
     <div className="min-h-screen bg-[#f7f3e8] text-[var(--fg)]">
-      <SiteNavigation variant="public" />
       <main>
         <section className="dark bg-[#101d35] px-5 pb-20 pt-14 text-[var(--fg)] sm:px-10 lg:pb-24 lg:pt-20">
           <div className="container">

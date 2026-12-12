@@ -23,6 +23,7 @@ import {
   YAxis,
 } from "recharts";
 import { trpc } from "@/lib/trpc";
+import { SocialIcon } from "@/components/SocialMediaIcons";
 import { toast } from "sonner";
 import { getShareTrend } from "@shared/socialAnalytics";
 
@@ -143,18 +144,20 @@ export default function AdminCourseShareAnalytics() {
     setFromDate(start.toISOString().slice(0, 10));
     setToDate(end.toISOString().slice(0, 10));
   };
-  const quickShare = (platform: "linkedin" | "facebook" | "x" | "whatsapp") => {
+  const quickShare = (
+    platform: "facebook" | "whatsapp" | "tiktok" | "linkedin"
+  ) => {
     if (!previewUrl || !selectedCourse) return;
     const pageUrl = `${PUBLISHED_SITE_ORIGIN}/courses/${encodeURIComponent(selectedCourse.slug)}`;
     const text = `Explore ${selectedCourse.title} from Profound IQ Consulting`;
     const shareUrl =
-      platform === "linkedin"
-        ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`
-        : platform === "facebook"
-          ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`
-          : platform === "x"
-            ? `https://x.com/intent/post?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(text)}`
-            : `https://wa.me/?text=${encodeURIComponent(`${text}: ${pageUrl}`)}`;
+      platform === "facebook"
+        ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}&quote=${encodeURIComponent(text)}`
+        : platform === "whatsapp"
+          ? `https://wa.me/?text=${encodeURIComponent(`${text}: ${pageUrl}`)}`
+          : platform === "tiktok"
+            ? `https://www.tiktok.com/share/video?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(text)}`
+            : `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`;
     void trackShare.mutateAsync({
       eventName: "course_shared",
       metadata: {
@@ -487,31 +490,39 @@ export default function AdminCourseShareAnalytics() {
           </span>
           <button
             type="button"
-            onClick={() => quickShare("linkedin")}
-            className="border border-[#16243d]/20 px-3 py-2 text-xs font-bold"
-          >
-            LinkedIn
-          </button>
-          <button
-            type="button"
             onClick={() => quickShare("facebook")}
-            className="border border-[#16243d]/20 px-3 py-2 text-xs font-bold"
+            aria-label="Share on Facebook"
+            title="Share on Facebook"
+            className="inline-flex items-center gap-1.5 border border-[#16243d]/20 px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e]"
           >
-            Facebook
-          </button>
-          <button
-            type="button"
-            onClick={() => quickShare("x")}
-            className="border border-[#16243d]/20 px-3 py-2 text-xs font-bold"
-          >
-            X
+            <SocialIcon platform="facebook" size={14} /> Facebook
           </button>
           <button
             type="button"
             onClick={() => quickShare("whatsapp")}
-            className="border border-[#16243d]/20 px-3 py-2 text-xs font-bold"
+            aria-label="Share on WhatsApp"
+            title="Share on WhatsApp"
+            className="inline-flex items-center gap-1.5 border border-[#16243d]/20 px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e]"
           >
-            WhatsApp
+            <SocialIcon platform="whatsapp" size={14} /> WhatsApp
+          </button>
+          <button
+            type="button"
+            onClick={() => quickShare("tiktok")}
+            aria-label="Share on TikTok"
+            title="Share on TikTok"
+            className="inline-flex items-center gap-1.5 border border-[#16243d]/20 px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e]"
+          >
+            <SocialIcon platform="tiktok" size={14} /> TikTok
+          </button>
+          <button
+            type="button"
+            onClick={() => quickShare("linkedin")}
+            aria-label="Share on LinkedIn"
+            title="Share on LinkedIn"
+            className="inline-flex items-center gap-1.5 border border-[#16243d]/20 px-3 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e]"
+          >
+            <SocialIcon platform="linkedin" size={14} /> LinkedIn
           </button>
         </div>
       )}

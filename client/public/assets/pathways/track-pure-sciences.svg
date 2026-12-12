@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Illustration of a microscope and a rack of test tubes">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef6fb"/>
+      <stop offset="1" stop-color="#d9ecf7"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="3" fill="#0f6ea8" opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="700" cy="60" r="190" fill="#0f6ea8" opacity="0.10"/>
+  <circle cx="70" cy="460" r="160" fill="#2e8b57" opacity="0.08"/>
+  <rect x="24" y="24" width="156" height="104" fill="url(#dots)" opacity="0.5"/>
+  <rect x="620" y="360" width="156" height="116" fill="url(#dots)" opacity="0.45"/>
+  <!-- microscope -->
+  <g>
+    <rect x="205" y="392" width="200" height="24" rx="10" fill="#073f63"/>
+    <path d="M295 392 L335 258 Q340 240 358 243 L398 255" fill="none" stroke="#073f63" stroke-width="17" stroke-linecap="round"/>
+    <g transform="translate(392 218) rotate(38)">
+      <rect x="-18" y="-98" width="36" height="152" rx="11" fill="#0f6ea8"/>
+      <rect x="-12" y="-122" width="24" height="28" rx="7" fill="#073f63"/>
+      <rect x="-10" y="52" width="20" height="24" rx="4" fill="#c9a34e"/>
+    </g>
+    <rect x="312" y="336" width="158" height="17" rx="5" fill="#073f63"/>
+    <rect x="352" y="322" width="86" height="12" rx="3" fill="#bfe0f2" stroke="#073f63" stroke-width="3"/>
+    <circle cx="398" cy="380" r="13" fill="#c9a34e"/>
+    <circle cx="398" cy="380" r="13" fill="none" stroke="#073f63" stroke-width="4"/>
+  </g>
+  <!-- test tube rack -->
+  <g>
+    <rect x="486" y="340" width="222" height="26" rx="7" fill="#9c6b3c"/>
+    <rect x="500" y="366" width="16" height="52" fill="#9c6b3c"/>
+    <rect x="678" y="366" width="16" height="52" fill="#9c6b3c"/>
+    <g transform="translate(525 342)">
+      <rect x="-14" y="-104" width="28" height="118" rx="14" fill="#ffffff" stroke="#0f6ea8" stroke-width="4"/>
+      <path d="M-14 -18 V0 Q-14 14 0 14 Q14 14 14 0 V-18 Z" fill="#0f6ea8"/>
+    </g>
+    <g transform="translate(571 342)">
+      <rect x="-14" y="-124" width="28" height="138" rx="14" fill="#ffffff" stroke="#0f6ea8" stroke-width="4"/>
+      <path d="M-14 -2 V0 Q-14 14 0 14 Q14 14 14 0 V-2 Z" fill="#2e8b57"/>
+      <circle cx="-4" cy="-20" r="4" fill="#2e8b57"/>
+      <circle cx="5" cy="-34" r="3" fill="#2e8b57"/>
+    </g>
+    <g transform="translate(617 342)">
+      <rect x="-14" y="-92" width="28" height="106" rx="14" fill="#ffffff" stroke="#0f6ea8" stroke-width="4"/>
+      <path d="M-14 -30 V0 Q-14 14 0 14 Q14 14 14 0 V-30 Z" fill="#c9a34e"/>
+    </g>
+    <g transform="translate(663 342)">
+      <rect x="-14" y="-114" width="28" height="128" rx="14" fill="#ffffff" stroke="#0f6ea8" stroke-width="4"/>
+      <path d="M-14 -10 V0 Q-14 14 0 14 Q14 14 14 0 V-10 Z" fill="#e8b4b8"/>
+      <circle cx="3" cy="-26" r="3.5" fill="#e8b4b8"/>
+    </g>
+  </g>
+  <!-- small flask deco -->
+  <g transform="translate(150 168) scale(0.85)">
+    <rect x="-14" y="-34" width="28" height="10" rx="3" fill="#2e8b57"/>
+    <path d="M-9 -24 L9 -24 L9 -2 L26 26 Q29 32 21 32 H-21 Q-29 32 -26 26 L-9 -2 Z" fill="#ffffff" stroke="#2e8b57" stroke-width="4"/>
+    <path d="M-15 12 H15 L21 26 Q21 32 14 32 H-14 Q-21 32 -21 26 Z" fill="#2e8b57" opacity="0.8"/>
+  </g>
+  <path d="M0 442 Q200 414 400 438 T800 432 V500 H0 Z" fill="#0f6ea8" opacity="0.12"/>
+</svg>

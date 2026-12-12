@@ -3,10 +3,14 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calculator, ArrowRight, CheckCircle2 } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useSeniorNextCompletion } from "@/lib/seniorNextCompletion";
 import { KuccpsCalculator } from "@/components/portal/KuccpsCalculator";
+import { SeniorHomeButton } from "@/components/portal/SeniorHomeButton";
 
 export default function SeniorClusterPoints() {
+  const [, navigate] = useLocation();
+  const { completeMilestoneOnNext } = useSeniorNextCompletion();
   const { user } = useAuth();
 
   if (!user) {
@@ -40,12 +44,15 @@ export default function SeniorClusterPoints() {
   return (
     <div className="min-h-screen bg-[var(--bg)]">
             <main className="container mx-auto px-4 py-8 sm:px-6 max-w-3xl">
-        <Link
-          href="/portal/senior/introduction"
-          className="inline-flex items-center gap-2 text-sm text-[#4a566a] hover:text-[#16243d] hover:underline transition-colors mb-6"
-        >
-          <ArrowRight className="h-4 w-4 rotate-180" /> Back to Introduction
-        </Link>
+        <div className="mb-6 flex items-center justify-between">
+          <Link
+            href="/portal/senior/introduction"
+            className="inline-flex items-center gap-2 text-sm text-[#4a566a] hover:text-[#16243d] hover:underline transition-colors"
+          >
+            <ArrowRight className="h-4 w-4 rotate-180" /> Back to Introduction
+          </Link>
+          <SeniorHomeButton />
+        </div>
 
         <Card className="p-6 sm:p-8">
           <div className="flex items-center gap-3 mb-6">
@@ -78,14 +85,12 @@ export default function SeniorClusterPoints() {
               <ArrowRight className="h-4 w-4 rotate-180" /> Back to Introduction
             </Link>
             <Button
-              asChild
+              onClick={() => { void completeMilestoneOnNext(2).then(() => navigate("/portal/senior/subject-matcher")); }}
               className="bg-[#c9a34e] text-[#16243d] hover:bg-[#b2701e] py-3 px-6 text-lg font-semibold"
             >
-              <Link href="/portal/senior/subject-matcher">
                 Next: Milestone 3 · Subject Matcher{" "}
                 <ArrowRight className="h-4 w-4 ml-1" />
-              </Link>
-            </Button>
+              </Button>
           </div>
         </Card>
       </main>

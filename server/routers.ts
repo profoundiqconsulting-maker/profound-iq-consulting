@@ -141,6 +141,7 @@ import {
   listCourseRecommendationHistory,
   toggleSavedCourse,
   getCoursePaymentStageByReference,
+listCoursePaymentStagesByReference,
   getCoursePaymentStageById,
   hasCourseAccessGrant,
   listCourseAccessGrants,
@@ -473,6 +474,7 @@ import {
 import {
   canAccessAssessmentCertificate,
   canBypassCoursePayment,
+requiredPaymentStageForModule,
   qualityControlQuizScore,
 } from "../shared/courseAccess";
 import {
@@ -2547,7 +2549,7 @@ export const appRouter = router({
         const db = await getDb();
         if (!db) throw new Error("Database is not available");
         const milestone = input.milestone;
-        const freeMilestones = new Set([1, 3, 4, 5, 6, 7, 8]);
+        const freeMilestones = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
         if (!freeMilestones.has(milestone)) {
           throw new TRPCError({
             code: "BAD_REQUEST",
@@ -2843,7 +2845,7 @@ export const appRouter = router({
     recordCertificateShare: publicProcedure
       .input(
         z.object({
-          platform: z.enum(["native", "linkedin", "facebook", "whatsapp", "x"]),
+          platform: z.enum(["facebook", "whatsapp", "tiktok", "linkedin"]),
           certificateNumber: z.string().trim().min(6).max(80),
           courseTitle: z.string().trim().max(180).optional(),
         })
@@ -3004,13 +3006,18 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ ctx, input }) => {
+        const catalogCourse = courseCatalog.find(
+          course => course.slug === input.courseSlug
+        );
         const enrollment = await getOrCreateCourseEnrollment({
           userOpenId: ctx.user.openId,
           courseSlug: input.courseSlug,
           name: input.application.fullName,
           email: input.application.email,
           amountKes: 0,
-          stageAmountsKes: [0, 0, 0, 0],
+          stageAmountsKes: catalogCourse
+            ? catalogCourse.stageAmountsKes.map(() => 0)
+            : [0, 0, 0, 0],
         });
         if (!enrollment) {
           throw new TRPCError({
@@ -3451,14 +3458,13 @@ export const appRouter = router({
         const moduleNumber = Number(
           input.lessonId.match(/module-(\\d+)/)?.[1] ?? 0
         );
-        const requiredStage =
-          moduleNumber >= 8
-            ? 4
-            : moduleNumber >= 5
-              ? 3
-              : moduleNumber >= 2
-                ? 2
-                : 0;
+        const lessonCourse = courseCatalog.find(
+          item => item.slug === record.enrollment.courseSlug
+        );
+        const requiredStage = requiredPaymentStageForModule(
+          Math.max(moduleNumber - 1, 0),
+          lessonCourse?.modules.length ?? 10
+        );
         const accessOverride = canBypassCoursePayment({
           hasAccessGrant: await hasCourseAccessGrant(
             ctx.user.openId,
@@ -3524,14 +3530,13 @@ export const appRouter = router({
         const moduleNumber = Number(
           input.lessonId.match(/module-(\\d+)/)?.[1] ?? 0
         );
-        const requiredStage =
-          moduleNumber >= 8
-            ? 4
-            : moduleNumber >= 5
-              ? 3
-              : moduleNumber >= 2
-                ? 2
-                : 0;
+        const completeLessonCourse = courseCatalog.find(
+          item => item.slug === record.enrollment.courseSlug
+        );
+        const requiredStage = requiredPaymentStageForModule(
+          Math.max(moduleNumber - 1, 0),
+          completeLessonCourse?.modules.length ?? 10
+        );
         const accessOverride = canBypassCoursePayment({
           hasAccessGrant: await hasCourseAccessGrant(
             ctx.user.openId,
@@ -3599,14 +3604,10 @@ export const appRouter = router({
         const moduleNumber = Number(
           input.moduleId.match(/module-(\\d+)/)?.[1] ?? 0
         );
-        const requiredStage =
-          moduleNumber >= 8
-            ? 4
-            : moduleNumber >= 5
-              ? 3
-              : moduleNumber >= 2
-                ? 2
-                : 0;
+        const requiredStage = requiredPaymentStageForModule(
+          Math.max(moduleNumber - 1, 0),
+          course?.modules.length ?? 10
+        );
         const accessOverride = canBypassCoursePayment({
           hasAccessGrant: await hasCourseAccessGrant(
             ctx.user.openId,
@@ -3822,6 +3823,82 @@ export const appRouter = router({
           productType: "course_stage",
         };
       }),
+    initializeRemainingStagesInlinePayment: protectedProcedure
+      .input(z.object({ enrollmentId: z.number().int().positive() }))
+      .mutation(async ({ ctx, input }) => {
+        const state = await listCourseEnrollmentState(ctx.user.openId);
+        const record = state.find(
+          item => item.enrollment.id === input.enrollmentId
+        );
+        if (!record || !ctx.user.email)
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Course enrollment not found.",
+          });
+        const unpaidStages = record.stages.filter(
+          stage => stage.paymentStatus !== "paid" && stage.amountKes > 0
+        );
+        const accessOverride = canBypassCoursePayment({
+          hasAccessGrant: await hasCourseAccessGrant(
+            ctx.user.openId,
+            record.enrollment.courseSlug
+          ),
+        });
+        if (accessOverride)
+          return {
+            paid: true as const,
+            accessGranted: true as const,
+            reference: unpaidStages[0]?.paystackReference,
+          };
+        if (unpaidStages.length === 0)
+          return {
+            paid: true as const,
+            reference: record.stages.find(
+              stage => stage.paymentStatus === "paid"
+            )?.paystackReference,
+          };
+        const totalKes = unpaidStages.reduce(
+          (sum, stage) => sum + stage.amountKes,
+          0
+        );
+        const reference = `piq-course-${Date.now()}-${randomUUID().replace(/-/g, "").slice(0, 10)}`;
+        // One shared reference across every unpaid stage row: verify
+        // and the webhook settle all of them from the single payment.
+        for (const stage of unpaidStages) {
+          await setCoursePaymentStageReference(stage.id, reference);
+        }
+        const payment = await paystackRequest("/transaction/initialize", {
+          method: "POST",
+          body: JSON.stringify({
+            amount: totalKes * 100,
+            currency: "KES",
+            email: ctx.user.email,
+            reference,
+            payment_page: 1,
+            metadata: JSON.stringify({
+              enrollmentId: input.enrollmentId,
+              courseSlug: record.enrollment.courseSlug,
+              stages: unpaidStages.map(stage => stage.stage),
+              product_type: "course_stage_all",
+            }),
+          }),
+        });
+        const accessCode = payment.data as { access_code?: string };
+        const course = courseCatalog.find(
+          item => item.slug === record.enrollment.courseSlug
+        );
+        return {
+          accessCode: accessCode.access_code as string,
+          reference,
+          enrollmentId: input.enrollmentId,
+          courseSlug: record.enrollment.courseSlug,
+          stage: unpaidStages[0].stage,
+          stages: unpaidStages.map(stage => stage.stage),
+          amountKes: totalKes,
+          productName: course?.title ?? "Course",
+          productType: "course_stage",
+        };
+      }),
     verifyStagePayment: protectedProcedure
       .input(z.object({ reference: z.string().min(15).max(140) }))
       .mutation(async ({ ctx, input }) => {
@@ -3840,7 +3917,24 @@ export const appRouter = router({
             code: "FORBIDDEN",
             message: "This payment is not available to your account.",
           });
-        if (stage.paymentStatus === "paid") {
+        // A "pay all remaining stages" checkout shares one reference
+        // across every unpaid stage row; settle all of them together.
+        const stagesForReference = record.stages.filter(
+          candidate => candidate.paystackReference === input.reference
+        );
+        const referenceStages =
+          stagesForReference.length > 0 ? stagesForReference : [stage];
+        const referenceTotalKes = referenceStages.reduce(
+          (sum, candidate) => sum + candidate.amountKes,
+          0
+        );
+        const unpaidForReference = referenceStages.filter(
+          candidate => candidate.paymentStatus !== "paid"
+        );
+        if (
+          stage.paymentStatus === "paid" &&
+          unpaidForReference.length === 0
+        ) {
           const passed = new Set(
             record.quizAttempts
               .filter(attempt => attempt.passed)
@@ -3945,17 +4039,19 @@ export const appRouter = router({
         if (
           transaction.reference !== input.reference ||
           transaction.status !== "success" ||
-          transaction.amount !== stage.amountKes * 100 ||
+          transaction.amount !== referenceTotalKes * 100 ||
           transaction.currency !== "KES"
         )
           throw new TRPCError({
             code: "PAYMENT_REQUIRED",
             message: "Course stage payment could not be verified.",
           });
-        await updateCoursePaymentStageStatus(stage.id, {
-          status: "paid",
-          paid: true,
-        });
+        for (const referenceStage of unpaidForReference) {
+          await updateCoursePaymentStageStatus(referenceStage.id, {
+            status: "paid",
+            paid: true,
+          });
+        }
         const course = courseCatalog.find(
           item => item.slug === record.enrollment.courseSlug
         );
@@ -3964,8 +4060,11 @@ export const appRouter = router({
             to: record.enrollment.email,
             participantName: record.enrollment.name,
             reference: input.reference,
-            productName: course?.title ?? "Course",
-            amountKes: stage.amountKes,
+            productName:
+              referenceStages.length > 1
+                ? `${course?.title ?? "Course"} (all remaining stages)`
+                : (course?.title ?? "Course"),
+            amountKes: referenceTotalKes,
             paidAt: new Date(),
             productType: "course_stage",
             courseSlug: record.enrollment.courseSlug,
@@ -3974,9 +4073,14 @@ export const appRouter = router({
         } catch (error) {
           console.error("[Paystack] Course receipt email failed:", error);
         }
+        const paidStageCountAfter = record.stages.filter(
+          candidate =>
+            candidate.paymentStatus === "paid" ||
+            unpaidForReference.some(unpaid => unpaid.id === candidate.id)
+        ).length;
         if (
-          stage.stage === 4 &&
-          record.stages.filter(s => s.paymentStatus === "paid").length >= 4
+          record.stages.length > 0 &&
+          paidStageCountAfter >= record.stages.length
         ) {
           const passed = new Set(
             record.quizAttempts
@@ -4131,7 +4235,7 @@ export const appRouter = router({
           });
         }
         if (
-          record.stages.length === 0 ||
+          record.stages.length > 0 &&
           record.stages.some(stage => stage.paymentStatus !== "paid")
         ) {
           throw new TRPCError({
@@ -9666,7 +9770,7 @@ export const appRouter = router({
     recordShare: protectedProcedure
       .input(
         z.object({
-          platform: z.enum(["linkedin", "whatsapp", "facebook", "x", "email"]),
+          platform: z.enum(["facebook", "whatsapp", "tiktok", "linkedin"]),
           asset: z.enum(["certificate", "report"]),
         })
       )
@@ -9856,6 +9960,7 @@ export const appRouter = router({
           reference: input.reference,
           participantName: attempt.name,
           createdAt: attempt.createdAt,
+          issuedAt: attempt.paidAt ?? attempt.createdAt,
         };
       }),
     adminOverview: adminProcedure.query(() => getCareerPathAdminOverview()),
@@ -10540,11 +10645,6 @@ export const appRouter = router({
       portals: [
         { id: "junior", label: "Junior School", signupGroup: "student" },
         { id: "senior", label: "Senior School", signupGroup: "student" },
-        {
-          id: "tertiary",
-          label: "Tertiary / University",
-          signupGroup: "student",
-        },
         {
           id: "professional",
           label: "Professional",

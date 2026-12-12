@@ -39,6 +39,16 @@ interface CourseEnrollmentFormProps {
   className?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /**
+   * "dialog" (default) renders a trigger button + modal. "inline" renders
+   * only the enrollment form — used by /auth?mode=register so account
+   * creation and course enrollment complete in a single step.
+   */
+  variant?: "dialog" | "inline";
+  /** Overrides the trigger button label, e.g. "Unlock Modules 2–4". */
+  label?: string;
+  /** Signup portal attribution forwarded to account registration. */
+  portal?: string;
 }
 
 export function CourseEnrollmentForm({
@@ -46,6 +56,9 @@ export function CourseEnrollmentForm({
   className,
   open: openProp,
   onOpenChange,
+  variant = "dialog",
+  label,
+  portal,
 }: CourseEnrollmentFormProps) {
   const [, navigate] = useLocation();
   const utils = trpc.useUtils();
@@ -215,7 +228,7 @@ export function CourseEnrollmentForm({
 
   const today = new Date().toISOString().slice(0, 10);
   const currentYear = new Date().getFullYear();
-  const signupHref = `/signup?returnTo=${encodeURIComponent(
+  const signupHref = `/auth?mode=register&course=${courseSlug}&returnTo=${encodeURIComponent(
     `/courses/${courseSlug}?workspace=1`
   )}`;
 
@@ -326,6 +339,7 @@ export function CourseEnrollmentForm({
           email: form.email.trim().toLowerCase(),
           phone: form.phone.trim(),
           password: accountPassword,
+          ...(portal ? { portal } : {}),
         });
         await utils.auth.me.invalidate();
         const session = await utils.auth.me.fetch();
@@ -387,67 +401,8 @@ export function CourseEnrollmentForm({
     checkout.isPending ||
     verify.isPending;
 
-  return (
+  const formBody = (
     <>
-      <Button
-        type="button"
-        onClick={() => {
-          if (!isAuthenticated) {
-            navigate(signupHref);
-            return;
-          }
-          setIsOpen(true);
-          setFormErrors({});
-          setSubmitting(false);
-          setInlineProduct(null);
-        }}
-        disabled={authLoading || pending}
-        variant="brand"
-        size="default"
-        className={cn(
-          "mt-6 disabled:cursor-wait disabled:opacity-60",
-          className
-        )}
-      >
-        {!isAuthenticated ? (
-          <ArrowRight size={14} />
-        ) : pending ? (
-          <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-        ) : (
-          <ArrowRight size={14} />
-        )}
-        {!isAuthenticated ? "Sign up to enroll" : "Enroll in course"}
-      </Button>
-
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent
-          showCloseButton={false}
-          className="max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-slate-200 bg-[#fffdf7] p-4 text-slate-900 shadow-2xl sm:p-6 lg:p-8"
-        >
-          <DialogHeader className="sticky top-0 z-10 -mx-4 -mt-4 mb-2 flex-row items-start justify-between border-b border-slate-200 bg-[#fffdf7] px-4 py-4 text-left sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:px-8">
-            <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[.13em] text-[var(--brand)]">
-                Profound IQ Consulting
-              </p>
-              <DialogTitle className="display mt-1 text-2xl text-[#16243d] sm:text-3xl">
-                {isAuthenticated ? "Course enrollment" : "Create account & enroll"}
-              </DialogTitle>
-              <DialogDescription className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-                Complete your learner application. We’ll prefill your account
-                details when available, so they stay consistent across your
-                profile and enrollment.
-              </DialogDescription>
-            </div>
-            <DialogClose asChild>
-              <button
-                type="button"
-                aria-label="Close enrollment form"
-                className="ml-3 grid size-10 shrink-0 place-items-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-[#16243d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand)]"
-              >
-                <X size={18} />
-              </button>
-            </DialogClose>
-          </DialogHeader>
           <div className="mb-1 rounded-xl border border-[var(--brand)]/20 bg-[var(--brand)]/[.08] px-4 py-3 text-sm text-slate-700">
             <span className="font-semibold">Six sections.</span> Your required
             details are marked with an asterisk. You can review everything
@@ -502,6 +457,7 @@ export function CourseEnrollmentForm({
                           formErrors.accountPasswordConfirm}
                       </p>
                     )}
+                    {variant !== "inline" && (
                     <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
                       <a
                         href={`/auth?mode=login&returnTo=${encodeURIComponent(`/courses/${courseSlug}?workspace=1`)}`}
@@ -535,6 +491,7 @@ export function CourseEnrollmentForm({
                         I’ve signed in
                       </button>
                     </div>
+                    )}
                     {formErrors.account && (
                       <p role="alert" className="mt-2 text-xs text-[#e57373]">
                         {formErrors.account}
@@ -1048,8 +1005,82 @@ export function CourseEnrollmentForm({
                       : "Create account & submit enrollment"}
                 </button>
               </form>
+    </>
+  );
+
+  return (
+    <>
+      {variant !== "inline" && (
+      <Button
+        type="button"
+        onClick={() => {
+          if (!isAuthenticated) {
+            navigate(signupHref);
+            return;
+          }
+          setIsOpen(true);
+          setFormErrors({});
+          setSubmitting(false);
+          setInlineProduct(null);
+        }}
+        disabled={authLoading || pending}
+        variant="brand"
+        size="default"
+        className={cn(
+          "mt-6 disabled:cursor-wait disabled:opacity-60",
+          className
+        )}
+      >
+        {!isAuthenticated ? (
+          <ArrowRight size={14} />
+        ) : pending ? (
+          <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+        ) : (
+          <ArrowRight size={14} />
+        )}
+        {label ?? (!isAuthenticated ? "Sign up to enroll" : "Enroll in course")}
+      </Button>
+      )}
+
+
+      {variant === "inline" ? (
+        <section aria-label="Course enrollment">{formBody}</section>
+      ) : (
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent
+          showCloseButton={false}
+          className="max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-slate-200 bg-[#fffdf7] p-4 text-slate-900 shadow-2xl sm:p-6 lg:p-8"
+        >
+          <DialogHeader className="sticky top-0 z-10 -mx-4 -mt-4 mb-2 flex-row items-start justify-between border-b border-slate-200 bg-[#fffdf7] px-4 py-4 text-left sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:px-8">
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-[.13em] text-[var(--brand)]">
+                Profound IQ Consulting
+              </p>
+              <DialogTitle className="display mt-1 text-2xl text-[#16243d] sm:text-3xl">
+                {isAuthenticated ? "Course enrollment" : "Create account & enroll"}
+              </DialogTitle>
+              <DialogDescription className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+                Complete your learner application. We’ll prefill your account
+                details when available, so they stay consistent across your
+                profile and enrollment.
+              </DialogDescription>
+            </div>
+            <DialogClose asChild>
+              <button
+                type="button"
+                aria-label="Close enrollment form"
+                className="ml-3 grid size-10 shrink-0 place-items-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-[#16243d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand)]"
+              >
+                <X size={18} />
+              </button>
+            </DialogClose>
+          </DialogHeader>
+          {formBody}
+
         </DialogContent>
       </Dialog>
+      )}
+
 
       <PaystackInlineModal
         open={inlineModalOpen}

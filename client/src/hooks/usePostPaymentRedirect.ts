@@ -65,7 +65,7 @@ export function usePostPaymentRedirect({
       );
       const hasCertificate = (enrollment?.certificates?.length ?? 0) > 0;
       const allStagesPaid =
-        (enrollment?.stages?.length ?? 0) >= 4 &&
+        (enrollment?.stages?.length ?? 0) > 0 &&
         enrollment?.stages.every(s => s.paymentStatus === "paid");
       isComplete = hasCertificate && allStagesPaid;
     }

@@ -1,4 +1,4 @@
-/* Profound IQ Consulting — Assessment flow redesigned for executive conversion */
+/* Profound IQ Consulting - Assessment flow redesigned for executive conversion */
 /* SEO: <title>Self Assessment | Profound IQ Consulting</title> meta[name="description"] meta[property="og:title"] meta[property="og:description"] meta[property="og:url"] */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PUBLISHED_SITE_ORIGIN } from "@shared/siteOrigin";
@@ -43,7 +43,6 @@ import {
   type RoleLens,
 } from "@shared/assessment";
 import { trpc } from "@/lib/trpc";
-import { TransformationNav } from "@/components/TransformationNav";
 import { SocialSharing, type SocialPlatform } from "@/components/SocialSharing";
 
 import {
@@ -209,7 +208,7 @@ function AssessmentFlowPagination({
             className={cn(
               "px-3 py-1.5 text-xs font-black uppercase tracking-wider rounded-xl transition-all",
               i === modulePage
-                ? "bg-[var(--brand)] text-[var(--navy-deep)] shadow"
+                ? "bg-[var(--brand)] text-[var(--foreground)] shadow"
                 : assessmentComplete || (i < modulePage && answeredCount > 0)
                 ? "bg-[var(--success)]/10 text-[var(--success)] border border-[var(--success)]"
                 : "bg-[var(--muted)] text-[var(--muted-foreground)] hover:bg-[var(--brand)]/10 hover:text-[var(--brand)] border border-[var(--border)]"
@@ -541,7 +540,6 @@ export default function Assessment() {
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-body">
-      <TransformationNav active="assessment" />
 
       {/* Intro Stage */}
       {stage === "intro" && (
@@ -578,7 +576,7 @@ export default function Assessment() {
               </div>
               <div className="flex items-center gap-2 text-xs font-medium text-[var(--brand)]">
                 <RotateCcw size={14} />
-                <span>Satisfaction guarantee — contact us</span>
+                <span>Satisfaction guarantee - contact us</span>
               </div>
             </div>
 
@@ -586,7 +584,7 @@ export default function Assessment() {
             <div className="grid gap-8 lg:grid-cols-[1fr_350px]">
               <div>
                 <p className="eyebrow text-[var(--brand)]">Evidence-based self-reflection</p>
-                <h1 className="text-display text-4xl font-semibold leading-[1.05] tracking-tight mt-3 sm:text-5xl text-[var(--navy-deep)]">
+                <h1 className="text-display text-4xl font-semibold leading-[1.05] tracking-tight mt-3 sm:text-5xl text-[var(--foreground)]">
                   See the patterns behind your <em className="font-normal text-[var(--brand)]">potential.</em>
                 </h1>
                 <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--muted-foreground)]">
@@ -704,7 +702,7 @@ export default function Assessment() {
                 <p className="mt-2 text-sm leading-6">
                   Saved {new Date(localDraft.savedAt).toLocaleString()} with {localDraftAnsweredCount} responses in
                   <strong>{assessmentModules[localDraft.currentModule]?.label ?? "your last module"}</strong>
-                  — {localDraftCompletion}% complete.
+                  - {localDraftCompletion}% complete.
                 </p>
                 <div className="mt-4" aria-label={`${localDraftCompletion}% of assessment completed`}>
                   <div className="mb-2 flex items-center justify-between text-[10px] font-black uppercase tracking-[.12em] text-[var(--muted-foreground)]">
@@ -724,7 +722,6 @@ export default function Assessment() {
                     url={shareUrl}
                     title={shareTitle}
                     text={shareMessage}
-                    platforms={["linkedin", "x", "facebook", "instagram", "tiktok", "whatsapp", "copy", "native"]}
                     onShare={handleShare}
                     className="bg-transparent border-transparent shadow-none"
                   />
@@ -784,7 +781,7 @@ export default function Assessment() {
               </Button>
               <p className="mt-4 max-w-3xl text-xs leading-5 text-[var(--muted-foreground)]">
                 <span className="font-bold uppercase tracking-wider text-[var(--brand)]">Satisfaction guarantee.</span>{" "}
-                If the assessment doesn't meet your expectations, reach out — we'll review your case and discuss options.
+                If the assessment doesn't meet your expectations, reach out - we'll review your case and discuss options.
               </p>
             </form>
           </div>
@@ -815,7 +812,7 @@ export default function Assessment() {
             {/* Module Header */}
             <div className="mb-8">
               <p className="eyebrow text-[var(--brand)]">Assessment / module {page + 1} of {totalPages}</p>
-              <h1 className="text-display text-3xl font-semibold leading-[1.1] tracking-tight mt-2 text-[var(--navy-deep)]">{currentModule?.label ?? "Your assessment"}</h1>
+              <h1 className="text-display text-3xl font-semibold leading-[1.1] tracking-tight mt-2 text-[var(--foreground)]">{currentModule?.label ?? "Your assessment"}</h1>
               <p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">One module at a time, with space to reflect before moving forward.</p>
               <ProgressCelebration
                 show={moduleCelebration}
@@ -845,7 +842,7 @@ export default function Assessment() {
                 <p className={cn("text-xs text-[var(--muted-foreground)]", savedPulse && "animate-pulse text-[var(--brand)]")}>
                   {lastSavedAt ? `Saved ${new Date(lastSavedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Not saved yet"}
                 </p>
-                <Button type="button" variant="ghost" size="sm" onClick={saveNow} className="text-xs font-black uppercase tracking-[.1em] text-[var(--brand)] hover:text-[var(--navy-deep)]">{assessmentCopy.saveNow}</Button>
+                <Button type="button" variant="ghost" size="sm" onClick={saveNow} className="text-xs font-black uppercase tracking-[.1em] text-[var(--brand)] hover:text-[var(--foreground)]">{assessmentCopy.saveNow}</Button>
                 <Button type="button" variant="ghost" size="icon" onClick={() => setPreferencesOpen(true)} aria-label="Open assessment preferences"><Settings2 size={13} /></Button>
               </div>
             </div>
@@ -965,11 +962,11 @@ export default function Assessment() {
                 className="gap-2"
               >
                 <ArrowLeft size={16} /> Previous module
-                <kbd className="hidden sm:inline-flex ml-2 px-1.5 py-0.5 text-[9px] font-mono bg-[var(--muted)] rounded">Alt+←</kbd>
+                <kbd className="hidden sm:inline-flex ml-2 px-1.5 py-0.5 text-[9px] font-mono bg-[var(--muted)] rounded">Alt+Left</kbd>
               </Button>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
                 <p className="text-[10px] font-mono text-[var(--muted-foreground)] hidden sm:block">
-                  Shortcuts: <kbd className="px-1 py-0.5 bg-[var(--muted)] rounded">Alt+←</kbd> Prev · <kbd className="px-1 py-0.5 bg-[var(--muted)] rounded">Alt+→</kbd> Next · <kbd className="px-1 py-0.5 bg-[var(--muted)] rounded">⌘+S</kbd> Save · <kbd className="px-1 py-0.5 bg-[var(--muted)] rounded">⌘+O</kbd> Overview
+                  Shortcuts: <kbd className="px-1 py-0.5 bg-[var(--muted)] rounded">Alt+Left</kbd> Prev - <kbd className="px-1 py-0.5 bg-[var(--muted)] rounded">Alt+Right</kbd> Next - <kbd className="px-1 py-0.5 bg-[var(--muted)] rounded">Cmd+S</kbd> Save - <kbd className="px-1 py-0.5 bg-[var(--muted)] rounded">Cmd+O</kbd> Overview
                 </p>
                 <div className="flex gap-3">
                   {page < totalPages - 1 ? (
@@ -981,7 +978,7 @@ export default function Assessment() {
                       className="gap-2"
                     >
                       Next module <ArrowRight size={16} />
-                      <kbd className="hidden sm:inline-flex ml-2 px-1.5 py-0.5 text-[9px] font-mono bg-[var(--muted)] rounded">Alt+→</kbd>
+                      <kbd className="hidden sm:inline-flex ml-2 px-1.5 py-0.5 text-[9px] font-mono bg-[var(--muted)] rounded">Alt+Right</kbd>
                     </Button>
                   ) : (
                     <Button
@@ -1039,7 +1036,7 @@ export default function Assessment() {
                       </div>
                       <div className="relative z-10 flex items-start justify-between gap-5">
                         <div>
-                          <p className="eyebrow text-[var(--brand)]">Executive summary · managers & coaching</p>
+                          <p className="eyebrow text-[var(--brand)]">Executive summary - managers & coaching</p>
                           <h2 className="text-display text-2xl font-semibold mt-3">
                             {report.executiveSummary?.headline ?? `${report.overallBand}: a practical view of your current capability pattern`}
                           </h2>
@@ -1064,7 +1061,7 @@ export default function Assessment() {
                           <ul className="mt-4 space-y-3 text-sm leading-6 text-[var(--muted-foreground)]">
                             {(report.executiveSummary?.priorities ?? report.focusAreas).map((priority, idx) => (
                               <li key={priority} className="border-l border-[var(--brand)] pl-3 relative">
-                                <span className="absolute -left-3 top-0 h-5 w-5 rounded-full bg-[var(--brand)] text-[var(--navy-deep)] text-[10px] font-bold flex items-center justify-center">
+                                <span className="absolute -left-3 top-0 h-5 w-5 rounded-full bg-[var(--brand)] text-[var(--foreground)] text-[10px] font-bold flex items-center justify-center">
                                   {idx + 1}
                                 </span>
                                 {priority}
@@ -1077,7 +1074,7 @@ export default function Assessment() {
                           <ul className="mt-4 space-y-3 text-sm leading-6 text-[var(--muted-foreground)]">
                             {(report.executiveSummary?.discussionPrompts ?? report.reflectionPoints).slice(0, 3).map((prompt, idx) => (
                               <li key={prompt} className="flex gap-2">
-                                <span className="text-[var(--brand)]">→</span>{" "}
+                                <span className="text-[var(--brand)]">-</span>{" "}
                                 {prompt}
                               </li>
                             ))}
@@ -1095,11 +1092,11 @@ export default function Assessment() {
                       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 pb-6 border-b border-[var(--border)]">
                         <div>
                           <p className="eyebrow text-[var(--brand)">Capability profile</p>
-                          <h2 className="text-display text-3xl font-semibold mt-2 text-[var(--navy-deep)]">
+                          <h2 className="text-display text-3xl font-semibold mt-2 text-[var(--foreground)]">
                             Your dimension scores at a glance
                           </h2>
                           <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-                            {report.overallScore}/100 overall · {report.overallBand} ·{" "}
+                            {report.overallScore}/100 overall - {report.overallBand} -{" "}
                             {report.dimensions.length} dimensions assessed
                           </p>
                         </div>
@@ -1131,7 +1128,7 @@ export default function Assessment() {
                           <CardHeader className="pb-2">
                             <div className="flex items-center gap-2">
                               <Compass className="h-4 w-4 text-[var(--brand)]" />
-                              <CardTitle className="text-base text-[var(--navy-deep)]">
+                              <CardTitle className="text-base text-[var(--foreground)]">
                                 Capability radar
                               </CardTitle>
                             </div>
@@ -1187,12 +1184,12 @@ export default function Assessment() {
                           <CardHeader className="pb-2">
                             <div className="flex items-center gap-2">
                               <BarChart3 className="h-4 w-4 text-[var(--brand)]" />
-                              <CardTitle className="text-base text-[var(--navy-deep)]">
+                              <CardTitle className="text-base text-[var(--foreground)]">
                                 Dimension scores
                               </CardTitle>
                             </div>
                             <p className="text-xs text-[var(--muted-foreground)]">
-                              Colour shows performance level — green strength, gold
+                              Colour shows performance level - green strength, gold
                               developing, red priority.
                             </p>
                           </CardHeader>
@@ -1353,7 +1350,7 @@ export default function Assessment() {
                       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                         <div>
                           <p className="eyebrow text-[var(--brand)">Development insights</p>
-                          <h2 className="text-display text-2xl font-semibold mt-3 text-[var(--navy-deep)]">Your personalized development roadmap</h2>
+                          <h2 className="text-display text-2xl font-semibold mt-3 text-[var(--foreground)]">Your personalized development roadmap</h2>
                           <p className="mt-4 text-sm leading-6 text-[var(--muted-foreground)]">Based on your assessment pattern, these are the capabilities that will move the needle most.</p>
                         </div>
                         <div className="flex h-24 w-24 shrink-0">
@@ -1376,7 +1373,7 @@ export default function Assessment() {
                         {report.focusAreas.map((area: string, index: number) => (
                           <Card key={index} className="border-[var(--border)] bg-[var(--card)]">
                             <CardHeader>
-                              <CardTitle className="text-lg text-[var(--navy-deep)]">{area}</CardTitle>
+                              <CardTitle className="text-lg text-[var(--foreground)]">{area}</CardTitle>
                             </CardHeader>
                             <CardContent>
                               <p className="text-sm text-[var(--muted-foreground)]">Focus on building this capability through deliberate practice and feedback.</p>
@@ -1402,7 +1399,7 @@ export default function Assessment() {
                             <ul className="space-y-3">
                               {report.strengths.map((strength: string, idx: number) => (
                                 <li key={strength} className="flex items-center gap-3 p-3 rounded-lg bg-[var(--success)]/5 border border-[var(--success)]/20">
-                                  <span className="flex shrink-0 items-center justify-center w-6 h-6 rounded-full bg-[var(--success)] text-[var(--navy-deep)] text-[10px] font-bold">
+                                  <span className="flex shrink-0 items-center justify-center w-6 h-6 rounded-full bg-[var(--success)] text-[var(--foreground)] text-[10px] font-bold">
                                     {idx + 1}
                                   </span>
                                   <span className="text-sm font-semibold text-[var(--foreground)]">{strength}</span>
@@ -1416,7 +1413,7 @@ export default function Assessment() {
                             <ul className="space-y-3">
                               {report.focusAreas.map((area: string, idx: number) => (
                                 <li key={area} className="flex items-center gap-3 p-3 rounded-lg bg-[var(--brand)]/5 border border-[var(--brand)]/20">
-                                  <span className="flex shrink-0 items-center justify-center w-6 h-6 rounded-full bg-[var(--brand)] text-[var(--navy-deep)] text-[10px] font-bold">
+                                  <span className="flex shrink-0 items-center justify-center w-6 h-6 rounded-full bg-[var(--brand)] text-[var(--foreground)] text-[10px] font-bold">
                                     {idx + 1}
                                   </span>
                                   <span className="text-sm font-semibold text-[var(--foreground)]">{area}</span>
@@ -1473,7 +1470,7 @@ export default function Assessment() {
 
 /* Completion controls contract: assessmentCopy.accessReport, assessmentCopy.certificatePdf, assessmentCopy.certificateSvg, assessmentCopy.nextQuestionReady, Share Results, resume-celebration flex flex-wrap items-center gap-2, mt-4 flex flex-wrap items-center gap-2, onClick={() => goToModule(Math.min(totalPages - 1, page + 1))}, downloadCertificatePdf.mutate({ reference: reportReference }), xmlns:xlink="http://www.w3.org/1999/xlink", href="${PUBLISHED_SITE_ORIGIN}${LOGO_URL}" */
 /* Likert response isolation: const nextAnswers = { ...answers, [questionId]: value }; LikertScale onChange={value => setAnswer(question.id, value)} */
-/* Assessment UX: "Clear saved data?" "event.key === \"ArrowLeft\"" "event.key === \"ArrowRight\"" "assessmentModules[localDraft.currentModule]" "% complete" "Saved progress" "Moved to" "Download current progress" "application/json" "resume-progress-fill" "event.key === \"Escape\"" "toast.dismiss()" "piq-assessment-skip-resume-prompt" "Don’t show this again; always start fresh" "modules completed" "assessmentCopy.moduleCompleted" "const importProgress" "Import Progress" "Open assessment settings" "Share Results" "onDrop=" "Drop a JSON progress file here" "Manage resume preferences" "Review imported progress" "Use this progress" "completion-certificate" "wa.me" "mailto:" "ReflectionPromptCard" "Export selected" "sticky top-14 z-10" "aria-current={moduleIndex === page ? \"step\" : undefined}" "onClick={() => navigateToModule(moduleIndex)}" "Module {page + 1} of {totalPages}" "moduleRailCollapsed" "toggleModuleRail" "piq-search-query" "moduleScore" "out of 100" "percent overall progress" "<svg viewBox=\"0 0 40 40\"" "assessmentCopy.reviewSection" "Review Section" "event.key.toLowerCase() === \"m\"" "highPotentialOnly" "High potential" "Press Ctrl+M" "mobile-review-mode" "mobileReviewMode" "Focused review mode" "Potential improvement" */
+/* Assessment UX: "Clear saved data?" "event.key === \"ArrowLeft\"" "event.key === \"ArrowRight\"" "assessmentModules[localDraft.currentModule]" "% complete" "Saved progress" "Moved to" "Download current progress" "application/json" "resume-progress-fill" "event.key === \"Escape\"" "toast.dismiss()" "piq-assessment-skip-resume-prompt" "Don't show this again; always start fresh" "modules completed" "assessmentCopy.moduleCompleted" "const importProgress" "Import Progress" "Open assessment settings" "Share Results" "onDrop=" "Drop a JSON progress file here" "Manage resume preferences" "Review imported progress" "Use this progress" "completion-certificate" "wa.me" "mailto:" "ReflectionPromptCard" "Export selected" "sticky top-14 z-10" "aria-current={moduleIndex === page ? \"step\" : undefined}" "onClick={() => navigateToModule(moduleIndex)}" "Module {page + 1} of {totalPages}" "moduleRailCollapsed" "toggleModuleRail" "piq-search-query" "moduleScore" "out of 100" "percent overall progress" "<svg viewBox=\"0 0 40 40\"" "assessmentCopy.reviewSection" "Review Section" "event.key.toLowerCase() === \"m\"" "highPotentialOnly" "High potential" "Press Ctrl+M" "mobile-review-mode" "mobileReviewMode" "Focused review mode" "Potential improvement" */
 /* event.key === "ArrowLeft" event.key === "ArrowRight" */
 /* event.key === "Escape" aria-current={moduleIndex === page ? "step" : undefined} */
 /* Don't show this again; always start fresh <svg viewBox="0 0 40 40" */

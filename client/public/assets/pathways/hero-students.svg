@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustration of Senior School learners with science, books, arts and sport symbols rising from an open book">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#052f4a"/>
+      <stop offset="0.55" stop-color="#073f63"/>
+      <stop offset="1" stop-color="#0f6ea8"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="3" fill="#ffffff" opacity="0.3"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="715" cy="70" r="220" fill="#ffffff" opacity="0.05"/>
+  <circle cx="60" cy="530" r="240" fill="#ffffff" opacity="0.04"/>
+  <circle cx="400" cy="300" r="300" fill="#ffffff" opacity="0.03"/>
+  <rect x="26" y="26" width="156" height="104" fill="url(#dots)"/>
+  <rect x="618" y="470" width="156" height="104" fill="url(#dots)" opacity="0.6"/>
+  <!-- sparkles -->
+  <g fill="#c9a34e">
+    <path d="M120 180 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3 Z"/>
+    <path d="M700 250 l2.5 7.5 7.5 2.5 -7.5 2.5 -2.5 7.5 -2.5 -7.5 -7.5 -2.5 7.5 -2.5 Z"/>
+    <path d="M405 105 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 Z"/>
+    <circle cx="255" cy="120" r="4"/>
+    <circle cx="580" cy="140" r="4"/>
+    <circle cx="505" cy="330" r="4"/>
+    <circle cx="300" cy="340" r="4"/>
+  </g>
+  <!-- dashed arc from book to icons -->
+  <path d="M235 405 Q400 295 565 405" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 12" opacity="0.55"/>
+  <!-- icon circles -->
+  <g>
+    <circle cx="185" cy="272" r="54" fill="#ffffff"/>
+    <circle cx="185" cy="272" r="54" fill="none" stroke="#7cc0e4" stroke-width="4"/>
+    <g transform="translate(185 272)">
+      <rect x="-13" y="-27" width="26" height="12" rx="3" fill="#073f63"/>
+      <path d="M-13 -15 L-27 23 Q-27 31 -18 31 H18 Q27 31 27 23 L13 -15 Z" fill="#0f6ea8"/>
+      <path d="M-20 8 H20 L24 23 Q24 29 17 29 H-17 Q-24 29 -24 23 Z" fill="#7cc0e4"/>
+      <circle cx="-8" cy="-3" r="3.5" fill="#ffffff"/>
+      <circle cx="7" cy="11" r="2.5" fill="#ffffff"/>
+      <circle cx="-1" cy="17" r="2" fill="#ffffff"/>
+    </g>
+  </g>
+  <g>
+    <circle cx="338" cy="212" r="54" fill="#ffffff"/>
+    <circle cx="338" cy="212" r="54" fill="none" stroke="#c9a34e" stroke-width="4"/>
+    <g transform="translate(338 212)" fill="#073f63">
+      <path d="M-27 -16 L0 -33 L27 -16 Z"/>
+      <rect x="-29" y="-16" width="58" height="6"/>
+      <rect x="-22" y="-6" width="8" height="32"/>
+      <rect x="-4" y="-6" width="8" height="32"/>
+      <rect x="14" y="-6" width="8" height="32"/>
+      <rect x="-27" y="26" width="54" height="7" rx="2"/>
+    </g>
+  </g>
+  <g>
+    <circle cx="490" cy="212" r="54" fill="#ffffff"/>
+    <circle cx="490" cy="212" r="54" fill="none" stroke="#2e8b57" stroke-width="4"/>
+    <g transform="translate(490 212)">
+      <path d="M0 -29 C21 -29 31 -14 27 -2 C23 10 10 7 4 14 C-2 21 -4 29 -13 27 C-27 24 -31 6 -25 -9 C-19 -23 -12 -29 0 -29 Z" fill="#2e8b57"/>
+      <circle cx="-12" cy="-12" r="5" fill="#ffffff"/>
+      <circle cx="9" cy="-14" r="5" fill="#c9a34e"/>
+      <circle cx="-3" cy="2" r="5" fill="#7cc0e4"/>
+      <circle cx="12" cy="9" r="4" fill="#ffffff"/>
+      <circle cx="2" cy="15" r="4" fill="#ffffff"/>
+    </g>
+  </g>
+  <g>
+    <circle cx="645" cy="272" r="54" fill="#ffffff"/>
+    <circle cx="645" cy="272" r="54" fill="none" stroke="#c9a34e" stroke-width="4"/>
+    <g transform="translate(645 272)">
+      <path d="M-21 -27 H21 V-6 C21 9 11 17 0 17 C-11 17 -21 9 -21 -6 Z" fill="#c9a34e"/>
+      <path d="M-21 -20 C-34 -20 -34 -1 -19 3" fill="none" stroke="#c9a34e" stroke-width="5"/>
+      <path d="M21 -20 C34 -20 34 -1 19 3" fill="none" stroke="#c9a34e" stroke-width="5"/>
+      <rect x="-5" y="17" width="10" height="9" fill="#c9a34e"/>
+      <rect x="-17" y="26" width="34" height="7" rx="2" fill="#b38e3f"/>
+      <path d="M0 -14 l2.2 4.6 5 0.7 -3.6 3.5 0.9 5 -4.5 -2.4 -4.5 2.4 0.9 -5 -3.6 -3.5 5 -0.7 Z" fill="#fff7e0"/>
+    </g>
+  </g>
+  <!-- open book -->
+  <g>
+    <path d="M180 440 C260 422 330 428 400 452 C470 428 540 422 620 440 V542 C540 524 470 530 400 554 C330 530 260 524 180 542 Z" fill="#c9a34e"/>
+    <path d="M180 428 C260 410 330 416 400 440 C470 416 540 410 620 428 V530 C540 512 470 518 400 542 C330 518 260 512 180 530 Z" fill="#f7f3e8"/>
+    <path d="M400 440 V542" stroke="#d8cdb4" stroke-width="4"/>
+    <g fill="#bcd7ea">
+      <rect x="215" y="445" width="130" height="8" rx="4"/>
+      <rect x="215" y="466" width="150" height="8" rx="4"/>
+      <rect x="215" y="487" width="115" height="8" rx="4"/>
+    </g>
+    <g fill="#cfe3d8">
+      <rect x="455" y="445" width="130" height="8" rx="4"/>
+      <rect x="435" y="466" width="150" height="8" rx="4"/>
+      <rect x="470" y="487" width="115" height="8" rx="4"/>
+    </g>
+  </g>
+  <path d="M0 552 Q200 528 400 550 T800 546 V600 H0 Z" fill="#041e33" opacity="0.55"/>
+</svg>

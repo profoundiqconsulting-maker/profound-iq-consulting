@@ -258,8 +258,13 @@ describe("quiz learning feedback and analytics", () => {
     for (const course of courseCatalog) {
       for (const module of course.modules) {
         for (const question of module.quiz) {
-          expect(question.options).toHaveLength(4);
-          expect(question.optionExplanations).toHaveLength(4);
+          // MCQ questions have 4 options; True/False questions have 2.
+          const isTrueFalse =
+            question.format === "trueFalse" || question.options.length === 2;
+          expect(question.options).toHaveLength(isTrueFalse ? 2 : 4);
+          expect(question.optionExplanations).toHaveLength(
+            question.options.length
+          );
           expect(
             question.optionExplanations.every(
               explanation => explanation.length > 35
@@ -334,7 +339,7 @@ describe("quiz learning feedback and analytics", () => {
     expect(courseMap).toContain('aria-label="Course modules and lessons"');
     expect(courseMap).toContain("course-map-navigation");
     expect(workspace).toContain(
-      "Lesson access opens only after payment verification"
+      "lesson access opens right after payment verification"
     );
     expect(workspace).toContain("function EnrollButton");
     expect(courseMap).toContain("onSelectLesson");

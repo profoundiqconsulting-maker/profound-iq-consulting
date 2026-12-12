@@ -24,7 +24,6 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { LikertScale } from "@/components/LikertScale";
-import { TransformationNav } from "@/components/TransformationNav";
 import { SocialSharing, type SocialPlatform } from "@/components/SocialSharing";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -343,7 +342,6 @@ const questions = detail.data?.questions ?? [];
   if (!slug) {
     return (
       <main className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-body">
-        <TransformationNav active="psychometrics" />
         <section className="bg-[var(--navy-deep)] px-6 py-20 text-[var(--background)]">
           <div className="container">
             <p className="eyebrow text-[var(--brand)]">
@@ -446,7 +444,6 @@ const questions = detail.data?.questions ?? [];
   if (report)
     return (
       <main className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-body">
-        <TransformationNav active="psychometrics" />
         <div className="container max-w-5xl py-8 lg:py-12">
           <Link href="/psychometrics">
             <Button variant="ghost" size="sm" className="mb-6 gap-2">
@@ -504,16 +501,6 @@ const questions = detail.data?.questions ?? [];
                   url={shareUrl}
                   title={shareTitle}
                   text={shareMessage}
-                  platforms={[
-                    "linkedin",
-                    "x",
-                    "facebook",
-                    "instagram",
-                    "tiktok",
-                    "whatsapp",
-                    "copy",
-                    "native",
-                  ]}
                   onShare={handleShare}
                   className="bg-transparent border-transparent shadow-none"
                 />
@@ -661,7 +648,6 @@ const questions = detail.data?.questions ?? [];
   if (stage === "checkout") {
     return (
       <main className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-body">
-        <TransformationNav active="psychometrics" />
         <div className="container max-w-5xl py-8 lg:py-12">
           {/* Progress Steps */}
           <nav
@@ -930,7 +916,6 @@ const questions = detail.data?.questions ?? [];
   if (!detail.data || !detail.data.questions?.length) {
     return (
       <main className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-body">
-        <TransformationNav active="psychometrics" />
         <div className="container max-w-5xl py-8 lg:py-12 flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-4 border-[var(--border)] border-t-[var(--brand)] mx-auto" />
@@ -945,7 +930,6 @@ const questions = detail.data?.questions ?? [];
 
   return (
     <main className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-body">
-      <TransformationNav active="psychometrics" />
       <div className="container max-w-5xl py-8 lg:py-12">
         {/* Progress Steps */}
         <nav

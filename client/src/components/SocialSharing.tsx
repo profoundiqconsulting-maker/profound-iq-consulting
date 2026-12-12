@@ -1,20 +1,10 @@
-/* Profound IQ Consulting — accessible social sharing rail for reports, certificates, and pages. */
-import { useState } from "react";
-import { Copy, MessageCircle, Share2, X } from "lucide-react";
+/* Profound IQ Consulting — accessible social sharing rail for reports, certificates, and pages.
+ * Only the four official brand networks are supported: Facebook, WhatsApp, TikTok, LinkedIn. */
+import { Share2 } from "lucide-react";
 import { SocialIcon } from "@/components/SocialMediaIcons";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
-type SocialPlatform =
-  | "linkedin"
-  | "x"
-  | "facebook"
-  | "instagram"
-  | "tiktok"
-  | "whatsapp"
-  | "email"
-  | "copy"
-  | "native";
+type SocialPlatform = "facebook" | "whatsapp" | "tiktok" | "linkedin";
 
 export type { SocialPlatform };
 
@@ -27,49 +17,35 @@ type SocialSharingProps = {
   platforms?: SocialPlatform[];
   label?: string;
   className?: string;
+  /** Compact dark-hero mode: "Share" label + icon-only buttons on one line. */
+  compact?: boolean;
   onShare?: (platform: SocialPlatform) => void;
 };
 
 const copy = {
   label: "Share",
-  copied: "Copied",
-  copyError: "Could not copy link",
-  success: "Link copied",
 };
 
 const platformMeta: Record<
   SocialPlatform,
-  { label: string; icon: React.ReactNode; shortLabel: string }
+  { label: string; icon: React.ReactNode }
 > = {
-  linkedin: {
-    label: "LinkedIn",
-    shortLabel: "LinkedIn",
-    icon: <SocialIcon platform="linkedin" />,
-  },
-  x: { label: "X", shortLabel: "X", icon: <X size={14} /> },
   facebook: {
     label: "Facebook",
-    shortLabel: "Facebook",
-    icon: <SocialIcon platform="facebook" />,
-  },
-  instagram: {
-    label: "Instagram",
-    shortLabel: "Instagram",
-    icon: <SocialIcon platform="instagram" />,
-  },
-  tiktok: {
-    label: "TikTok",
-    shortLabel: "TikTok",
-    icon: <SocialIcon platform="tiktok" />,
+    icon: <SocialIcon platform="facebook" size={18} />,
   },
   whatsapp: {
     label: "WhatsApp",
-    shortLabel: "WhatsApp",
-    icon: <MessageCircle size={14} />,
+    icon: <SocialIcon platform="whatsapp" size={18} />,
   },
-  email: { label: "Email", shortLabel: "Email", icon: <Copy size={14} /> },
-  copy: { label: "Copy link", shortLabel: "Copy", icon: <Copy size={14} /> },
-  native: { label: "More", shortLabel: "More", icon: <Share2 size={14} /> },
+  tiktok: {
+    label: "TikTok",
+    icon: <SocialIcon platform="tiktok" size={18} />,
+  },
+  linkedin: {
+    label: "LinkedIn",
+    icon: <SocialIcon platform="linkedin" size={18} />,
+  },
 };
 
 export function SocialSharing({
@@ -77,88 +53,65 @@ export function SocialSharing({
   title,
   text,
   summary,
-  image,
-  platforms = [
-    "linkedin",
-    "x",
-    "facebook",
-    "instagram",
-    "tiktok",
-    "whatsapp",
-    "copy",
-    "native",
-  ],
+  platforms = ["facebook", "whatsapp", "tiktok", "linkedin"],
   label,
   className = "",
+  compact = false,
   onShare,
 }: SocialSharingProps) {
-  const [copied, setCopied] = useState(false);
   const shareText = summary || text || title;
 
   const buildDestination = (platform: SocialPlatform): string => {
     const encodedUrl = encodeURIComponent(url);
-    const encodedTitle = encodeURIComponent(title);
     const encodedText = encodeURIComponent(shareText);
     switch (platform) {
-      case "linkedin":
-        return `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
-      case "x":
-        return `https://x.com/intent/post?text=${encodedText}&url=${encodedUrl}`;
       case "facebook":
         return `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedText}`;
-      case "instagram":
-        return `https://www.instagram.com/?url=${encodedUrl}`;
+      case "whatsapp":
+        return `https://wa.me/?text=${encodeURIComponent(`${shareText} ${url}`)}`;
       case "tiktok":
         return `https://www.tiktok.com/share/video?url=${encodedUrl}&text=${encodedText}`;
-      case "whatsapp":
-        return `https://wa.me/?text=${encodedText}%20${encodedUrl}`;
-      case "email":
-        return `mailto:?subject=${encodedTitle}&body=${encodedText}%0A%0A${encodedUrl}`;
-      default:
-        return url;
+      case "linkedin":
+        return `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
     }
   };
 
   const handleShare = (platform: SocialPlatform) => {
     onShare?.(platform);
-    if (platform === "copy") {
-      handleCopy();
-      return;
-    }
-    if (platform === "native") {
-      handleNative();
-      return;
-    }
-    const destination = buildDestination(platform);
-    if (platform === "email") {
-      window.location.href = destination;
-    } else {
-      window.open(destination, "_blank", "noopener,noreferrer");
-    }
+    window.open(buildDestination(platform), "_blank", "noopener,noreferrer");
   };
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      toast.success(copy.success);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      toast.error(copy.copyError);
-    }
-  };
-
-  const handleNative = async () => {
-    if (!navigator.share) {
-      handleCopy();
-      return;
-    }
-    try {
-      await navigator.share({ title, text: shareText, url });
-    } catch {
-      /* User cancellation is intentionally quiet. */
-    }
-  };
+  if (compact) {
+    return (
+      <div
+        className={`flex items-center gap-2 ${className}`}
+        aria-label={`${label ?? copy.label}: ${title}`}
+      >
+        <span className="flex shrink-0 items-center gap-1.5 text-[11px] font-black uppercase tracking-[.14em] text-white/80">
+          <Share2 size={14} aria-hidden="true" /> {label ?? copy.label}
+        </span>
+        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto">
+          {platforms.map(platform => {
+            const meta = platformMeta[platform];
+            return (
+              <Button
+                key={platform}
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => handleShare(platform)}
+                aria-label={`Share on ${meta.label}`}
+                title={`Share on ${meta.label}`}
+                className="shrink-0 border-white/30 bg-white/5 text-white hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101d35]"
+              >
+                {meta.icon}
+              </Button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -166,12 +119,11 @@ export function SocialSharing({
       aria-label={`${label ?? copy.label}: ${title}`}
     >
       <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[.14em] text-foreground">
-        <Share2 size={14} /> {label ?? copy.label}
+        <Share2 size={14} aria-hidden="true" /> {label ?? copy.label}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {platforms.map(platform => {
           const meta = platformMeta[platform];
-          const isCopy = platform === "copy";
           return (
             <Button
               key={platform}
@@ -179,10 +131,11 @@ export function SocialSharing({
               variant="outline"
               size="sm"
               onClick={() => handleShare(platform)}
-              className="border-border bg-transparent text-foreground hover:bg-muted"
+              aria-label={`Share on ${meta.label}`}
+              title={`Share on ${meta.label}`}
+              className="border-border bg-transparent text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2"
             >
-              {meta.icon}{" "}
-              {isCopy ? (copied ? copy.copied : meta.label) : meta.label}
+              {meta.icon} {meta.label}
             </Button>
           );
         })}

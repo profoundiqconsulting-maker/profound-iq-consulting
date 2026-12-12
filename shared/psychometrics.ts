@@ -1262,7 +1262,7 @@ export const psychometricTests: PsychometricTest[] = [
     strapline:
       "Explore the activities and environments that may fit your interests.",
     purpose:
-      "An activity-preference assessment using the RIASEC framework as a transparent interpretive lens for occupational exploration.",
+      "An activity-preference assessment using the Career Path framework as a transparent interpretive lens for occupational exploration.",
     coreQuestion:
       "What types of activities, environments, and occupational areas am I naturally interested in exploring?",
     audience:
@@ -1272,7 +1272,7 @@ export const psychometricTests: PsychometricTest[] = [
     domains: interestDomains,
     reportSections: [
       "Primary, secondary, and supporting interests",
-      "RIASEC profile",
+      "Career Path profile",
       "Occupational family exploration",
       "Development activities",
       "Career conversation prompts",

@@ -24,6 +24,7 @@ type SiteNavigationProps = {
   role?: "user" | "staff" | "admin";
   user?: SiteUser;
   showAuthActions?: boolean;
+  hideSignup?: boolean;
   actions?: ReactNode;
   leadingAction?: ReactNode;
 };
@@ -38,6 +39,7 @@ export function SiteNavigation({
   role,
   user: suppliedUser,
   showAuthActions = true,
+  hideSignup = false,
   actions,
   leadingAction,
 }: SiteNavigationProps) {
@@ -52,6 +54,7 @@ export function SiteNavigation({
       role={role}
       user={suppliedUser}
       showAuthActions={showAuthActions}
+      hideSignup={hideSignup}
       actions={actions}
       leadingAction={leadingAction}
     />

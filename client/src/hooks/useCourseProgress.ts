@@ -5,7 +5,6 @@ export type SavedProgress = {
   lessons: string[];
   quizScores: Record<string, number>;
   stageCount: number;
-  lessonTimers: Record<string, { startedAt: number; completedAt?: number }>;
   responses: Record<string, Record<string, string>>;
   reflections: Record<string, string>;
   xp: number;
@@ -24,7 +23,6 @@ function emptyProgress(): SavedProgress {
     lessons: [],
     quizScores: {},
     stageCount: 0,
-    lessonTimers: {},
     responses: {},
     reflections: {},
     xp: 0,
@@ -50,7 +48,6 @@ export function useCourseProgress(slug: string) {
         lessons: Array.isArray(saved.lessons) ? saved.lessons : [],
         quizScores: saved.quizScores && typeof saved.quizScores === "object" ? saved.quizScores : {},
         stageCount: typeof saved.stageCount === "number" ? saved.stageCount : 0,
-        lessonTimers: saved.lessonTimers && typeof saved.lessonTimers === "object" ? saved.lessonTimers : {},
         responses: saved.responses && typeof saved.responses === "object" ? saved.responses : {},
         reflections: saved.reflections && typeof saved.reflections === "object" ? saved.reflections : {},
         xp: typeof saved.xp === "number" ? saved.xp : 0,
@@ -64,11 +61,11 @@ export function useCourseProgress(slug: string) {
     }
   });
 
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const save = useCallback((next: SavedProgress) => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => {
+    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    saveTimeoutRef.current = setTimeout(() => {
       try {
         window.localStorage.setItem(storageKey(slug), JSON.stringify(next));
       } catch {
