@@ -53,7 +53,7 @@ export function UnlockCard({
         </p>
         {hasPrice && (
           <p className="mt-5">
-            <span className="text-[10px] font-black uppercase tracking-[.14em] text-[#5d4613]">
+            <span className="text-[11px] font-black uppercase tracking-[.14em] text-[#5d4613]">
               One payment
             </span>
             <span className="display block text-3xl text-[#16243d]">
@@ -106,3 +106,4 @@ export function UnlockCard({
     </div>
   );
 }
+

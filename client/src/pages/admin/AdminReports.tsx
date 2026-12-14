@@ -21,14 +21,14 @@ export default function AdminReports() {
           <div className="flex items-center gap-2">
             <Badge
               variant="secondary"
-              className="text-[10px] font-black uppercase tracking-[.08em]"
+              className="text-[11px] font-black uppercase tracking-[.08em]"
             >
               <FileSpreadsheet className="mr-1.5 h-3 w-3" />
               CSV / Excel / PDF
             </Badge>
             <Badge
               variant="outline"
-              className="text-[10px] font-black uppercase tracking-[.08em]"
+              className="text-[11px] font-black uppercase tracking-[.08em]"
             >
               <Filter className="mr-1.5 h-3 w-3" />
               Date range filters
@@ -56,3 +56,4 @@ export default function AdminReports() {
     </DashboardLayout>
   );
 }
+

@@ -1,4 +1,4 @@
-export const PSYCHOMETRIC_PRICE_KES = 699;
+export const PSYCHOMETRIC_PRICE_KES = 199;
 
 export type PsychometricResponseScale = "likert5" | "multipleChoice";
 export type PsychometricQuestion = {

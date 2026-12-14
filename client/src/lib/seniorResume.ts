@@ -1,12 +1,11 @@
-export const SENIOR_MILESTONE_ROUTES: { id: number; route: string; title: string }[] = [
-  { id: 1, route: "/portal/senior/introduction", title: "Introduction" },
-  { id: 2, route: "/portal/senior/cluster-points", title: "Cluster Points" },
-  { id: 3, route: "/portal/senior/subject-matcher", title: "Subject Matcher" },
-  { id: 4, route: "/portal/senior/psychometric", title: "Psychometric Assessment" },
-  { id: 5, route: "/portal/senior/university-match", title: "University Match" },
-  { id: 6, route: "/portal/senior/analytics", title: "Reports & Analytics" },
-  { id: 7, route: "/portal/senior/mentorship", title: "Pre-University Mentorship" },
-];
+import { UNIPATH_MILESTONES } from "@shared/unipathMilestones";
+
+export const SENIOR_MILESTONE_ROUTES: { id: number; route: string; title: string }[] =
+  UNIPATH_MILESTONES.map(milestone => ({
+    id: milestone.id,
+    route: milestone.route,
+    title: milestone.title,
+  }));
 
 export function seniorLastMilestoneStorageKey(userKey?: string | null): string {
   return `unipath_last_milestone_path:${userKey ?? "anonymous"}`;

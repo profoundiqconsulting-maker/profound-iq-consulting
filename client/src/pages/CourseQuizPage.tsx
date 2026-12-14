@@ -249,7 +249,7 @@ export default function CourseQuizPage() {
   const backToCourse = (
     <Link
       href={`/courses/${course.slug}`}
-      className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.14em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
+      className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.14em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
     >
       <ArrowLeft size={14} aria-hidden="true" /> Back to course
     </Link>
@@ -385,7 +385,7 @@ export default function CourseQuizPage() {
                           <ArrowRight size={13} aria-hidden="true" />
                         </Link>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#16243d]/20 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.1em] text-[#4a566a]">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#16243d]/20 px-3 py-1.5 text-[11px] font-black uppercase tracking-[.1em] text-[#4a566a]">
                           <Lock size={11} aria-hidden="true" />
                           {!status.stagePaid
                             ? `Stage ${status.requiredStage}`
@@ -443,11 +443,11 @@ export default function CourseQuizPage() {
           <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
             <Link
               href={workspaceModuleHref(module)}
-              className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.14em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
+              className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.14em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
             >
               <ArrowLeft size={14} aria-hidden="true" /> Back to module
             </Link>
-            <span className="rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] px-3 py-1 text-[10px] font-black uppercase tracking-[.10em] text-[#8b5e14]">
+            <span className="rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] px-3 py-1 text-[11px] font-black uppercase tracking-[.10em] text-[#8b5e14]">
               {status.passed
                 ? `Passed · best ${status.bestScore}%`
                 : status.bestScore > 0
@@ -713,7 +713,7 @@ export default function CourseQuizPage() {
             </div>
           </nav>
 
-          <p className="mt-6 text-center text-[10px] font-black uppercase tracking-[.14em] text-[#5d4613]">
+          <p className="mt-6 text-center text-[11px] font-black uppercase tracking-[.14em] text-[#5d4613]">
             Signed in as {user?.name ?? user?.email ?? "learner"} ·{" "}
             {course.title}
           </p>
@@ -722,3 +722,4 @@ export default function CourseQuizPage() {
     </div>
   );
 }
+

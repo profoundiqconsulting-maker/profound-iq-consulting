@@ -1,5 +1,6 @@
 export type NavSectionKey =
   | "about"
+  | "academy"
   | "services"
   | "school-solutions"
   | "courses"

@@ -453,7 +453,7 @@ export default function Courses() {
               <div className="relative border border-white/12 bg-white/[0.06] p-6 backdrop-blur-sm sm:p-8">
                 <div className="flex items-end justify-between border-b border-white/10 pb-6">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">
                       Explore the catalogue
                     </p>
                     <p className="mt-2 font-display text-5xl text-[#d5b45f]">
@@ -674,7 +674,7 @@ export default function Courses() {
                           width={640}
                           height={360}
                         />
-                        <span className="absolute left-3 top-3 border border-white/60 bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#16243d] backdrop-blur">
+                        <span className="absolute left-3 top-3 border border-white/60 bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#16243d] backdrop-blur">
                           {course.category}
                         </span>
                       </a>
@@ -691,7 +691,7 @@ export default function Courses() {
                                   ? "outline"
                                   : "secondary"
                               }
-                              className="rounded-full text-[10px]"
+                              className="rounded-full text-[11px]"
                             >
                               {courseStatus.get(course.slug) === "completed" && (
                                 <CheckCircle2
@@ -709,7 +709,7 @@ export default function Courses() {
                           ) : (
                             <Badge
                               variant="subtle"
-                              className="rounded-full text-[10px]"
+                              className="rounded-full text-[11px]"
                             >
                               {course.skillLevel}
                             </Badge>
@@ -743,7 +743,7 @@ export default function Courses() {
                         <div className="mt-auto pt-6">
                           <div className="flex items-end justify-between gap-3 border-t border-[#16243d]/10 pt-4">
                             <div>
-                              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--fg-muted)]">
+                              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--fg-muted)]">
                                 Course fee
                               </p>
                               <p className="mt-1 text-lg font-bold text-[#16243d]">
@@ -1226,3 +1226,4 @@ export default function Courses() {
 }
 
 /* Catalog comparison contract: params.get("compare") syncComparison shareComparison recommendedCourses setPreviewCourse(course) FIRST SIX MODULE HIGHLIGHTS saveCourseRecommendationAnswers toggleSavedCourse comparisonSlugs "Compare up to three pathways" "Filter by skill level" "Price: low to high" /courses/${course.slug}?workspace=1 /courses/${selectedCourse.slug}?workspace=1 searchCourses "Search courses, topics, or outcomes" allCategories "All categories" filteredCourses noCourseMatch "No courses match that search" clearFilters "Clear filters" */
+

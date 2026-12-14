@@ -55,7 +55,7 @@ export default function CommunicationInbox() {
             <Button
               onClick={() => setComposeOpen(open => !open)}
               size="sm"
-              className="text-[10px] font-black uppercase tracking-[.12em]"
+              className="text-[11px] font-black uppercase tracking-[.12em]"
             >
               <Plus size={14} className="mr-2" /> New Conversation
             </Button>
@@ -64,7 +64,7 @@ export default function CommunicationInbox() {
                 onClick={() => navigate("/admin?tab=communications")}
                 variant="outline"
                 size="sm"
-                className="text-[10px] font-black uppercase tracking-[.12em]"
+                className="text-[11px] font-black uppercase tracking-[.12em]"
               >
                 <Mail size={14} className="mr-2" /> Admin Composer
               </Button>
@@ -80,7 +80,7 @@ export default function CommunicationInbox() {
             variant={tab === "conversations" ? "primary" : "outline"}
             size="sm"
             onClick={() => setTab("conversations")}
-            className="text-[10px] font-black uppercase tracking-[.12em]"
+            className="text-[11px] font-black uppercase tracking-[.12em]"
           >
             <MessageSquare size={14} className="mr-2" /> Messages
           </Button>
@@ -89,7 +89,7 @@ export default function CommunicationInbox() {
             variant={tab === "tickets" ? "primary" : "outline"}
             size="sm"
             onClick={() => setTab("tickets")}
-            className="text-[10px] font-black uppercase tracking-[.12em]"
+            className="text-[11px] font-black uppercase tracking-[.12em]"
           >
             <Ticket size={14} className="mr-2" /> Tickets
           </Button>
@@ -209,7 +209,7 @@ function ComposeForm({ onClose }: { onClose: () => void }) {
                       </p>
                     </div>
                     {selectedUsers.some(p => p.openId === u.openId) && (
-                      <span className="ml-2 text-[10px] font-black uppercase tracking-wider text-[var(--brand)]">
+                      <span className="ml-2 text-[11px] font-black uppercase tracking-wider text-[var(--brand)]">
                         Selected
                       </span>
                     )}
@@ -255,7 +255,7 @@ function ComposeForm({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={send}
             disabled={sending}
-            className="text-[10px] font-black uppercase tracking-[.12em]"
+            className="text-[11px] font-black uppercase tracking-[.12em]"
           >
             <Send size={14} className="mr-2" />
             {sending ? "Sending…" : "Send Message"}
@@ -264,7 +264,7 @@ function ComposeForm({ onClose }: { onClose: () => void }) {
             type="button"
             variant="outline"
             onClick={onClose}
-            className="text-[10px] font-black uppercase tracking-[.12em]"
+            className="text-[11px] font-black uppercase tracking-[.12em]"
           >
             Cancel
           </Button>
@@ -444,7 +444,7 @@ function ConversationDetail({
           variant="ghost"
           size="sm"
           onClick={onBack}
-          className="text-[10px] font-black uppercase tracking-[.12em]"
+          className="text-[11px] font-black uppercase tracking-[.12em]"
         >
           <ArrowLeft size={14} className="mr-2" /> Back
         </Button>
@@ -463,7 +463,7 @@ function ConversationDetail({
             size="sm"
             onClick={handleForward}
             disabled={forwarding}
-            className="text-[10px] font-black uppercase tracking-[.12em]"
+            className="text-[11px] font-black uppercase tracking-[.12em]"
           >
             <Forward size={14} className="mr-2" />
             Forward
@@ -474,7 +474,7 @@ function ConversationDetail({
             size="sm"
             onClick={handleRaiseTicket}
             disabled={raisingTicket}
-            className="text-[10px] font-black uppercase tracking-[.12em]"
+            className="text-[11px] font-black uppercase tracking-[.12em]"
           >
             <Ticket size={14} className="mr-2" />
             Raise Ticket
@@ -507,14 +507,14 @@ function ConversationDetail({
                     {message.senderRole && (
                       <Badge
                         variant="outline"
-                        className="text-[10px] capitalize"
+                        className="text-[11px] capitalize"
                       >
                         {message.senderRole}
                       </Badge>
                     )}
                   </div>
                   <p className="text-sm">{message.body}</p>
-                  <p className="mt-1 text-[10px] opacity-70">
+                  <p className="mt-1 text-[11px] opacity-70">
                     {new Date(message.createdAt).toLocaleString()}
                   </p>
                 </div>
@@ -643,3 +643,4 @@ function TicketDesk() {
     </Card>
   );
 }
+

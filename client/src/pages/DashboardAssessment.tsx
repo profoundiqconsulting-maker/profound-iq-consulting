@@ -99,7 +99,7 @@ export default function DashboardAssessment() {
                         Assessment #{attempt.id}
                       </h3>
                       <span
-                        className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[.1em] ${
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[.1em] ${
                           attempt.paymentStatus === "paid"
                             ? "bg-emerald-100 text-emerald-700"
                             : "border border-border text-muted-foreground"
@@ -118,7 +118,7 @@ export default function DashboardAssessment() {
                         <p className="display text-2xl text-foreground">
                           {attempt.overallScore}
                         </p>
-                        <p className="text-[10px] uppercase tracking-[.1em] text-muted-foreground">
+                        <p className="text-[11px] uppercase tracking-[.1em] text-muted-foreground">
                           Score
                         </p>
                       </div>
@@ -132,7 +132,7 @@ export default function DashboardAssessment() {
                             onClick={() =>
                               (window.location.href = `/assessment?reference=${encodeURIComponent(report.reference)}`)
                             }
-                            className="text-[10px] font-black uppercase tracking-[.08em]"
+                            className="text-[11px] font-black uppercase tracking-[.08em]"
                           >
                             <Download size={13} className="mr-1.5" />
                             View report
@@ -164,7 +164,7 @@ export default function DashboardAssessment() {
                                 // handled by mutation onError
                               }
                             }}
-                            className="text-[10px] font-black uppercase tracking-[.08em]"
+                            className="text-[11px] font-black uppercase tracking-[.08em]"
                           >
                             <Download size={13} className="mr-1.5" />
                             PDF
@@ -176,7 +176,7 @@ export default function DashboardAssessment() {
                             onClick={() =>
                               (window.location.href = "/assessment")
                             }
-                            className="text-[10px] font-black uppercase tracking-[.08em]"
+                            className="text-[11px] font-black uppercase tracking-[.08em]"
                           >
                             <RefreshCw size={13} className="mr-1.5" />
                             Retake
@@ -200,7 +200,7 @@ export default function DashboardAssessment() {
                               }
                             ).then(() => toast.success("Report email resent"));
                           }}
-                          className="text-[10px] font-black uppercase tracking-[.08em]"
+                          className="text-[11px] font-black uppercase tracking-[.08em]"
                         >
                           <Share2 size={13} className="mr-1.5" />
                           Resend
@@ -225,3 +225,4 @@ export default function DashboardAssessment() {
     </DashboardLayout>
   );
 }
+

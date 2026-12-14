@@ -14,6 +14,9 @@ const {
   recordLoginEvent,
   createUserSession,
   sendPasswordResetEmail,
+  checkLoginRateLimit,
+  recordFailedLogin,
+  clearLoginFailures,
 } = vi.hoisted(() => ({
   findUserByLocalIdentifier: vi.fn(),
   createLocalUser: vi.fn(),
@@ -22,6 +25,9 @@ const {
   recordLoginEvent: vi.fn().mockResolvedValue(undefined),
   createUserSession: vi.fn().mockResolvedValue(undefined),
   sendPasswordResetEmail: vi.fn(),
+  checkLoginRateLimit: vi.fn(),
+  recordFailedLogin: vi.fn().mockResolvedValue({ failedCount: 1, shouldAlert: false }),
+  clearLoginFailures: vi.fn().mockResolvedValue(undefined),
 }));
 
 const mockCreateSessionToken = vi.fn().mockResolvedValue("fake-session-token");
@@ -37,6 +43,9 @@ vi.mock("./db", async importOriginal => ({
   consumePasswordResetToken,
   recordLoginEvent,
   createUserSession,
+  checkLoginRateLimit,
+  recordFailedLogin,
+  clearLoginFailures,
 }));
 vi.mock("./email", async importOriginal => ({
   ...(await importOriginal<typeof import("./email")>()),
@@ -83,6 +92,14 @@ describe("local credential auth procedures", () => {
     vi.clearAllMocks();
     recordLoginEvent.mockResolvedValue(undefined);
     createUserSession.mockResolvedValue(undefined);
+    checkLoginRateLimit.mockResolvedValue({
+      blocked: false,
+      failedCount: 0,
+      unlockAt: null,
+      windowSeconds: 60,
+    });
+    recordFailedLogin.mockResolvedValue({ failedCount: 1, shouldAlert: false });
+    clearLoginFailures.mockResolvedValue(undefined);
   });
 
   it("registers and issues the existing session cookie", async () => {
@@ -327,5 +344,52 @@ describe("local credential auth procedures", () => {
         password: "newSecurePassword123",
       })
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("blocks login while the failed-attempt lockout is active", async () => {
+    checkLoginRateLimit.mockResolvedValue({
+      blocked: true,
+      failedCount: 5,
+      unlockAt: new Date(Date.now() + 30_000),
+      windowSeconds: 60,
+    });
+    findUserByLocalIdentifier.mockResolvedValue(localUser);
+    await expect(
+      appRouter.createCaller(context().ctx).auth.login({
+        identifier: "amina@example.com",
+        password: "securePassword123",
+      })
+    ).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+    expect(createUserSession).not.toHaveBeenCalled();
+  });
+
+  it("records failed logins and clears failures after a successful login", async () => {
+    const passwordHash = hashPassword("correctHorse123");
+    findUserByLocalIdentifier.mockResolvedValue({ ...localUser, passwordHash });
+    await expect(
+      appRouter.createCaller(context().ctx).auth.login({
+        identifier: "amina@example.com",
+        password: "wrongPassword123",
+      })
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    expect(recordFailedLogin).toHaveBeenCalledTimes(1);
+    expect(clearLoginFailures).not.toHaveBeenCalled();
+
+    await appRouter.createCaller(context().ctx).auth.login({
+      identifier: "amina@example.com",
+      password: "correctHorse123",
+    });
+    expect(clearLoginFailures).toHaveBeenCalledTimes(1);
+  });
+
+  it("records failed logins for unknown identifiers too", async () => {
+    findUserByLocalIdentifier.mockResolvedValue(undefined);
+    await expect(
+      appRouter.createCaller(context().ctx).auth.login({
+        identifier: "nobody@example.com",
+        password: "whatever12345",
+      })
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    expect(recordFailedLogin).toHaveBeenCalledTimes(1);
   });
 });

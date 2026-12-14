@@ -101,7 +101,7 @@ export default function AdminSystemSettings() {
               <p className="text-sm font-semibold text-[var(--fg)]">
                 {item.label}
               </p>
-              <p className="text-[10px] uppercase tracking-[.12em] text-[var(--fg-muted)]">
+              <p className="text-[11px] uppercase tracking-[.12em] text-[var(--fg-muted)]">
                 {item.key}
               </p>
             </div>
@@ -125,3 +125,4 @@ export default function AdminSystemSettings() {
     </div>
   );
 }
+

@@ -96,3 +96,4 @@ export function PortalSwitcher({ currentPortal, onSwitch, compact = false }: Por
     </div>
   );
 }
+

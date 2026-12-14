@@ -260,8 +260,8 @@ export default function MyCertificates() {
             Your earned certificates will appear here once you sign in.
           </p>
           <Link
-            href="/auth?mode=login&returnTo=/dashboard/certificates"
-            className="mt-6 inline-flex items-center gap-2 border border-[var(--brand)] px-5 py-3 text-[10px] font-black uppercase tracking-[.14em] text-[#16243d] transition-colors hover:bg-[var(--brand)]"
+            href="/auth?mode=login&returnTo=/dashboard"
+            className="mt-6 inline-flex items-center gap-2 border border-[var(--brand)] px-5 py-3 text-[11px] font-black uppercase tracking-[.14em] text-[#16243d] transition-colors hover:bg-[var(--brand)]"
           >
             Sign in <ArrowUpRight size={14} />
           </Link>
@@ -288,7 +288,7 @@ export default function MyCertificates() {
             <p className="display text-3xl text-[#16243d]">
               {allCertificates.length}
             </p>
-            <p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#657084]">
+            <p className="text-[11px] font-bold uppercase tracking-[.12em] text-[#657084]">
               Certificates earned
             </p>
           </div>
@@ -315,7 +315,7 @@ export default function MyCertificates() {
             </p>
             <Link
               href="/dashboard"
-              className="mt-6 inline-flex items-center gap-2 border border-[var(--brand)] px-5 py-3 text-[10px] font-black uppercase tracking-[.14em] text-[#16243d] transition-colors hover:bg-[var(--brand)]"
+              className="mt-6 inline-flex items-center gap-2 border border-[var(--brand)] px-5 py-3 text-[11px] font-black uppercase tracking-[.14em] text-[#16243d] transition-colors hover:bg-[var(--brand)]"
             >
               Back to dashboard <ArrowUpRight size={14} />
             </Link>
@@ -372,7 +372,7 @@ export default function MyCertificates() {
                       <dt className="font-bold uppercase tracking-[.1em] text-[#4a566a]">
                         Hash
                       </dt>
-                      <dd className="truncate font-mono text-[10px] text-[#16243d]">
+                      <dd className="truncate font-mono text-[11px] text-[#16243d]">
                         {cert.artifactHash.slice(0, 10)}…
                       </dd>
                     </div>
@@ -384,7 +384,7 @@ export default function MyCertificates() {
                     type="button"
                     onClick={() => handleDownloadPdf(cert)}
                     disabled={downloadPdf.isPending}
-                    className="inline-flex items-center gap-1.5 border border-[var(--brand)] px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] transition-colors hover:bg-[var(--brand)] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 border border-[var(--brand)] px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] transition-colors hover:bg-[var(--brand)] disabled:opacity-50"
                   >
                     <FileText size={12} /> PDF
                   </button>
@@ -392,7 +392,7 @@ export default function MyCertificates() {
                     type="button"
                     onClick={() => handleDownloadPng(cert)}
                     disabled={!cert.fileUrl}
-                    className="inline-flex items-center gap-1.5 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)] disabled:opacity-50"
                   >
                     <ImageDown size={12} /> PNG
                   </button>
@@ -400,14 +400,14 @@ export default function MyCertificates() {
                     type="button"
                     onClick={() => handlePrint(cert)}
                     disabled={!cert.fileUrl}
-                    className="inline-flex items-center gap-1.5 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)] disabled:opacity-50"
                   >
                     <Printer size={12} /> Print
                   </button>
                   <button
                     type="button"
                     onClick={() => handleShare(cert)}
-                    className="inline-flex items-center gap-1.5 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
+                    className="inline-flex items-center gap-1.5 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
                   >
                     <Share2 size={12} /> Share
                   </button>
@@ -416,7 +416,7 @@ export default function MyCertificates() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Link
                     href={`/verify/certificate?certificate=${encodeURIComponent(cert.certificateNumber)}`}
-                    className="inline-flex items-center gap-1.5 px-1 text-[10px] font-bold uppercase tracking-[.12em] text-[var(--brand)] hover:text-[#16243d]"
+                    className="inline-flex items-center gap-1.5 px-1 text-[11px] font-bold uppercase tracking-[.12em] text-[var(--brand)] hover:text-[#16243d]"
                   >
                     <ShieldCheck size={11} /> Verify credential{" "}
                     <ExternalLink size={10} />
@@ -424,7 +424,7 @@ export default function MyCertificates() {
                   <button
                     type="button"
                     onClick={() => handleCopyLink(cert)}
-                    className="ml-auto inline-flex items-center gap-1 px-1 text-[10px] font-bold uppercase tracking-[.12em] text-[#657084] hover:text-[#16243d]"
+                    className="ml-auto inline-flex items-center gap-1 px-1 text-[11px] font-bold uppercase tracking-[.12em] text-[#657084] hover:text-[#16243d]"
                   >
                     <Copy size={11} /> Copy link
                   </button>
@@ -471,3 +471,4 @@ export default function MyCertificates() {
     </DashboardLayout>
   );
 }
+

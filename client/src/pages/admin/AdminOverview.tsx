@@ -242,7 +242,7 @@ export default function AdminOverview() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="text-[10px] font-black uppercase tracking-[.08em]"
+                  className="text-[11px] font-black uppercase tracking-[.08em]"
                 >
                   View all
                 </Button>
@@ -280,7 +280,7 @@ export default function AdminOverview() {
                     </div>
                     <Badge
                       variant="outline"
-                      className={`text-[10px] font-bold uppercase tracking-[.08em] ${
+                      className={`text-[11px] font-bold uppercase tracking-[.08em] ${
                         inquiry.status === "new"
                           ? "border-amber-300 bg-amber-50 text-amber-900"
                           : inquiry.status === "contacted"
@@ -311,7 +311,7 @@ export default function AdminOverview() {
               <Button
                 asChild
                 variant="outline"
-                className="justify-start gap-2 text-[10px] font-black uppercase tracking-[.08em]"
+                className="justify-start gap-2 text-[11px] font-black uppercase tracking-[.08em]"
               >
                 <Link href="/admin/inbox">
                   <Mail className="h-4 w-4" /> Check inquiries
@@ -320,7 +320,7 @@ export default function AdminOverview() {
               <Button
                 asChild
                 variant="outline"
-                className="justify-start gap-2 text-[10px] font-black uppercase tracking-[.08em]"
+                className="justify-start gap-2 text-[11px] font-black uppercase tracking-[.08em]"
               >
                 <Link href="/admin/users">
                   <Users className="h-4 w-4" /> Manage users
@@ -329,7 +329,7 @@ export default function AdminOverview() {
               <Button
                 asChild
                 variant="outline"
-                className="justify-start gap-2 text-[10px] font-black uppercase tracking-[.08em]"
+                className="justify-start gap-2 text-[11px] font-black uppercase tracking-[.08em]"
               >
                 <Link href="/admin/cohorts">
                   <UserCheck className="h-4 w-4" /> Assign cohorts
@@ -342,3 +342,4 @@ export default function AdminOverview() {
     </DashboardLayout>
   );
 }
+

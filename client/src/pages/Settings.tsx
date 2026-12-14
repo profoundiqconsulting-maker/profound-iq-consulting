@@ -503,7 +503,7 @@ export default function Settings() {
                       )?.click()
                   }
                   disabled={uploadAvatar.isPending}
-                  className="flex items-center gap-2 border border-[#16243d]/20 px-4 py-2.5 text-[10px] font-black uppercase tracking-[.14em] text-[#16243d] hover:bg-[#16243d]/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 border border-[#16243d]/20 px-4 py-2.5 text-[11px] font-black uppercase tracking-[.14em] text-[#16243d] hover:bg-[#16243d]/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <User size={14} className="mr-1" />
                   {uploadAvatar.isPending ? "Uploading…" : "Choose avatar"}
@@ -519,17 +519,17 @@ export default function Settings() {
                     type="button"
                     onClick={() => removeAvatar.mutate()}
                     disabled={removeAvatar.isPending}
-                    className="flex items-center gap-2 border border-red-800/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.14em] text-red-800 hover:bg-red-50 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-2 border border-red-800/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.14em] text-red-800 hover:bg-red-50 transition-colors disabled:opacity-50"
                   >
                     <LogOut size={14} className="mr-1" />
                     {removeAvatar.isPending ? "Removing…" : "Remove picture"}
                   </button>
                 )}
-                <p className="mt-1 text-[10px] text-[#4a566a] leading-5 max-w-xs text-center">
+                <p className="mt-1 text-[11px] text-[#4a566a] leading-5 max-w-xs text-center">
                   PNG, JPEG, or WebP. Maximum 2MB.
                 </p>
                 {cropError && (
-                  <p className="mt-1 text-[10px] font-semibold text-red-800">
+                  <p className="mt-1 text-[11px] font-semibold text-red-800">
                     {cropError}
                   </p>
                 )}
@@ -538,7 +538,7 @@ export default function Settings() {
               {/* Profile fields */}
               <div className="flex-1 space-y-5">
                 <div className="space-y-2">
-                  <label className="block text-[10px] font-black uppercase tracking-[.14em] text-[#16243d]">
+                  <label className="block text-[11px] font-black uppercase tracking-[.14em] text-[#16243d]">
                     Full name
                   </label>
                   <Input
@@ -557,7 +557,7 @@ export default function Settings() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="block text-[10px] font-black uppercase tracking-[.14em] text-[#16243d]">
+                  <label className="block text-[11px] font-black uppercase tracking-[.14em] text-[#16243d]">
                     Account email
                   </label>
                   <Input
@@ -565,12 +565,12 @@ export default function Settings() {
                     readOnly
                     className="mt-1 cursor-not-allowed border border-[#16243d]/10 bg-[#ebe7dc] text-[#16243d]"
                   />
-                  <p className="text-[10px] text-[#4a566a]">
+                  <p className="text-[11px] text-[#4a566a]">
                     Managed by your account provider — cannot be changed here.
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <label className="block text-[10px] font-black uppercase tracking-[.14em] text-[#16243d]">
+                  <label className="block text-[11px] font-black uppercase tracking-[.14em] text-[#16243d]">
                     Phone number
                   </label>
                   <Input
@@ -588,12 +588,12 @@ export default function Settings() {
                     maxLength={32}
                     className="mt-1"
                   />
-                  <p className="text-[10px] text-[#4a566a]">
+                  <p className="text-[11px] text-[#4a566a]">
                     Used for account recovery and course communications.
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <label className="block text-[10px] font-black uppercase tracking-[.14em] text-[#16243d]">
+                  <label className="block text-[11px] font-black uppercase tracking-[.14em] text-[#16243d]">
                     Timezone
                   </label>
                   <Select value={timezone} onValueChange={setTimezone}>
@@ -617,7 +617,7 @@ export default function Settings() {
               <div className="flex items-start gap-3">
                 <Globe2 size={17} className="mt-0.5 text-[#7d5e1e]" />
                 <div className="flex-1">
-                  <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                  <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                     Connected account
                   </p>
                   <p className="mt-1.5 text-sm font-semibold text-[#16243d]">
@@ -627,7 +627,7 @@ export default function Settings() {
                         ? `${user.loginMethod} account connected`
                         : "Email and password account"}
                   </p>
-                  <p className="mt-1 text-[10px] leading-5 text-[#16243d]">
+                  <p className="mt-1 text-[11px] leading-5 text-[#16243d]">
                     {user.loginMethod === "google"
                       ? "Your Google profile email and picture are used for secure sign-in. You can hide the picture below without disconnecting the account."
                       : "Your current sign-in method is shown here for account clarity."}
@@ -659,7 +659,7 @@ export default function Settings() {
                             : current
                       )
                     }
-                    className={`border px-3 py-2 text-[10px] font-black uppercase tracking-[.08em] transition-all ${selected ? "border-[#16243d] bg-[#16243d] text-[#f7f3e8]" : "border-[#16243d]/20 text-[#16243d] hover:border-[#16243d]/50 hover:bg-[#16243d]/5"}`}
+                    className={`border px-3 py-2 text-[11px] font-black uppercase tracking-[.08em] transition-all ${selected ? "border-[#16243d] bg-[#16243d] text-[#f7f3e8]" : "border-[#16243d]/20 text-[#16243d] hover:border-[#16243d]/50 hover:bg-[#16243d]/5"}`}
                     aria-pressed={selected}
                   >
                     {goal.label}
@@ -667,7 +667,7 @@ export default function Settings() {
                 );
               })}
             </div>
-            <p className="mt-3 text-[10px] text-[#4a566a]">
+            <p className="mt-3 text-[11px] text-[#4a566a]">
               {learningGoals.length === 0
                 ? "No goals selected. Recommendations will be based on your assessment results."
                 : `${learningGoals.length} goal${learningGoals.length === 1 ? "" : "s"} selected.`}
@@ -689,7 +689,7 @@ export default function Settings() {
                     sync to your course enrollment record and profile.
                   </p>
                   {enrollmentCourseSlug && (
-                    <p className="text-[10px] text-[#4a566a] mb-0">
+                    <p className="text-[11px] text-[#4a566a] mb-0">
                       Course:{ " "}
                       <span className="font-semibold text-[#16243d]">
                         {courseForSlug(enrollmentCourseSlug)?.title ?? enrollmentCourseSlug}
@@ -701,7 +701,7 @@ export default function Settings() {
                   type="button"
                   onClick={() => setEnrollmentEditing(true)}
                   disabled={updateEnrollmentApplication.isPending}
-                  className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.14em] text-[#7d5e1e] hover:bg-[#16243d]/5 transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.14em] text-[#7d5e1e] hover:bg-[#16243d]/5 transition-colors disabled:opacity-50"
                 >
                   <User size={14} className="mr-1" />
                   Edit enrollment details
@@ -932,7 +932,7 @@ export default function Settings() {
                         Prior coursework & certifications
                       </h3>
                     </div>
-                    <p className="text-[10px] leading-5 text-[#4a566a] mb-3">
+                    <p className="text-[11px] leading-5 text-[#4a566a] mb-3">
                       List at least one prior coursework or certification row.
                     </p>
                     <div className="space-y-2">
@@ -999,7 +999,7 @@ export default function Settings() {
                       <button
                         type="button"
                         onClick={addCredential}
-                        className="text-[10px] font-bold text-[var(--brand)] hover:text-[var(--fg-light)] flex items-center gap-1 mt-1"
+                        className="text-[11px] font-bold text-[var(--brand)] hover:text-[var(--fg-light)] flex items-center gap-1 mt-1"
                       >
                         <span>+</span> Add another credential
                       </button>
@@ -1007,7 +1007,7 @@ export default function Settings() {
                         <button
                           type="button"
                           onClick={() => removeCredential(enrollmentApplication.credentials.length - 1)}
-                          className="text-[10px] font-bold text-[#c0392b] hover:text-[var(--fg)] flex items-center gap-1 mt-1"
+                          className="text-[11px] font-bold text-[#c0392b] hover:text-[var(--fg)] flex items-center gap-1 mt-1"
                         >
                           <span>–</span> Remove last credential
                         </button>
@@ -1077,7 +1077,7 @@ export default function Settings() {
                         <h3 className="text-xs font-black uppercase tracking-[.12em] text-[#16243d]">
                           Declaration and signature
                         </h3>
-                        <p className="mt-1 text-[10px] text-[#16243d] leading-5">
+                        <p className="mt-1 text-[11px] text-[#16243d] leading-5">
                           I confirm that the information provided is true and
                           accurate to the best of my knowledge.
                         </p>
@@ -1108,7 +1108,7 @@ export default function Settings() {
                         required
                       />
                       <div className="flex items-center gap-2">
-                        <label className="text-[10px] font-black uppercase tracking-[.14em] text-[#16243d]">
+                        <label className="text-[11px] font-black uppercase tracking-[.14em] text-[#16243d]">
                           Signature date
                         </label>
                         <Input
@@ -1180,21 +1180,21 @@ export default function Settings() {
               <button
                 type="button"
                 onClick={() => setTheme("light")}
-                className={`px-3 py-3 text-[10px] font-black uppercase tracking-[.12em] transition-colors ${theme === "light" ? "bg-[#16243d] text-[#f7f3e8]" : "text-[#16243d] hover:bg-[#16243d]/10"}`}
+                className={`px-3 py-3 text-[11px] font-black uppercase tracking-[.12em] transition-colors ${theme === "light" ? "bg-[#16243d] text-[#f7f3e8]" : "text-[#16243d] hover:bg-[#16243d]/10"}`}
               >
                 Light
               </button>
               <button
                 type="button"
                 onClick={() => setTheme("dark")}
-                className={`px-3 py-3 text-[10px] font-black uppercase tracking-[.12em] transition-colors ${theme === "dark" ? "bg-[#16243d] text-[#f7f3e8]" : "text-[#16243d] hover:bg-[#16243d]/10"}`}
+                className={`px-3 py-3 text-[11px] font-black uppercase tracking-[.12em] transition-colors ${theme === "dark" ? "bg-[#16243d] text-[#f7f3e8]" : "text-[#16243d] hover:bg-[#16243d]/10"}`}
               >
                 Dark
               </button>
               <button
                 type="button"
                 onClick={() => setTheme("auto")}
-                className={`px-3 py-3 text-[10px] font-black uppercase tracking-[.12em] transition-colors ${theme === "auto" ? "bg-[#7d5e1e] text-[#f7f3e8]" : "text-[#16243d] hover:bg-[#16243d]/10"}`}
+                className={`px-3 py-3 text-[11px] font-black uppercase tracking-[.12em] transition-colors ${theme === "auto" ? "bg-[#7d5e1e] text-[#f7f3e8]" : "text-[#16243d] hover:bg-[#16243d]/10"}`}
               >
                 Auto
               </button>
@@ -1349,7 +1349,7 @@ export default function Settings() {
               <h3 className="text-sm font-black text-[#16243d] mb-2">
                 No course enrollments yet
               </h3>
-              <p className="text-[10px] text-[#4a566a] leading-5 mb-5 max-w-sm mx-auto">
+              <p className="text-[11px] text-[#4a566a] leading-5 mb-5 max-w-sm mx-auto">
                 Explore available courses and enroll to start your learning
                 journey.
               </p>
@@ -1378,24 +1378,24 @@ export default function Settings() {
                             {course?.title ?? record.enrollment.courseSlug}
                           </h3>
                           {paid === record.stages.length && record.stages.length > 0 ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-black uppercase tracking-[.08em]">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-100 text-[11px] font-black uppercase tracking-[.08em]">
                               <Check size={10} />
                               Active
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#f7f3e8] text-[#7d5e1e] border border-[#16243d]/20 text-[10px] font-black uppercase tracking-[.08em]">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#f7f3e8] text-[#7d5e1e] border border-[#16243d]/20 text-[11px] font-black uppercase tracking-[.08em]">
                               <Clock size={10} />
                               Payment pending
                             </span>
                           )}
                         </div>
-                        <p className="text-[10px] text-[#4a566a] leading-5">
+                        <p className="text-[11px] text-[#4a566a] leading-5">
                           {paid} / {record.stages.length} staged payments
                           complete
                         </p>
                       </div>
                       <span
-                        className={`inline-flex w-fit items-center gap-2 border px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] ${paid > 0 ? "border-emerald-800/30 text-emerald-800" : "border-[#7d5e1e]/40 text-[#7d5e1e]"}`}
+                        className={`inline-flex w-fit items-center gap-2 border px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] ${paid > 0 ? "border-emerald-800/30 text-emerald-800" : "border-[#7d5e1e]/40 text-[#7d5e1e]"}`}
                       >
                         {paid > 0 ? "Paid" : "Payment pending"}
                       </span>
@@ -1447,7 +1447,7 @@ export default function Settings() {
                 disabled={revokeCurrentSession.isPending}
                 variant="outline"
                 size="sm"
-                className="text-[10px] font-black uppercase tracking-[.1em] text-red-800 hover:text-red-800 border-red-800/20 hover:border-red-800/40"
+                className="text-[11px] font-black uppercase tracking-[.1em] text-red-800 hover:text-red-800 border-red-800/20 hover:border-red-800/40"
               >
                 {revokeCurrentSession.isPending ? (
                   <RefreshCw size={12} className="animate-spin" />
@@ -1469,7 +1469,7 @@ export default function Settings() {
                 disabled={revokeOtherSessions.isPending}
                 variant="outline"
                 size="sm"
-                className="text-[10px] font-black uppercase tracking-[.1em] text-red-800 hover:text-red-800 border-red-800/20 hover:border-red-800/40"
+                className="text-[11px] font-black uppercase tracking-[.1em] text-red-800 hover:text-red-800 border-red-800/20 hover:border-red-800/40"
               >
                 {revokeOtherSessions.isPending ? (
                   <RefreshCw size={12} className="animate-spin" />
@@ -1484,15 +1484,15 @@ export default function Settings() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                  <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                     Active sessions · revoke unrecognized access
                   </p>
-                  <p className="mt-1 text-[10px] text-[#4a566a]">
+                  <p className="mt-1 text-[11px] text-[#4a566a]">
                     Manage all devices signed into your account.
                   </p>
                 </div>
                 {(sessions.data?.sessions.length ?? 0) === 0 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#f7f3e8] text-[#7d5e1e] text-[10px] font-black uppercase tracking-[.08em]">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#f7f3e8] text-[#7d5e1e] text-[11px] font-black uppercase tracking-[.08em]">
                     No sessions
                   </span>
                 )}
@@ -1516,7 +1516,7 @@ export default function Settings() {
                               ? "This device"
                               : sessionLabel(session.userAgent)}
                           </p>
-                          <p className="mt-1 text-[10px] capitalize text-[#4a566a]">
+                          <p className="mt-1 text-[11px] capitalize text-[#4a566a]">
                             {session.deviceType ?? "unknown"} device
                             {session.estimatedLocation
                               ? ` · estimated location ${session.estimatedLocation}`
@@ -1527,14 +1527,14 @@ export default function Settings() {
                             {new Date(session.lastSeenAt).toLocaleString()}
                           </p>
                           {session.trustedDevice && (
-                            <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[.1em] text-emerald-700">
+                            <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[.1em] text-emerald-700">
                               <ShieldCheck size={11} /> Trusted device
                             </span>
                           )}
                         </div>
                       </div>
                       {session.id === currentSessionId ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-black uppercase tracking-[.08em]">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-100 text-[11px] font-black uppercase tracking-[.08em]">
                           Current
                         </span>
                       ) : (
@@ -1550,7 +1550,7 @@ export default function Settings() {
                           disabled={revokeSession.isPending}
                           variant="outline"
                           size="sm"
-                          className="self-start text-[10px] font-black uppercase tracking-[.1em] text-red-800 hover:text-red-800 border-red-800/20 hover:border-red-800/40"
+                          className="self-start text-[11px] font-black uppercase tracking-[.1em] text-red-800 hover:text-red-800 border-red-800/20 hover:border-red-800/40"
                         >
                           {revokeSession.isPending
                             ? "Revoking…"
@@ -1564,17 +1564,17 @@ export default function Settings() {
             </div>
             <div className="space-y-3">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                   Recent login history
                 </p>
-                <p className="mt-1 text-[10px] text-[#4a566a]">
+                <p className="mt-1 text-[11px] text-[#4a566a]">
                   Search by the device classification or estimated location
                   recorded at sign-in.
                 </p>
               </div>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 <div>
-                  <label className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d] block mb-1">
+                  <label className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d] block mb-1">
                     Device
                   </label>
                   <Select
@@ -1596,7 +1596,7 @@ export default function Settings() {
                   </Select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d] block mb-1">
+                  <label className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d] block mb-1">
                     Location
                   </label>
                   <Input
@@ -1627,7 +1627,7 @@ export default function Settings() {
                             ? "Successful sign-in"
                             : "Sign-in blocked"}
                         </p>
-                        <p className="mt-1 text-[10px] capitalize text-[#4a566a]">
+                        <p className="mt-1 text-[11px] capitalize text-[#4a566a]">
                           {event.identifierType} ·{" "}
                           {event.failureCode?.replaceAll("_", " ") ??
                             "Authenticated"}
@@ -1709,7 +1709,7 @@ export default function Settings() {
                     revokeCurrentSession.isPending
                   }
                   variant="outline"
-                  className="text-[10px] font-black uppercase tracking-[.12em]"
+                  className="text-[11px] font-black uppercase tracking-[.12em]"
                 >
                   Cancel
                 </Button>
@@ -1721,7 +1721,7 @@ export default function Settings() {
                     revokeOtherSessions.isPending ||
                     revokeCurrentSession.isPending
                   }
-                  className="bg-red-800 text-[10px] font-black uppercase tracking-[.12em] text-[#f7f3e8] hover:bg-red-800/90"
+                  className="bg-red-800 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8] hover:bg-red-800/90"
                 >
                   {revokeSession.isPending ||
                   revokeOtherSessions.isPending ||
@@ -1760,7 +1760,7 @@ function EnrollmentField({
 }) {
   return (
     <div>
-      <label className="block text-[10px] font-black uppercase tracking-[.14em] text-[#16243d]">
+      <label className="block text-[11px] font-black uppercase tracking-[.14em] text-[#16243d]">
         {label}
       </label>
       <Input
@@ -1831,7 +1831,7 @@ function Preference({
       />
       <span className="flex-1">
         <span className="block text-sm font-bold text-[#16243d]">{label}</span>
-        <span className="mt-1 block text-[10px] leading-5 text-[#16243d]">
+        <span className="mt-1 block text-[11px] leading-5 text-[#16243d]">
           {description}
         </span>
       </span>
@@ -1854,5 +1854,6 @@ function AccessState() {
     </div>
   );
 }
+
 
 

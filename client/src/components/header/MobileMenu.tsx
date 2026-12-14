@@ -103,7 +103,7 @@ export function MobileMenu({
       </div>
 
       <div className="border-t border-white/20 bg-[#14243d] mt-4 px-4 py-4">
-        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.14em] text-[#7d5e1e] mb-3">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.14em] text-[#7d5e1e] mb-3">
           <span>Account</span>
         </div>
         <button
@@ -149,7 +149,7 @@ export function MobileMenu({
                   type="button"
                   onClick={() => setTheme(t)}
                   aria-pressed={theme === t}
-                  className={`flex-1 rounded px-2 py-2 text-[10px] ${theme === t ? "bg-[#16243d] text-[#f7f3e8]" : "bg-[#ead9ae]"}`}
+                  className={`flex-1 rounded px-2 py-2 text-[11px] ${theme === t ? "bg-[#16243d] text-[#f7f3e8]" : "bg-[#ead9ae]"}`}
                 >
                   {t === "light" ? (
                     <><Sun size={12} className="mx-auto" /> Light</>
@@ -174,3 +174,4 @@ export function MobileMenu({
     </nav>
   );
 }
+

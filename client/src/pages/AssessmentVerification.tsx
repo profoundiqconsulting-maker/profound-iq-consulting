@@ -92,7 +92,7 @@ export default function AssessmentVerification() {
                   size={30}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-black uppercase tracking-[.16em] text-emerald-800">
+                  <p className="text-[11px] font-black uppercase tracking-[.16em] text-emerald-800">
                     Verified · active credential
                   </p>
                   <h2 className="display mt-3 text-3xl sm:text-4xl">
@@ -100,7 +100,7 @@ export default function AssessmentVerification() {
                   </h2>
                   <dl className="mt-7 grid gap-5 border-t border-[#16243d]/12 pt-6 sm:grid-cols-2">
                     <div>
-                      <dt className="text-[10px] font-black uppercase tracking-[.14em] text-[var(--fg)]">
+                      <dt className="text-[11px] font-black uppercase tracking-[.14em] text-[var(--fg)]">
                         Awarded to
                       </dt>
                       <dd className="mt-2 text-lg font-semibold text-[var(--fg)]">
@@ -108,7 +108,7 @@ export default function AssessmentVerification() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] font-black uppercase tracking-[.14em] text-[var(--fg)]">
+                      <dt className="text-[11px] font-black uppercase tracking-[.14em] text-[var(--fg)]">
                         Certificate number
                       </dt>
                       <dd className="mt-2 break-all font-mono text-sm text-[var(--fg)]">
@@ -116,7 +116,7 @@ export default function AssessmentVerification() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] font-black uppercase tracking-[.14em] text-[var(--fg)]">
+                      <dt className="text-[11px] font-black uppercase tracking-[.14em] text-[var(--fg)]">
                         Issued
                       </dt>
                       <dd className="mt-2 text-sm text-[var(--fg)]">
@@ -124,7 +124,7 @@ export default function AssessmentVerification() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] font-black uppercase tracking-[.14em] text-[var(--fg)]">
+                      <dt className="text-[11px] font-black uppercase tracking-[.14em] text-[var(--fg)]">
                         Issuer
                       </dt>
                       <dd className="mt-2 text-sm text-[var(--fg)]">
@@ -133,7 +133,7 @@ export default function AssessmentVerification() {
                     </div>
                     {certificate.artifactHash && (
                       <div className="sm:col-span-2">
-                        <dt className="text-[10px] font-black uppercase tracking-[.14em] text-[var(--fg)]">
+                        <dt className="text-[11px] font-black uppercase tracking-[.14em] text-[var(--fg)]">
                           Artifact hash
                         </dt>
                         <dd className="mt-2 break-all font-mono text-xs text-[var(--fg)]">
@@ -174,3 +174,4 @@ export default function AssessmentVerification() {
     </div>
   );
 }
+

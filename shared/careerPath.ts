@@ -1,4 +1,4 @@
-export const CAREER_PATH_PRICE_KES = 100;
+export const CAREER_PATH_PRICE_KES = 199;
 
 export type CareerPathwayKey = "stem" | "socialSciences" | "artsSports";
 export type CareerTrackKey =

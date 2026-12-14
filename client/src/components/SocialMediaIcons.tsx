@@ -36,3 +36,4 @@ export function SocialIcon({
     </svg>
   );
 }
+

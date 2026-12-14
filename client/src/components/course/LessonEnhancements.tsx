@@ -3,12 +3,15 @@ import {
   BarChart3,
   BookOpen,
   CheckCircle2,
+  Layers,
   Lightbulb,
   ListOrdered,
   PenLine,
   Quote,
   RotateCcw,
   Scale,
+  Search,
+  Shapes,
   Shuffle,
   Target,
   XCircle,
@@ -25,7 +28,7 @@ import type {
 const panelClass =
   "mt-6 rounded-3xl border border-[#16243d]/15 bg-white/60 p-5 shadow-sm sm:p-6";
 const eyebrowClass =
-  "text-[10px] font-black uppercase tracking-[.14em] text-[#8b5e14]";
+  "text-[11px] font-black uppercase tracking-[.14em] text-[#8b5e14]";
 
 /**
  * Formats plain lesson text appropriately: paragraphs, numbered and bulleted
@@ -175,7 +178,7 @@ export function ObjectivesList({ objectives }: { objectives: string[] }) {
       <ol className="mt-3 space-y-2">
         {objectives.map((objective, index) => (
           <li key={index} className="flex gap-3 text-sm leading-6 text-[#16243d]">
-            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#c9a34e]/20 text-[10px] font-black text-[#8b5e14]">
+            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#c9a34e]/20 text-[11px] font-black text-[#8b5e14]">
               {index + 1}
             </span>
             <span>{renderInline(objective, `objective-${index}`)}</span>
@@ -299,7 +302,7 @@ export function WorkedChart({ chart }: { chart?: LessonChart }) {
             style={{ gridTemplateColumns: `repeat(${chart.labels.length}, minmax(0, 1fr))` }}
           >
             {chart.labels.map(label => (
-              <span key={label} className="px-1 text-[10px] font-semibold leading-tight text-[#4a566a]">
+              <span key={label} className="px-1 text-[11px] font-semibold leading-tight text-[#4a566a]">
                 {label}
               </span>
             ))}
@@ -321,7 +324,7 @@ export function WorkedChart({ chart }: { chart?: LessonChart }) {
                 className="w-full max-w-16 rounded-t-lg bg-[#c9a34e]"
                 style={{ height: `${Math.max(12, Math.round((value / max) * 120))}px` }}
               />
-              <span className="text-center text-[10px] font-semibold leading-tight text-[#4a566a]">
+              <span className="text-center text-[11px] font-semibold leading-tight text-[#4a566a]">
                 {chart.labels[i]}
               </span>
             </div>
@@ -405,7 +408,7 @@ export function SequenceExercise({
               }`}
             >
               {selected && (
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#c9a34e] text-[10px] font-black text-[#16243d]">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#c9a34e] text-[11px] font-black text-[#16243d]">
                   {position + 1}
                 </span>
               )}
@@ -470,19 +473,22 @@ export function ScenarioExercise({
   lessonId: string;
 }) {
   const [selected, setSelected] = useState<number | null>(null);
+  const [followSelected, setFollowSelected] = useState<number | null>(null);
 
   useEffect(() => {
     setSelected(null);
+    setFollowSelected(null);
   }, [lessonId]);
 
   if (!simulation?.options?.length) return null;
+  const followUp = selected !== null ? simulation.followUps?.[selected] : null;
 
   return (
     <fieldset className={panelClass}>
       <legend className="sr-only">Scenario: choose the best response</legend>
       <div className="flex items-center gap-2" aria-hidden="true">
         <Lightbulb size={16} className="shrink-0 text-[#c9a34e]" />
-        <span className={eyebrowClass}>Scenario — choose, then check feedback</span>
+        <span className={eyebrowClass}>Scenario — what would you do?</span>
       </div>
       <p className="mt-3 text-sm font-semibold leading-7 text-[#16243d]">{simulation.prompt}</p>
       <div className="mt-4 space-y-2">
@@ -493,7 +499,10 @@ export function ScenarioExercise({
               key={index}
               type="button"
               aria-pressed={isSelected}
-              onClick={() => setSelected(index)}
+              onClick={() => {
+                setSelected(index);
+                setFollowSelected(null);
+              }}
               className={`block w-full rounded-xl border p-4 text-left text-sm leading-6 transition-colors ${
                 isSelected
                   ? "border-[#16243d] bg-[#16243d] text-white"
@@ -509,10 +518,44 @@ export function ScenarioExercise({
       <div aria-live="polite">
         {selected !== null && simulation.feedback[selected] && (
           <p className="mt-4 rounded-xl border border-[#c9a34e]/40 bg-[#fffaf0] p-4 text-sm leading-7 text-[#16243d]">
+            <span className="font-black uppercase tracking-wide text-[#8b5e14]">Consequence: </span>
             {simulation.feedback[selected]}
           </p>
         )}
       </div>
+      {followUp && (
+        <div className="mt-4">
+          <p className="text-sm font-semibold leading-7 text-[#16243d]">{followUp.prompt}</p>
+          <div className="mt-3 space-y-2" role="group" aria-label="Follow-up choices">
+            {followUp.options.map((option, index) => {
+              const isSelected = followSelected === index;
+              return (
+                <button
+                  key={index}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setFollowSelected(index)}
+                  className={`block w-full rounded-xl border p-4 text-left text-sm leading-6 transition-colors ${
+                    isSelected
+                      ? "border-[#16243d] bg-[#16243d] text-white"
+                      : "border-[#16243d]/20 bg-white text-[#16243d] hover:border-[#c9a34e]"
+                  }`}
+                >
+                  <span className="mr-2 font-black">{index + 1}.</span>
+                  {option}
+                </button>
+              );
+            })}
+          </div>
+          <div aria-live="polite">
+            {followSelected !== null && followUp.feedback[followSelected] && (
+              <p className="mt-4 rounded-xl border border-[#2d6a4f]/30 bg-[#2d6a4f]/10 p-4 text-sm leading-7 text-[#16243d]">
+                {followUp.feedback[followSelected]}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </fieldset>
   );
 }
@@ -721,7 +764,7 @@ function MatchExercise({
               >
                 {definition}
                 {owner && (
-                  <span className="mt-1 block text-[10px] font-black uppercase tracking-[.12em] text-[#2d6a4f]">
+                  <span className="mt-1 block text-[11px] font-black uppercase tracking-[.12em] text-[#2d6a4f]">
                     → {owner}
                   </span>
                 )}
@@ -853,6 +896,433 @@ function JudgeExercise({
   );
 }
 
+function FillBlankExercise({
+  exercise,
+  lessonId,
+}: {
+  exercise: LessonExercise;
+  lessonId: string;
+}) {
+  const [value, setValue] = useState("");
+  const [attempts, setAttempts] = useState(0);
+  const [solved, setSolved] = useState(false);
+  useEffect(() => {
+    setValue("");
+    setAttempts(0);
+    setSolved(false);
+  }, [lessonId]);
+  if (!exercise.blankedSentence || !exercise.answer) return null;
+
+  const accepted = [exercise.answer, ...(exercise.alternates ?? [])].map(a =>
+    a.trim().toLowerCase()
+  );
+  const exhausted = attempts >= 3 && !solved;
+  const parts = exercise.blankedSentence.split("______");
+
+  const check = () => {
+    if (solved || exhausted) return;
+    if (accepted.includes(value.trim().toLowerCase())) {
+      setSolved(true);
+    } else {
+      setAttempts(a => a + 1);
+    }
+  };
+
+  return (
+    <div className={panelClass} aria-label="Interactive exercise">
+      <div className="flex items-center gap-2">
+        <PenLine size={16} className="shrink-0 text-[#c9a34e]" />
+        <h4 className={eyebrowClass}>Interactive exercise · Fill the blank</h4>
+      </div>
+      <p className="mt-2 text-sm font-semibold leading-6 text-[#16243d]">{exercise.prompt}</p>
+      <p className="mt-3 rounded-xl bg-[#fffaf0] p-4 text-sm leading-7 text-[#16243d]">
+        {parts.map((part, index) => (
+          <span key={index}>
+            {part}
+            {index < parts.length - 1 && (
+              <span className="mx-1 inline-block min-w-16 rounded-md border-b-2 border-[#c9a34e] px-2 text-center font-black text-[#8b5e14]">
+                {solved || exhausted ? exercise.answer : "______"}
+              </span>
+            )}
+          </span>
+        ))}
+      </p>
+      <form
+        className="mt-4 flex flex-wrap items-center gap-3"
+        onSubmit={event => {
+          event.preventDefault();
+          check();
+        }}
+      >
+        <label htmlFor={`fillblank-${lessonId}`} className="sr-only">
+          Your answer for the blank
+        </label>
+        <input
+          id={`fillblank-${lessonId}`}
+          type="text"
+          value={value}
+          disabled={solved || exhausted}
+          onChange={event => setValue(event.target.value)}
+          placeholder="Type the missing word or phrase…"
+          autoComplete="off"
+          className="min-h-11 min-w-52 flex-1 rounded-xl border border-[#16243d]/25 bg-white px-3 py-2 text-sm text-[#16243d] outline-none focus:border-[#c9a34e] disabled:opacity-60"
+        />
+        <button
+          type="submit"
+          disabled={!value.trim() || solved || exhausted}
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#c9a34e] px-4 text-xs font-black uppercase tracking-wide text-[#16243d] transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <CheckCircle2 size={14} /> Check answer
+        </button>
+        <span className="text-xs font-semibold text-[#4a566a]" aria-live="polite">
+          {solved
+            ? "Solved"
+            : exhausted
+              ? "Attempts used — answer revealed"
+              : `${attempts} of 3 attempts used`}
+        </span>
+      </form>
+      <div aria-live="polite">
+        {attempts >= 1 && !solved && !exhausted && exercise.hint && (
+          <p className="mt-3 rounded-xl border border-[#b2701e]/40 bg-[#fffaf0] p-3 text-sm leading-6 text-[#16243d]">
+            <strong>Hint:</strong> {exercise.hint}
+            {attempts >= 2 ? ` One attempt left — think about the role this word plays in the sentence.` : ""}
+          </p>
+        )}
+        {solved && (
+          <p className="mt-3 flex items-start gap-2 rounded-xl border border-[#2d6a4f]/30 bg-[#2d6a4f]/10 p-3 text-sm leading-6 text-[#16243d]">
+            <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#2d6a4f]" />
+            <span>
+              Correct — “{exercise.answer}” belongs in the blank.
+              {exercise.explanation ? ` ${exercise.explanation}` : ""}
+            </span>
+          </p>
+        )}
+        {exhausted && (
+          <p className="mt-3 flex items-start gap-2 rounded-xl border border-[#b2701e]/40 bg-[#fffaf0] p-3 text-sm leading-6 text-[#16243d]">
+            <XCircle size={18} className="mt-0.5 shrink-0 text-[#b2701e]" />
+            <span>
+              The missing term is “{exercise.answer}”.
+              {exercise.explanation ? ` ${exercise.explanation}` : ""}
+            </span>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FlashcardsExercise({
+  exercise,
+  lessonId,
+}: {
+  exercise: LessonExercise;
+  lessonId: string;
+}) {
+  const pairs = exercise.pairs ?? [];
+  const [index, setIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  useEffect(() => {
+    setIndex(0);
+    setFlipped(false);
+  }, [lessonId]);
+  if (!pairs.length) return null;
+  const card = pairs[Math.min(index, pairs.length - 1)];
+
+  const move = (delta: number) => {
+    setFlipped(false);
+    setIndex(i => (i + delta + pairs.length) % pairs.length);
+  };
+
+  return (
+    <div className={panelClass} aria-label="Interactive exercise">
+      <div className="flex items-center gap-2">
+        <Layers size={16} className="shrink-0 text-[#c9a34e]" />
+        <h4 className={eyebrowClass}>Interactive exercise · Flashcards</h4>
+      </div>
+      <p className="mt-2 text-sm font-semibold leading-6 text-[#16243d]">{exercise.prompt}</p>
+      <button
+        type="button"
+        onClick={() => setFlipped(f => !f)}
+        aria-expanded={flipped}
+        className="mt-4 block w-full rounded-2xl border border-[#16243d]/20 bg-[#fffaf0] p-6 text-left transition-colors hover:border-[#c9a34e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e]"
+      >
+        <span className="text-[11px] font-black uppercase tracking-[.14em] text-[#8b5e14]">
+          {flipped ? "Meaning" : "Term"} · tap to reveal
+        </span>
+        <span className="display mt-2 block text-xl leading-8 text-[#16243d]">
+          {flipped ? card.definition : card.term}
+        </span>
+        {!flipped && <span className="mt-2 block text-xs text-[#4a566a]">Say your answer out loud, then tap to check.</span>}
+      </button>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => move(-1)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#16243d]/25 px-4 text-xs font-black uppercase tracking-wide text-[#4a566a]">
+          Previous
+        </button>
+        <button type="button" onClick={() => move(1)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#c9a34e] px-4 text-xs font-black uppercase tracking-wide text-[#16243d]">
+          Next card
+        </button>
+        <span className="text-xs font-semibold text-[#4a566a]" aria-live="polite">
+          Card {Math.min(index + 1, pairs.length)} of {pairs.length}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function CategorizeExercise({
+  exercise,
+  lessonId,
+}: {
+  exercise: LessonExercise;
+  lessonId: string;
+}) {
+  const pairs = exercise.pairs ?? [];
+  const buckets = useMemo(
+    () => exercise.buckets ?? [...new Set(pairs.map(p => p.definition))],
+    [exercise.buckets, pairs]
+  );
+  const [assignments, setAssignments] = useState<Record<string, string>>({});
+  const [checked, setChecked] = useState<null | boolean>(null);
+  useEffect(() => {
+    setAssignments({});
+    setChecked(null);
+  }, [lessonId]);
+  if (!pairs.length || !buckets.length) return null;
+
+  const check = () =>
+    setChecked(pairs.every(pair => assignments[pair.term] === pair.definition));
+
+  return (
+    <div className={panelClass} aria-label="Interactive exercise">
+      <div className="flex items-center gap-2">
+        <Shapes size={16} className="shrink-0 text-[#c9a34e]" />
+        <h4 className={eyebrowClass}>Interactive exercise · Sort into categories</h4>
+      </div>
+      <p className="mt-2 text-sm font-semibold leading-6 text-[#16243d]">{exercise.prompt}</p>
+      <div className="mt-4 space-y-3">
+        {pairs.map(pair => (
+          <div key={pair.term} className="rounded-xl border border-[#16243d]/15 bg-white p-3">
+            <p className="text-sm font-semibold leading-6 text-[#16243d]">{pair.term}</p>
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`Category for: ${pair.term}`}>
+              {buckets.map(bucket => (
+                <button
+                  key={bucket}
+                  type="button"
+                  aria-pressed={assignments[pair.term] === bucket}
+                  onClick={() => {
+                    setAssignments(prev => ({ ...prev, [pair.term]: bucket }));
+                    setChecked(null);
+                  }}
+                  className={`min-h-11 rounded-full border px-3 py-2 text-xs font-semibold leading-5 transition-colors ${
+                    assignments[pair.term] === bucket
+                      ? "border-[#16243d] bg-[#16243d] text-white"
+                      : "border-[#16243d]/25 bg-white text-[#16243d] hover:border-[#c9a34e]"
+                  }`}
+                >
+                  {bucket}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={check}
+          disabled={Object.keys(assignments).length !== pairs.length}
+          className="inline-flex items-center gap-2 rounded-xl bg-[#c9a34e] px-4 py-2 text-xs font-black uppercase tracking-wide text-[#16243d] transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <CheckCircle2 size={14} /> Check sorting
+        </button>
+        <span className="text-xs font-semibold text-[#4a566a]">
+          {Object.keys(assignments).length} of {pairs.length} items sorted
+        </span>
+      </div>
+      <div aria-live="polite">
+        {checked === true && (
+          <p className="mt-4 flex items-start gap-2 rounded-xl border border-[#2d6a4f]/30 bg-[#2d6a4f]/10 p-3 text-sm leading-6 text-[#16243d]">
+            <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#2d6a4f]" /> Sorted correctly.
+            {exercise.explanation ? ` ${exercise.explanation}` : ""}
+          </p>
+        )}
+        {checked === false && (
+          <div className="mt-4 rounded-xl border border-[#b2701e]/40 bg-[#fffaf0] p-3">
+            <p className="flex items-start gap-2 text-sm font-semibold leading-6 text-[#16243d]">
+              <XCircle size={18} className="mt-0.5 shrink-0 text-[#b2701e]" /> Not quite — the correct sorting is:
+            </p>
+            <ul className="mt-2 space-y-1 text-sm leading-6 text-[#4a566a]">
+              {pairs.map(pair => (
+                <li key={pair.term}>
+                  <strong className="text-[#16243d]">{pair.term}</strong> → {pair.definition}
+                </li>
+              ))}
+            </ul>
+            {exercise.explanation && <p className="mt-2 text-sm leading-6 text-[#16243d]">{exercise.explanation}</p>}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SentencePickExercise({
+  exercise,
+  lessonId,
+}: {
+  exercise: LessonExercise;
+  lessonId: string;
+}) {
+  const sentences = exercise.sentences ?? exercise.items ?? [];
+  const [picked, setPicked] = useState<string | null>(null);
+  useEffect(() => {
+    setPicked(null);
+  }, [lessonId]);
+  if (!sentences.length || !exercise.answer) return null;
+  const isEvidence = exercise.kind === "evidenceHunt";
+  const correct = picked === exercise.answer;
+
+  return (
+    <div className={panelClass} aria-label="Interactive exercise">
+      <div className="flex items-center gap-2">
+        <Search size={16} className="shrink-0 text-[#c9a34e]" />
+        <h4 className={eyebrowClass}>
+          Interactive exercise · {isEvidence ? "Evidence hunt" : "Spot the error"}
+        </h4>
+      </div>
+      <p className="mt-2 text-sm font-semibold leading-6 text-[#16243d]">{exercise.prompt}</p>
+      {exercise.statement && (
+        <p className="mt-3 rounded-xl bg-[#fffaf0] p-4 text-sm font-semibold leading-7 text-[#16243d]">
+          Claim: “{exercise.statement}”
+        </p>
+      )}
+      <div className="mt-4 space-y-2" role="group" aria-label={isEvidence ? "Choose the supporting sentence" : "Choose the sentence with the error"}>
+        {sentences.map((sentence, i) => {
+          const isPicked = picked === sentence;
+          return (
+            <button
+              key={i}
+              type="button"
+              aria-pressed={isPicked}
+              onClick={() => setPicked(sentence)}
+              className={`block w-full rounded-xl border p-4 text-left text-sm leading-6 transition-colors ${
+                isPicked
+                  ? "border-[#16243d] bg-[#16243d] text-white"
+                  : "border-[#16243d]/20 bg-white text-[#16243d] hover:border-[#c9a34e]"
+              }`}
+            >
+              <span className="mr-2 font-black">{i + 1}.</span>
+              {sentence}
+            </button>
+          );
+        })}
+      </div>
+      <div aria-live="polite">
+        {picked !== null && (
+          <p className={`mt-4 flex items-start gap-2 rounded-xl p-3 text-sm leading-6 ${correct ? "border border-[#2d6a4f]/30 bg-[#2d6a4f]/10 text-[#16243d]" : "border border-[#b2701e]/40 bg-[#fffaf0] text-[#16243d]"}`}>
+            {correct ? (
+              <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#2d6a4f]" />
+            ) : (
+              <XCircle size={18} className="mt-0.5 shrink-0 text-[#b2701e]" />
+            )}
+            <span>
+              {correct
+                ? isEvidence
+                  ? "Exactly — that sentence quotes the support for the claim."
+                  : "Found it — that is the sentence with the error."
+                : isEvidence
+                  ? `Not the exact support. Look for the sentence: “${exercise.answer}”`
+                  : `Not that one. The error is in: “${exercise.answer}”`}
+              {exercise.explanation ? ` ${exercise.explanation}` : ""}
+            </span>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CompareContrastExercise({
+  exercise,
+  lessonId,
+}: {
+  exercise: LessonExercise;
+  lessonId: string;
+}) {
+  const [picked, setPicked] = useState<boolean | null>(null);
+  useEffect(() => {
+    setPicked(null);
+  }, [lessonId]);
+  if (!exercise.compareLeft?.length || !exercise.compareRight?.length) return null;
+  const checked = picked !== null ? picked === exercise.statementTrue : null;
+
+  return (
+    <div className={panelClass} aria-label="Interactive exercise">
+      <div className="flex items-center gap-2">
+        <Scale size={16} className="shrink-0 text-[#c9a34e]" />
+        <h4 className={eyebrowClass}>Interactive exercise · Compare and contrast</h4>
+      </div>
+      <p className="mt-2 text-sm font-semibold leading-6 text-[#16243d]">{exercise.prompt}</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {[
+          { title: exercise.compareLeftTitle ?? "Side A", items: exercise.compareLeft },
+          { title: exercise.compareRightTitle ?? "Side B", items: exercise.compareRight },
+        ].map(side => (
+          <div key={side.title} className="rounded-xl border border-[#16243d]/15 bg-[#fffaf0] p-4">
+            <h5 className="text-sm font-black text-[#16243d]">{side.title}</h5>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-6 text-[#3d4a61]">
+              {side.items.map(item => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      {exercise.statement && (
+        <>
+          <p className="mt-4 text-sm font-semibold leading-6 text-[#16243d]">
+            Now judge this takeaway — true or false?
+          </p>
+          <p className="mt-2 rounded-xl bg-white p-4 text-sm leading-7 text-[#16243d]">“{exercise.statement}”</p>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="True or false">
+            {[true, false].map(value => (
+              <button
+                key={String(value)}
+                type="button"
+                aria-pressed={picked === value}
+                onClick={() => setPicked(value)}
+                className={`min-h-11 rounded-xl border px-5 text-sm font-black uppercase tracking-wide transition-colors ${
+                  picked === value
+                    ? "border-[#16243d] bg-[#16243d] text-white"
+                    : "border-[#16243d]/25 bg-white text-[#16243d] hover:border-[#c9a34e]"
+                }`}
+              >
+                {value ? "True" : "False"}
+              </button>
+            ))}
+          </div>
+          <div aria-live="polite">
+            {picked !== null && (
+              <p className={`mt-4 flex items-start gap-2 rounded-xl p-3 text-sm leading-6 ${checked ? "border border-[#2d6a4f]/30 bg-[#2d6a4f]/10 text-[#16243d]" : "border border-[#b2701e]/40 bg-[#fffaf0] text-[#16243d]"}`}>
+                {checked ? (
+                  <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#2d6a4f]" />
+                ) : (
+                  <XCircle size={18} className="mt-0.5 shrink-0 text-[#b2701e]" />
+                )}
+                <span>
+                  {checked ? "Correct judgement." : `Not quite — this statement is ${exercise.statementTrue ? "true" : "false"}.`}
+                  {exercise.explanation ? ` ${exercise.explanation}` : ""}
+                </span>
+              </p>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 /**
  * Renders the lesson's interactive exercise in whichever format the lesson
  * carries (sequence / cloze / match / judge), so consecutive lessons use
@@ -866,6 +1336,24 @@ export function VariedExercise({
   lessonId: string;
 }) {
   if (!exercise) return null;
+  if (exercise.kind === "fillBlank") {
+    return <FillBlankExercise exercise={exercise} lessonId={lessonId} />;
+  }
+  if (exercise.kind === "flashcards" && exercise.pairs?.length) {
+    return <FlashcardsExercise exercise={exercise} lessonId={lessonId} />;
+  }
+  if (exercise.kind === "categorize" && exercise.pairs?.length) {
+    return <CategorizeExercise exercise={exercise} lessonId={lessonId} />;
+  }
+  if (
+    (exercise.kind === "spotError" || exercise.kind === "evidenceHunt") &&
+    (exercise.sentences?.length || exercise.items?.length)
+  ) {
+    return <SentencePickExercise exercise={exercise} lessonId={lessonId} />;
+  }
+  if (exercise.kind === "compareContrast") {
+    return <CompareContrastExercise exercise={exercise} lessonId={lessonId} />;
+  }
   if (exercise.kind === "cloze" && exercise.blankedSentence) {
     return <ClozeExercise exercise={exercise} lessonId={lessonId} />;
   }
@@ -934,7 +1422,7 @@ export function ResponseTasksPanel({
               <label htmlFor={inputId} className="text-sm font-semibold leading-6 text-[#16243d]">
                 {task.prompt}
                 {task.required && (
-                  <span className="ml-2 rounded-full bg-[#c9a34e]/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-[#8b5e14]">
+                  <span className="ml-2 rounded-full bg-[#c9a34e]/20 px-2 py-0.5 text-[11px] font-black uppercase tracking-wide text-[#8b5e14]">
                     Required
                   </span>
                 )}
@@ -954,3 +1442,4 @@ export function ResponseTasksPanel({
     </div>
   );
 }
+

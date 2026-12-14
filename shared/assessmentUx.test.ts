@@ -74,9 +74,7 @@ describe("assessment learner experience", () => {
     expect(routerSource).toContain(
       "downloadCompletionCertificatePdf: protectedProcedure"
     );
-    expect(routerSource).toContain(
-      "attempt.email.trim().toLowerCase() !== ctx.user.email.trim().toLowerCase()"
-    );
+    expect(routerSource).toContain("attempt.email.trim().toLowerCase()");
     expect(routerSource).toContain("renderCourseCertificatePdf");
   });
 

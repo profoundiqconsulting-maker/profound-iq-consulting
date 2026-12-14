@@ -419,7 +419,6 @@ export default function About() {
   return (
     <PublicPageShell
       hideHero
-      hideBanner
       eyebrow=""
       title=""
       intro=""
@@ -437,7 +436,7 @@ export default function About() {
                 className="aspect-[16/10] w-full object-cover sm:aspect-[21/9]"
               />
               <figcaption className="absolute bottom-4 left-4 max-w-xs rounded-2xl bg-[#101d35]/85 p-4 text-white backdrop-blur-sm sm:bottom-6 sm:left-6">
-                <span className="text-[10px] font-black uppercase tracking-[.16em] text-[#e8c97a]">
+                <span className="text-[11px] font-black uppercase tracking-[.16em] text-[#e8c97a]">
                   Since 2019
                 </span>
                 <span className="mt-1 block text-sm font-medium leading-6">
@@ -570,3 +569,4 @@ export default function About() {
     </PublicPageShell>
   );
 }
+

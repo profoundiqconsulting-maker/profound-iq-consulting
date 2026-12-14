@@ -1,4 +1,4 @@
-ï»¿import { useAuth } from "@/_core/hooks/useAuth";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { PUBLISHED_SITE_ORIGIN } from "@shared/siteOrigin";
 import { useEffect, useMemo, useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -8,6 +8,10 @@ import { DashboardPagination } from "@/components/DashboardPagination";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  ACADEMY_PATHWAYS,
+  getAcademyPathway,
+} from "@/lib/academyPathways";
 import {
   Select,
   SelectContent,
@@ -36,6 +40,7 @@ import { getPsychometricCourseRecommendations } from "@shared/psychometricRecomm
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Award,
   BarChart3,
@@ -61,6 +66,9 @@ import {
   ShieldCheck,
   Trophy,
   Users,
+  GraduationCap,
+  Compass,
+  BriefcaseBusiness,
 } from "lucide-react";
 import { Link } from "wouter";
 import { toast } from "sonner";
@@ -132,6 +140,17 @@ type CourseDeliveryRecord = {
 
 export default function UserDashboard() {
   const { user, loading: authLoading, logout } = useAuth();
+
+  const learnerPortals = (user?.portals ?? []) as { portal: string }[];
+  const pathwayId =
+    learnerPortals.find(p => p.portal === "junior")?.portal ??
+    learnerPortals.find(p => p.portal === "senior")?.portal ??
+    learnerPortals.find(p => p.portal === "professional")?.portal;
+  const pathway = pathwayId
+    ? getAcademyPathway(
+        pathwayId as "junior" | "senior" | "professional"
+      )
+    : null;
 
   const pdfLayoutCopy = {
     summary: "Summary",
@@ -718,7 +737,7 @@ export default function UserDashboard() {
     const content = dashboardNotes
       .map(
         item =>
-          `# ${item.course.title} â€” ${item.lesson.title}\n\n${item.note.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ")}\n\n${item.summary ? `Summary:\n${item.summary}\n` : ""}`
+          `# ${item.course.title} — ${item.lesson.title}\n\n${item.note.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ")}\n\n${item.summary ? `Summary:\n${item.summary}\n` : ""}`
       )
       .join("\n---\n\n");
     const url = URL.createObjectURL(
@@ -1016,7 +1035,7 @@ export default function UserDashboard() {
         recipientPurpose: "coaching",
       });
       const url = `${PUBLISHED_SITE_ORIGIN}/shared-report?token=${encodeURIComponent(result.token)}`;
-      window.location.href = `mailto:?subject=${encodeURIComponent("My Profound IQ assessment results")}&body=${encodeURIComponent(`Iâ€™m sharing my completed Profound IQ assessment results with you. This private link expires in 7 days: ${url}`)}`;
+      window.location.href = `mailto:?subject=${encodeURIComponent("My Profound IQ assessment results")}&body=${encodeURIComponent(`I’m sharing my completed Profound IQ assessment results with you. This private link expires in 7 days: ${url}`)}`;
       toast.success("Email draft prepared", {
         description: "Your secure results link was added to a new email draft.",
       });
@@ -1170,9 +1189,11 @@ export default function UserDashboard() {
       <main className="min-w-0 flex-1">
         <DashboardHero
           showWelcome={false}
-          eyebrow="Learner workspace"
-          title="Your learning overview"
-          description="See your course progress, assessment history, and next steps."
+          eyebrow={pathway ? `Profound IQ Academy · ${pathway.name}` : "Learner workspace"}
+          title={pathway ? `Your ${pathway.name} dashboard` : "Your learning overview"}
+          description={pathway
+            ? pathway.description
+            : "See your course progress, assessment history, and next steps."}
           badge={
             user?.role === "quality_control_admin"
               ? { label: "QC Mode", variant: "secondary" }
@@ -1201,6 +1222,56 @@ export default function UserDashboard() {
             </>
           }
         />
+        {pathway && (
+          <section
+            className="mb-8 rounded-3xl border border-[#16243d]/15 bg-white p-6 sm:p-8 shadow-sm"
+            aria-label="Academy pathway welcome"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-4 sm:items-start sm:flex-col lg:flex-row lg:items-center">
+              <div className="flex flex-col gap-2 sm:flex-col lg:flex-row lg:items-center gap-4">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#16243d]/20 bg-[#fffaf0] px-3 py-1 text-[11px] font-black uppercase tracking-[.10em] text-[#16243d]">
+                  {pathway.audience}
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ead9ae]/40 text-[var(--brand)]">
+                    {pathway.icon === "GraduationCap" ? (
+                      <GraduationCap size={18} aria-hidden="true" />
+                    ) : pathway.icon === "Compass" ? (
+                      <Compass size={18} aria-hidden="true" />
+                    ) : (
+                      <BriefcaseBusiness size={18} aria-hidden="true" />
+                    )}
+                  </div>
+                  <div>
+                    <h2 className="font-serif text-3xl font-bold tracking-tight text-[#16243d] leading-7">
+                      {pathway.name}
+                    </h2>
+                    <p className="mt-1 text-sm font-black uppercase tracking-[.10em] text-[var(--brand)]">
+                      {pathway.tagline}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3 sm:flex-1 justify-end">
+                <Link
+                  href={pathway.portalHref}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--brand)] bg-[#16243d] px-5 py-3 text-[11px] font-black uppercase tracking-[.10em] text-[#f7f3e8] transition-all hover:bg-[#243c60] hover:shadow-lg hover:shadow-[var(--brand)]/20"
+                >
+                  {pathway.portalLabel} <ArrowRight size={12} aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/courses"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border-2 px-5 py-3 text-[11px] font-black uppercase tracking-[.10em] transition-all border-[#16243d] text-[#16243d] hover:bg-[#16243d]/5 hover:text-[#8b5e14]"
+                >
+                  Browse courses <ArrowRight size={12} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+            <p className="mt-5 sm:mt-0 max-w-md lg:max-w-none text-sm leading-7 text-[#4a566a]">
+              {pathway.description}
+            </p>
+          </section>
+        )}
         <div
           role="tablist"
           aria-label="Dashboard sections"
@@ -1251,7 +1322,7 @@ export default function UserDashboard() {
               courseHistory.isError
                 ? "Unavailable"
                 : courseHistory.isLoading
-                  ? "â€”"
+                  ? "—"
                   : courseRecords.length
             }
             icon={<BookOpen size={18} />}
@@ -1263,7 +1334,7 @@ export default function UserDashboard() {
               history.isError
                 ? "Unavailable"
                 : history.isLoading && !previewMode
-                  ? "â€”"
+                  ? "—"
                   : displayHistory.length
             }
             icon={<BarChart3 size={18} />}
@@ -1275,7 +1346,7 @@ export default function UserDashboard() {
               careerPathHistory.isError
                 ? "Unavailable"
                 : careerPathHistory.isLoading
-                  ? "â€”"
+                  ? "—"
                   : (careerPathHistory.data?.length ?? 0)
             }
             icon={<Users size={18} />}
@@ -1287,7 +1358,7 @@ export default function UserDashboard() {
               courseHistory.isError
                 ? "Unavailable"
                 : courseHistory.isLoading || preUniState.isLoading
-                  ? "â€”"
+                  ? "—"
                   : (() => {
                       const numbers = new Set<string>();
                       for (const record of courseRecords) {
@@ -1469,11 +1540,11 @@ export default function UserDashboard() {
               ) : (
                 <Download size={14} />
               )}{" "}
-              {exportSavedPathways.isPending ? "Preparing PDFâ€¦" : "Export PDF"}
+              {exportSavedPathways.isPending ? "Preparing PDF…" : "Export PDF"}
             </Button>
             <Link
               href="/courses"
-              className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.13em] text-[#8b5e14] transition-colors"
+              className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.13em] text-[#8b5e14] transition-colors"
             >
               Explore catalog <ArrowUpRight size={14} />
             </Link>
@@ -1503,7 +1574,7 @@ export default function UserDashboard() {
                           href={`/courses/${saved.courseSlug}`}
                           className="min-w-0 flex-1"
                         >
-                          <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                          <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
                             {course?.category ?? "Saved course"}
                           </p>
                           <h3 className="display mt-2 text-2xl leading-tight">
@@ -1513,7 +1584,7 @@ export default function UserDashboard() {
                             {course?.strapline ??
                               "Return to your saved learning pathway."}
                           </p>
-                          <span className="mt-4 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                          <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
                             Resume preview{" "}
                             <ArrowUpRight
                               size={13}
@@ -1546,7 +1617,7 @@ export default function UserDashboard() {
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#16243d]/10 pt-4">
                   <p className="text-xs text-[#16243d]">
                     Showing page {savedCourses.data.page} of{" "}
-                    {savedCourses.data.pageCount} Â· {savedCourses.data.total}{" "}
+                    {savedCourses.data.pageCount} · {savedCourses.data.total}{" "}
                     saved pathway{savedCourses.data.total === 1 ? "" : "s"}
                   </p>
                   <div className="flex gap-2">
@@ -1609,7 +1680,7 @@ export default function UserDashboard() {
                 level.
               </p>
               <div className="mt-5 border-t border-[#16243d]/10 pt-4">
-                <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
                   Suggested follow-up
                 </p>
                 <div className="mt-3 grid gap-2 md:grid-cols-3">
@@ -1622,7 +1693,7 @@ export default function UserDashboard() {
                       <p className="text-xs font-bold leading-4">
                         {course.title}
                       </p>
-                      <p className="mt-2 text-[10px] leading-4 text-[#16243d]">
+                      <p className="mt-2 text-[11px] leading-4 text-[#16243d]">
                         {course.skillLevel} pathway
                       </p>
                     </Link>
@@ -1647,7 +1718,7 @@ export default function UserDashboard() {
             >
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                  <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
                     Course finder history
                   </p>
                   <h3
@@ -1663,7 +1734,7 @@ export default function UserDashboard() {
                 </div>
                 <Link
                   href="/courses?recommend=1"
-                  className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#8b5e14]"
+                  className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#8b5e14]"
                 >
                   Retake finder <ArrowUpRight size={13} />
                 </Link>
@@ -1679,13 +1750,13 @@ export default function UserDashboard() {
                         {item.careerGoal}
                       </p>
                       <time
-                        className="text-[10px] text-[#16243d]"
+                        className="text-[11px] text-[#16243d]"
                         dateTime={new Date(item.createdAt).toISOString()}
                       >
                         {new Date(item.createdAt).toLocaleDateString()}
                       </time>
                     </div>
-                    <p className="mt-1 text-[10px] uppercase tracking-[.1em] text-[#16243d]">
+                    <p className="mt-1 text-[11px] uppercase tracking-[.1em] text-[#16243d]">
                       {item.skillLevel} skill level
                     </p>
                   </div>
@@ -1696,7 +1767,7 @@ export default function UserDashboard() {
             <div className="mt-5 border-t border-[#16243d]/10 pt-5">
               <Link
                 href="/courses?recommend=1"
-                className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em] text-[#8b5e14]"
+                className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em] text-[#8b5e14]"
               >
                 Retake course finder <ArrowUpRight size={13} />
               </Link>
@@ -1732,7 +1803,7 @@ export default function UserDashboard() {
         {history.isLoading && (
           <div className="mt-10 flex items-center gap-3 border-l-2 border-[#c9a34e] bg-white/50 px-5 py-4 text-sm">
             <RefreshCw size={16} className="animate-spin text-[#b8860b]" />{" "}
-            Loading your assessment historyâ€¦
+            Loading your assessment history…
           </div>
         )}
         {history.isError && (
@@ -1787,7 +1858,7 @@ export default function UserDashboard() {
                 </div>
                 <Link
                   href="/courses"
-                  className="inline-flex shrink-0 items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
+                  className="inline-flex shrink-0 items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
                 >
                   Browse courses <ArrowLeft size={13} className="rotate-180" />
                 </Link>
@@ -1798,7 +1869,7 @@ export default function UserDashboard() {
                     size={15}
                     className="animate-spin text-accent-on-dark"
                   />{" "}
-                  Loading course enrollmentsâ€¦
+                  Loading course enrollments…
                 </div>
               ) : incompleteCourseRecords.length ? (
                 <>
@@ -1835,7 +1906,7 @@ export default function UserDashboard() {
                         >
                           <div className="flex items-start justify-between gap-4">
                             <div>
-                              <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                              <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
                                 Incomplete enrollment
                               </p>
                               <h3 className="display mt-2 text-2xl">
@@ -1869,7 +1940,7 @@ export default function UserDashboard() {
                             {[1, 2, 3, 4].map(stage => (
                               <div
                                 key={stage}
-                                className={`border p-3 text-[10px] font-black uppercase tracking-[.08em] ${stage <= rollup.paidStages ? "border-[#c9a34e] bg-[#ead9ae]/50 text-[#8b5e14]" : stage === rollup.nextStage ? "border-[#16243d]/35 bg-white text-[#16243d]" : "border-[#16243d]/10 text-[#475569]"}`}
+                                className={`border p-3 text-[11px] font-black uppercase tracking-[.08em] ${stage <= rollup.paidStages ? "border-[#c9a34e] bg-[#ead9ae]/50 text-[#8b5e14]" : stage === rollup.nextStage ? "border-[#16243d]/35 bg-white text-[#16243d]" : "border-[#16243d]/10 text-[#475569]"}`}
                               >
                                 <span className="block">Stage {stage}</span>
                                 <span className="mt-1 block font-medium normal-case tracking-normal">
@@ -1884,7 +1955,7 @@ export default function UserDashboard() {
                           </div>
                           <div className="mt-5 border-t border-[#16243d]/10 pt-4">
                             <div className="flex items-center justify-between gap-3">
-                              <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                              <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
                                 Module badges
                               </p>
                               <span className="text-xs font-bold text-[#8b5e14]">
@@ -1911,12 +1982,12 @@ export default function UserDashboard() {
                           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#16243d]/10 pt-4">
                             <p className="text-xs text-[#16243d]">
                               {rollup.completedModules} of{" "}
-                              {course?.modules.length ?? 10} modules Â·{" "}
+                              {course?.modules.length ?? 10} modules ·{" "}
                               {rollup.learningPercent}% learning progress
                             </p>
                             <Link
                               href={`/courses/${record.enrollment.courseSlug}`}
-                              className="inline-flex items-center gap-2 bg-[#16243d] px-4 py-3 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
+                              className="inline-flex items-center gap-2 bg-[#16243d] px-4 py-3 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
                             >
                               Resume payment{" "}
                               <ArrowLeft size={13} className="rotate-180" />
@@ -1948,7 +2019,7 @@ export default function UserDashboard() {
                   </div>
                   <Link
                     href="/courses"
-                    className="inline-flex shrink-0 items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[10px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
+                    className="inline-flex shrink-0 items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[11px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
                   >
                     Explore courses{" "}
                     <ArrowLeft size={13} className="rotate-180" />
@@ -1970,7 +2041,7 @@ export default function UserDashboard() {
                 </div>
                 <Link
                   href="/psychometrics"
-                  className="inline-flex shrink-0 items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
+                  className="inline-flex shrink-0 items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
                 >
                   Explore suite <ArrowLeft size={13} className="rotate-180" />
                 </Link>
@@ -1981,7 +2052,7 @@ export default function UserDashboard() {
                     size={15}
                     className="animate-spin text-accent-on-dark"
                   />{" "}
-                  Loading psychometric profilesâ€¦
+                  Loading psychometric profiles…
                 </div>
               ) : psychometricHistory.isError ? (
                 <div className="mt-5 border border-dashed border-[#16243d]/20 bg-white/60 p-5 text-sm text-[#16243d]">
@@ -1998,7 +2069,7 @@ export default function UserDashboard() {
                       >
                         <div className="flex items-start justify-between gap-4">
                           <div>
-                            <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                            <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
                               {item.testTitle ?? item.testSlug}
                             </p>
                             <h3 className="display mt-1 text-xl">
@@ -2008,7 +2079,7 @@ export default function UserDashboard() {
                             </h3>
                           </div>
                           <span
-                            className={`text-[10px] font-black uppercase tracking-[.1em] ${item.paymentStatus === "paid" ? "text-emerald-800" : "text-[#8b4f63]"}`}
+                            className={`text-[11px] font-black uppercase tracking-[.1em] ${item.paymentStatus === "paid" ? "text-emerald-800" : "text-[#8b4f63]"}`}
                           >
                             {item.paymentStatus === "paid"
                               ? "Unlocked"
@@ -2018,14 +2089,14 @@ export default function UserDashboard() {
                         <p className="mt-2 text-xs leading-5 text-[#16243d]">
                           {item.paymentStatus === "paid" && item.report
                             ? item.report.overallBand
-                            : "Complete the KES 699 checkout to unlock your report."}
+                            : "Complete the KES 199 checkout to unlock your report."}
                         </p>
                         <div className="mt-4 flex flex-wrap gap-2">
                           {item.paymentStatus === "paid" && item.report ? (
                             <>
                               <Link
                                 href={`/psychometrics/${item.testSlug}`}
-                                className="inline-flex items-center gap-2 bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
+                                className="inline-flex items-center gap-2 bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
                               >
                                 View profile{" "}
                                 <ArrowLeft size={13} className="rotate-180" />
@@ -2044,14 +2115,14 @@ export default function UserDashboard() {
                               >
                                 <Mail size={13} />{" "}
                                 {resendPsychometricReport.isPending
-                                  ? "Resendingâ€¦"
+                                  ? "Resending…"
                                   : "Resend report"}
                               </Button>
                             </>
                           ) : (
                             <Link
                               href={`/psychometrics/${item.testSlug}`}
-                              className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+                              className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
                             >
                               Resume checkout{" "}
                               <ArrowLeft size={13} className="rotate-180" />
@@ -2060,7 +2131,7 @@ export default function UserDashboard() {
                         </div>
                         {item.paymentStatus === "paid" && item.report && (
                           <div className="mt-5 border-t border-[#16243d]/10 pt-4">
-                            <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                            <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
                               Recommended next steps
                             </p>
                             <div className="mt-3 grid gap-2">
@@ -2091,7 +2162,7 @@ export default function UserDashboard() {
                                       {course.reason}
                                     </span>
                                     {course.scoreSignal && (
-                                      <span className="mt-2 block text-[10px] font-semibold uppercase tracking-[.05em] text-[#8b5e14]">
+                                      <span className="mt-2 block text-[11px] font-semibold uppercase tracking-[.05em] text-[#8b5e14]">
                                         {course.scoreSignal}
                                       </span>
                                     )}
@@ -2125,7 +2196,7 @@ export default function UserDashboard() {
                   </div>
                   <Link
                     href="/psychometrics"
-                    className="inline-flex shrink-0 items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[10px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
+                    className="inline-flex shrink-0 items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[11px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
                   >
                     Browse profiles{" "}
                     <ArrowLeft size={13} className="rotate-180" />
@@ -2155,7 +2226,7 @@ export default function UserDashboard() {
                 <>
                   <div className="mt-5 grid gap-3 sm:grid-cols-3">
                     <div className="border border-[#16243d]/10 bg-white/70 p-4">
-                      <p className="text-[10px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
+                      <p className="text-[11px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
                         Average score
                       </p>
                       <p className="display mt-2 text-3xl">
@@ -2163,7 +2234,7 @@ export default function UserDashboard() {
                       </p>
                     </div>
                     <div className="border border-[#16243d]/10 bg-white/70 p-4">
-                      <p className="text-[10px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
+                      <p className="text-[11px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
                         Pass rate
                       </p>
                       <p className="display mt-2 text-3xl">
@@ -2171,7 +2242,7 @@ export default function UserDashboard() {
                       </p>
                     </div>
                     <div className="border border-[#16243d]/10 bg-white/70 p-4">
-                      <p className="text-[10px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
+                      <p className="text-[11px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
                         Passed attempts
                       </p>
                       <p className="display mt-2 text-3xl">
@@ -2181,7 +2252,7 @@ export default function UserDashboard() {
                   </div>
                   <div className="mt-5 grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
                     <div className="border border-[#16243d]/10 bg-white/70 p-4">
-                      <p className="text-[10px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
+                      <p className="text-[11px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
                         Recent score trend
                       </p>
                       <div className="mt-3 h-44">
@@ -2213,7 +2284,7 @@ export default function UserDashboard() {
                       </div>
                     </div>
                     <div className="border border-[#16243d]/10 bg-white/70 p-4">
-                      <p className="text-[10px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
+                      <p className="text-[11px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
                         Areas to improve
                       </p>
                       {quizImprovementAreas.length ? (
@@ -2222,7 +2293,7 @@ export default function UserDashboard() {
                             <div key={`${area.courseSlug}-${area.moduleId}`}>
                               <div className="flex items-center justify-between gap-3 text-xs">
                                 <span className="min-w-0 truncate">
-                                  {area.courseTitle} Â·{" "}
+                                  {area.courseTitle} ·{" "}
                                   {area.moduleId.replace("module-", "Module ")}
                                 </span>
                                 <strong className="text-[#8b4f63]">
@@ -2275,7 +2346,7 @@ export default function UserDashboard() {
                 </div>
                 <Link
                   href="/courses"
-                  className="inline-flex shrink-0 items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
+                  className="inline-flex shrink-0 items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
                 >
                   Explore courses <ArrowLeft size={13} className="rotate-180" />
                 </Link>
@@ -2286,7 +2357,7 @@ export default function UserDashboard() {
                     size={15}
                     className="animate-spin text-accent-on-dark"
                   />{" "}
-                  Loading your learning ledgerâ€¦
+                  Loading your learning ledger…
                 </div>
               ) : courseRecords.length ? (
                 <div className="mt-5 grid gap-4 lg:grid-cols-2">
@@ -2331,8 +2402,8 @@ export default function UserDashboard() {
                       >
                         <div className="flex items-start justify-between gap-4">
                           <div>
-                            <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
-                              {course?.index ?? "Course"} Â· {rollup.paidStages}/
+                            <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                              {course?.index ?? "Course"} · {rollup.paidStages}/
                               {rollup.totalStages} installments paid
                             </p>
                             <h3 className="display mt-2 text-2xl">
@@ -2356,7 +2427,7 @@ export default function UserDashboard() {
                         <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-[#16243d]">
                           <span>
                             {rollup.completedModules} of{" "}
-                            {course?.modules.length ?? 10} modules Â·{" "}
+                            {course?.modules.length ?? 10} modules ·{" "}
                             {record.lessons?.length ?? 0} lessons
                           </span>
                           <span>
@@ -2366,7 +2437,7 @@ export default function UserDashboard() {
                         </div>
                         <div className="mt-5 grid gap-3 sm:grid-cols-2">
                           <div className="border border-[#16243d]/10 bg-white/60 p-3">
-                            <p className="text-[10px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
+                            <p className="text-[11px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
                               Quiz performance
                             </p>
                             {latestScores.length ? (
@@ -2398,7 +2469,7 @@ export default function UserDashboard() {
                             )}
                           </div>
                           <div className="border border-[#16243d]/10 bg-white/60 p-3">
-                            <p className="text-[10px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
+                            <p className="text-[11px] font-black uppercase tracking-[.1em] text-[#8b5e14]">
                               Upcoming installment
                             </p>
                             {nextStage ? (
@@ -2407,7 +2478,7 @@ export default function UserDashboard() {
                                   KES {nextStage.amountKes.toLocaleString()}
                                 </p>
                                 <p className="mt-1 text-xs leading-5 text-[#16243d]">
-                                  Stage {nextStage.stage} Â· {milestone}
+                                  Stage {nextStage.stage} · {milestone}
                                 </p>
                               </>
                             ) : (
@@ -2419,14 +2490,14 @@ export default function UserDashboard() {
                         </div>
                         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#16243d]/10 pt-4">
                           <span className="text-xs text-[#16243d]">
-                            Paid KES {rollup.paidAmountKes.toLocaleString()} Â·
+                            Paid KES {rollup.paidAmountKes.toLocaleString()} ·
                             Remaining KES{" "}
                             {rollup.remainingAmountKes.toLocaleString()}
                           </span>
                           <div className="flex flex-wrap gap-2">
                             <Link
                               href={`/courses/${record.enrollment.courseSlug}`}
-                              className="inline-flex items-center gap-2 bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
+                              className="inline-flex items-center gap-2 bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
                             >
                               Open course{" "}
                               <ArrowLeft size={13} className="rotate-180" />
@@ -2472,7 +2543,7 @@ export default function UserDashboard() {
                   </p>
                 </div>
                 <div className="min-w-48">
-                  <div className="flex justify-between text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                  <div className="flex justify-between text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                     <span>{profileCompletion}% complete</span>
                     <Button
                       type="button"
@@ -2541,7 +2612,7 @@ export default function UserDashboard() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                          <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                             {item.paymentStatus === "paid"
                               ? "Report unlocked"
                               : "Assessment started"}
@@ -2555,7 +2626,7 @@ export default function UserDashboard() {
                         />
                       </div>
                       <p className="mt-3 text-xs text-[#16243d]">
-                        {new Date(item.createdAt).toLocaleDateString()} Â·{" "}
+                        {new Date(item.createdAt).toLocaleDateString()} ·{" "}
                         {item.paymentStatus === "paid"
                           ? `${item.overallScore ?? 0}/100 available`
                           : "Payment pending"}
@@ -2580,7 +2651,7 @@ export default function UserDashboard() {
                               <Download size={13} />
                             )}{" "}
                             {downloadReport.isPending
-                              ? "Preparingâ€¦"
+                              ? "Preparing…"
                               : "Export PDF"}
                           </Button>
                           <Button
@@ -2597,7 +2668,7 @@ export default function UserDashboard() {
                           >
                             <Mail size={13} />{" "}
                             {createShareLink.isPending
-                              ? "Preparingâ€¦"
+                              ? "Preparing…"
                               : "Share by email"}
                           </Button>
                         </div>
@@ -2633,7 +2704,7 @@ export default function UserDashboard() {
                 {recommendations.data?.basedOn && (
                   <span className="text-xs text-[#16243d]">
                     Based on {recommendations.data.basedOn.overallScore ?? 0}
-                    /100 Â·{" "}
+                    /100 ·{" "}
                     {new Date(
                       recommendations.data.basedOn.completedAt
                     ).toLocaleDateString()}
@@ -2646,7 +2717,7 @@ export default function UserDashboard() {
                     size={15}
                     className="animate-spin text-accent-on-dark"
                   />{" "}
-                  Reading your assessment signalsâ€¦
+                  Reading your assessment signals…
                 </div>
               ) : recommendations.isError ? (
                 <div
@@ -2674,7 +2745,7 @@ export default function UserDashboard() {
                       className="border border-[#16243d]/12 bg-[#f7f3e8] p-5 transition hover:border-[#c9a34e]"
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <span className="text-[10px] font-black uppercase tracking-[.14em] text-[#8b5e14]">
+                        <span className="text-[11px] font-black uppercase tracking-[.14em] text-[#8b5e14]">
                           Priority {index + 1}
                         </span>
                         <span className="text-xs font-bold text-[#8b5e14]">
@@ -2694,17 +2765,17 @@ export default function UserDashboard() {
                         {item.matchedSignals.map(signal => (
                           <span
                             key={signal.key}
-                            className="border border-[#c9a34e]/60 bg-[#fffaf0] px-2 py-1 text-[10px] font-black uppercase tracking-[.08em] text-[#8b5e14]"
+                            className="border border-[#c9a34e]/60 bg-[#fffaf0] px-2 py-1 text-[11px] font-black uppercase tracking-[.08em] text-[#8b5e14]"
                           >
-                            {signal.label} Â· {signal.score}
+                            {signal.label} · {signal.score}
                           </span>
                         ))}
                       </div>
                       <Link
                         href={`/courses/${item.course.slug}`}
-                        className="mt-5 inline-flex border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
+                        className="mt-5 inline-flex border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
                       >
-                        Explore course â†’
+                        Explore course ?
                       </Link>
                     </article>
                   ))}
@@ -2722,9 +2793,9 @@ export default function UserDashboard() {
                   </p>
                   <Link
                     href="/assessment"
-                    className="mt-3 inline-flex text-[10px] font-black uppercase tracking-[.1em] text-[#8b5e14] underline-offset-4 hover:underline"
+                    className="mt-3 inline-flex text-[11px] font-black uppercase tracking-[.1em] text-[#8b5e14] underline-offset-4 hover:underline"
                   >
-                    Start self-assessment â†’
+                    Start self-assessment ?
                   </Link>
                 </div>
               )}
@@ -2771,7 +2842,7 @@ export default function UserDashboard() {
                           setDeliveryStep("idle");
                           setDeliveryConsent(false);
                         }}
-                        className={`border px-3 py-2 text-left text-[10px] font-black uppercase tracking-[.1em] ${activeDelivery?.enrollment.id === record.enrollment.id ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]" : "border-white/20 text-[#c1cad7] hover:border-[#c9a34e]"}`}
+                        className={`border px-3 py-2 text-left text-[11px] font-black uppercase tracking-[.1em] ${activeDelivery?.enrollment.id === record.enrollment.id ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]" : "border-white/20 text-[#c1cad7] hover:border-[#c9a34e]"}`}
                       >
                         {record.certificates?.[0]?.courseTitle ??
                           record.enrollment.courseSlug}
@@ -2782,18 +2853,18 @@ export default function UserDashboard() {
                     <div className="mt-6 border border-white/15 bg-white/5 p-4 sm:p-5">
                       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                         <div>
-                          <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#8b5e14]">
+                          <p className="text-[11px] font-black uppercase tracking-[.14em] text-[#8b5e14]">
                             {activeCertificate.courseTitle}
                           </p>
                           <p className="mt-2 text-sm font-bold">
                             Certificate {activeCertificate.certificateNumber}
                           </p>
                           <p className="mt-1 text-xs text-[#c1cad7]">
-                            Prepared for {activeDelivery.enrollment.name} Â·{" "}
+                            Prepared for {activeDelivery.enrollment.name} ·{" "}
                             {activeDelivery.enrollment.email}
                           </p>
                         </div>
-                        <span className="border border-emerald-400/50 px-2 py-1 text-[10px] font-black uppercase tracking-[.1em] text-emerald-200">
+                        <span className="border border-emerald-400/50 px-2 py-1 text-[11px] font-black uppercase tracking-[.1em] text-emerald-200">
                           Completed
                         </span>
                       </div>
@@ -2801,9 +2872,9 @@ export default function UserDashboard() {
                         <button
                           type="button"
                           onClick={() => setDeliveryStep("email")}
-                          className={`border px-3 py-3 text-left text-[10px] font-black uppercase tracking-[.1em] ${deliveryStep === "email" ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]" : "border-white/20 text-[#c1cad7] hover:border-[#c9a34e]"}`}
+                          className={`border px-3 py-3 text-left text-[11px] font-black uppercase tracking-[.1em] ${deliveryStep === "email" ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]" : "border-white/20 text-[#c1cad7] hover:border-[#c9a34e]"}`}
                         >
-                          <span className="block">01 Â· Email</span>
+                          <span className="block">01 · Email</span>
                           <span className="mt-1 block normal-case tracking-normal opacity-75">
                             {activeCertificate.emailStatus === "sent" ||
                             activeCertificate.emailedAt
@@ -2815,9 +2886,9 @@ export default function UserDashboard() {
                           type="button"
                           disabled={deliveryStep === "idle"}
                           onClick={() => setDeliveryStep("organization")}
-                          className={`border px-3 py-3 text-left text-[10px] font-black uppercase tracking-[.1em] disabled:cursor-not-allowed disabled:opacity-40 ${deliveryStep === "organization" ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]" : "border-white/20 text-[#c1cad7] hover:border-[#c9a34e]"}`}
+                          className={`border px-3 py-3 text-left text-[11px] font-black uppercase tracking-[.1em] disabled:cursor-not-allowed disabled:opacity-40 ${deliveryStep === "organization" ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]" : "border-white/20 text-[#c1cad7] hover:border-[#c9a34e]"}`}
                         >
-                          <span className="block">02 Â· Organization</span>
+                          <span className="block">02 · Organization</span>
                           <span className="mt-1 block normal-case tracking-normal opacity-75">
                             Request review
                           </span>
@@ -2826,9 +2897,9 @@ export default function UserDashboard() {
                           type="button"
                           disabled={deliveryStep === "idle"}
                           onClick={() => setDeliveryStep("share")}
-                          className={`border px-3 py-3 text-left text-[10px] font-black uppercase tracking-[.1em] disabled:cursor-not-allowed disabled:opacity-40 ${deliveryStep === "share" ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]" : "border-white/20 text-[#c1cad7] hover:border-[#c9a34e]"}`}
+                          className={`border px-3 py-3 text-left text-[11px] font-black uppercase tracking-[.1em] disabled:cursor-not-allowed disabled:opacity-40 ${deliveryStep === "share" ? "border-[#c9a34e] bg-[#c9a34e] text-[#16243d]" : "border-white/20 text-[#c1cad7] hover:border-[#c9a34e]"}`}
                         >
-                          <span className="block">03 Â· Social image</span>
+                          <span className="block">03 · Social image</span>
                           <span className="mt-1 block normal-case tracking-normal opacity-75">
                             Download or share
                           </span>
@@ -2852,7 +2923,7 @@ export default function UserDashboard() {
                           <button
                             type="button"
                             onClick={() => setDeliveryStep("organization")}
-                            className="mt-3 border border-[#c9a34e] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#b8860b]"
+                            className="mt-3 border border-[#c9a34e] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#b8860b]"
                           >
                             Continue to organization
                           </button>
@@ -2860,7 +2931,7 @@ export default function UserDashboard() {
                       )}
                       {deliveryStep === "organization" && (
                         <div className="mt-5 grid gap-3 border-l-2 border-[#c9a34e] bg-white/5 p-4 sm:grid-cols-2">
-                          <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#c1cad7]">
+                          <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#c1cad7]">
                             Organization name
                             <input
                               value={organizationName}
@@ -2871,7 +2942,7 @@ export default function UserDashboard() {
                               placeholder="Organization or school"
                             />
                           </label>
-                          <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#c1cad7]">
+                          <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#c1cad7]">
                             Organization email
                             <input
                               type="email"
@@ -2901,10 +2972,10 @@ export default function UserDashboard() {
                               type="button"
                               onClick={submitOrganizationRequest}
                               disabled={requestOrganizationReview.isPending}
-                              className="border border-[#c9a34e] px-4 py-3 text-[10px] font-black uppercase tracking-[.1em] text-[#b8860b] disabled:opacity-50"
+                              className="border border-[#c9a34e] px-4 py-3 text-[11px] font-black uppercase tracking-[.1em] text-[#b8860b] disabled:opacity-50"
                             >
                               {requestOrganizationReview.isPending
-                                ? "Sending requestâ€¦"
+                                ? "Sending request…"
                                 : "Send review request"}
                             </button>
                           </div>
@@ -2926,7 +2997,7 @@ export default function UserDashboard() {
                             onClick={() =>
                               void sendCourseCompletionImage("native")
                             }
-                            className="border border-[#c9a34e] px-4 py-3 text-[10px] font-black uppercase tracking-[.1em] text-[#b8860b]"
+                            className="border border-[#c9a34e] px-4 py-3 text-[11px] font-black uppercase tracking-[.1em] text-[#b8860b]"
                           >
                             Share image
                           </button>
@@ -2935,7 +3006,7 @@ export default function UserDashboard() {
                             onClick={() =>
                               void sendCourseCompletionImage("png")
                             }
-                            className="border border-white/25 px-4 py-3 text-[10px] font-black uppercase tracking-[.1em] text-[#c1cad7] hover:border-[#c9a34e]"
+                            className="border border-white/25 px-4 py-3 text-[11px] font-black uppercase tracking-[.1em] text-[#c1cad7] hover:border-[#c9a34e]"
                           >
                             Download PNG
                           </button>
@@ -2944,7 +3015,7 @@ export default function UserDashboard() {
                             onClick={() =>
                               void sendCourseCompletionImage("svg")
                             }
-                            className="border border-white/25 px-4 py-3 text-[10px] font-black uppercase tracking-[.1em] text-[#c1cad7] hover:border-[#c9a34e]"
+                            className="border border-white/25 px-4 py-3 text-[11px] font-black uppercase tracking-[.1em] text-[#c1cad7] hover:border-[#c9a34e]"
                           >
                             Download SVG
                           </button>
@@ -2972,7 +3043,7 @@ export default function UserDashboard() {
               </div>
               {courseDeliveryHistory.isLoading ? (
                 <p className="mt-5 text-sm text-[#16243d]">
-                  Loading delivery historyâ€¦
+                  Loading delivery history…
                 </p>
               ) : courseDeliveryHistory.data?.length ? (
                 <div className="mt-5 space-y-2">
@@ -2982,8 +3053,8 @@ export default function UserDashboard() {
                       className="flex flex-col justify-between gap-2 border border-[#16243d]/10 bg-[#f7f3e8] p-4 sm:flex-row sm:items-center"
                     >
                       <div>
-                        <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
-                          {event.step} Â· {event.status}
+                        <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                          {event.step} · {event.status}
                         </p>
                         <p className="mt-1 text-xs text-[#16243d]">
                           {event.organizationName ||
@@ -3015,7 +3086,7 @@ export default function UserDashboard() {
                 meaningful changes, not just scores.
               </p>
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
-                <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                   PDF lens
                   <select
                     value={exportLens}
@@ -3029,7 +3100,7 @@ export default function UserDashboard() {
                     <option value="teamDevelopment">Team development</option>
                   </select>
                 </label>
-                <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                   Share expires
                   <select
                     value={shareExpiry}
@@ -3043,7 +3114,7 @@ export default function UserDashboard() {
                     <option value={30}>30 days</option>
                   </select>
                 </label>
-                <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                   Shared lens
                   <select
                     value={shareLens}
@@ -3058,7 +3129,7 @@ export default function UserDashboard() {
                     <option value="teamDevelopment">Team development</option>
                   </select>
                 </label>
-                <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                   Recipient purpose
                   <select
                     value={sharePurpose}
@@ -3093,7 +3164,7 @@ export default function UserDashboard() {
                   <div className="mt-4 w-full border-t border-[#16243d]/15 pt-4 sm:col-span-2">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                       <div>
-                        <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                        <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                           Share-link audit history
                         </p>
                         <p className="mt-1 text-xs text-[#16243d]">
@@ -3105,10 +3176,10 @@ export default function UserDashboard() {
                         type="button"
                         onClick={downloadShareAudit}
                         disabled={exportShareAudit.isFetching}
-                        className="border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+                        className="border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
                       >
                         {exportShareAudit.isFetching
-                          ? "Preparingâ€¦"
+                          ? "Preparing…"
                           : "Download CSV"}
                       </button>
                     </div>
@@ -3156,7 +3227,7 @@ export default function UserDashboard() {
                           </span>
                           <span className="text-[#16243d]">
                             {event.recipientPurpose
-                              ? `${event.recipientPurpose} Â· `
+                              ? `${event.recipientPurpose} · `
                               : ""}
                             {new Date(event.createdAt).toLocaleString()}
                           </span>
@@ -3172,7 +3243,7 @@ export default function UserDashboard() {
                 )}
                 {shares.data && shares.data.length > 0 && (
                   <div className="mt-4 w-full border-t border-[#16243d]/15 pt-4 sm:col-span-2">
-                    <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                    <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                       Active private links
                     </p>
                     <div className="mt-3 space-y-2">
@@ -3193,7 +3264,7 @@ export default function UserDashboard() {
                                 revokeShareLink.mutate({ shareId: share.id })
                               }
                               disabled={revokeShareLink.isPending}
-                              className="self-start text-[10px] font-black uppercase tracking-[.12em] text-red-800 sm:self-auto"
+                              className="self-start text-[11px] font-black uppercase tracking-[.12em] text-red-800 sm:self-auto"
                             >
                               Revoke access
                             </button>
@@ -3207,7 +3278,7 @@ export default function UserDashboard() {
               {paidVersions.length > 1 && (
                 <div className="mt-6 border border-[#16243d]/15 bg-white/45 p-5 sm:p-6">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                    <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                    <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                       Compare latest with
                       <select
                         value={compareWithId ?? ""}
@@ -3223,7 +3294,7 @@ export default function UserDashboard() {
                         <option value="">Choose an earlier version</option>
                         {paidVersions.slice(1).map(item => (
                           <option key={item.id} value={item.id}>
-                            {item.version} Â·{" "}
+                            {item.version} ·{" "}
                             {new Date(item.createdAt).toLocaleDateString()}
                           </option>
                         ))}
@@ -3240,7 +3311,7 @@ export default function UserDashboard() {
                   </div>
                   {comparisonData && (
                     <div className="mt-6 h-56 w-full">
-                      <p className="mb-3 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                      <p className="mb-3 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                         Overall score trend
                       </p>
                       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -3304,7 +3375,7 @@ export default function UserDashboard() {
                           <Tooltip
                             formatter={value => [`${value} / 100`, "Score"]}
                             labelFormatter={label =>
-                              `${label} Â· ${trendData.find(item => item.version === label)?.date ?? ""}`
+                              `${label} · ${trendData.find(item => item.version === label)?.date ?? ""}`
                             }
                             contentStyle={{
                               background: "var(--popover)",
@@ -3351,7 +3422,7 @@ export default function UserDashboard() {
                         >
                           <p className="text-xs font-bold">{dimension.label}</p>
                           <p className="mt-2 text-xs text-[#16243d]">
-                            {dimension.previousScore} â†’ {dimension.currentScore}{" "}
+                            {dimension.previousScore} ? {dimension.currentScore}{" "}
                             <span
                               className={`font-black ${dimension.delta >= 0 ? "text-emerald-800" : "text-red-800"}`}
                             >
@@ -3380,7 +3451,7 @@ export default function UserDashboard() {
               {currentVersion && currentVersion.paymentStatus === "paid" && (
                 <div className="mt-6 grid gap-4 border border-[#c9a34e]/45 bg-[#fffaf0] p-5 sm:grid-cols-3">
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                    <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
                       Latest score
                     </p>
                     <p className="display mt-2 text-4xl text-[#16243d]">
@@ -3389,7 +3460,7 @@ export default function UserDashboard() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                    <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
                       Readout
                     </p>
                     <p className="mt-2 text-sm font-semibold text-[#16243d]">
@@ -3403,7 +3474,7 @@ export default function UserDashboard() {
                   <div className="flex items-end sm:justify-end">
                     <Link
                       href={`/assessment?reference=${currentVersion.paystackReference ?? ""}`}
-                      className="inline-flex items-center gap-2 bg-[#16243d] px-4 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#f7f3e8]"
+                      className="inline-flex items-center gap-2 bg-[#16243d] px-4 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8]"
                     >
                       Open latest results{" "}
                       <ArrowLeft className="rotate-180" size={14} />
@@ -3435,7 +3506,7 @@ export default function UserDashboard() {
                   </span>
                 </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <label className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+                  <label className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
                     Course
                     <select
                       value={reportHistoryCourse}
@@ -3452,7 +3523,7 @@ export default function UserDashboard() {
                       ))}
                     </select>
                   </label>
-                  <label className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+                  <label className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
                     Completed from
                     <input
                       type="date"
@@ -3463,7 +3534,7 @@ export default function UserDashboard() {
                       className="mt-2 block w-full border border-[#16243d]/20 bg-[#f7f3e8] px-3 py-2 text-xs tracking-normal text-[#16243d]"
                     />
                   </label>
-                  <label className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+                  <label className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
                     Completed to
                     <input
                       type="date"
@@ -3479,7 +3550,7 @@ export default function UserDashboard() {
                       setReportHistoryFrom("");
                       setReportHistoryTo("");
                     }}
-                    className="self-end border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+                    className="self-end border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
                   >
                     Clear filters
                   </button>
@@ -3500,7 +3571,7 @@ export default function UserDashboard() {
                       setReportHistoryPage(page => Math.max(1, page - 1))
                     }
                     disabled={reportHistoryPage <= 1}
-                    className="border border-[#16243d]/25 px-2 py-1 text-[10px] font-black uppercase tracking-[.08em] disabled:opacity-40"
+                    className="border border-[#16243d]/25 px-2 py-1 text-[11px] font-black uppercase tracking-[.08em] disabled:opacity-40"
                   >
                     Previous
                   </button>
@@ -3512,7 +3583,7 @@ export default function UserDashboard() {
                       )
                     }
                     disabled={reportHistoryPage >= reportHistoryPageCount}
-                    className="border border-[#16243d]/25 px-2 py-1 text-[10px] font-black uppercase tracking-[.08em] disabled:opacity-40"
+                    className="border border-[#16243d]/25 px-2 py-1 text-[11px] font-black uppercase tracking-[.08em] disabled:opacity-40"
                   >
                     Next
                   </button>
@@ -3534,8 +3605,8 @@ export default function UserDashboard() {
                       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                         <div>
                           <p className="text-xs font-black uppercase tracking-[.14em] text-[#16243d]">
-                            {item.version ?? `Version ${item.id}`} Â· Assessment
-                            #{item.id} Â·{" "}
+                            {item.version ?? `Version ${item.id}`} · Assessment
+                            #{item.id} ·{" "}
                             {new Date(item.createdAt).toLocaleDateString()}
                           </p>
                           {item.paymentStatus === "paid" ? (
@@ -3577,7 +3648,7 @@ export default function UserDashboard() {
                                     type="button"
                                     onClick={() => handleResend(item.id)}
                                     disabled={resendReportEmail.isPending}
-                                    className="inline-flex items-center gap-2 border border-[#a27e2e]/40 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14] disabled:cursor-wait disabled:opacity-60"
+                                    className="inline-flex items-center gap-2 border border-[#a27e2e]/40 px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14] disabled:cursor-wait disabled:opacity-60"
                                     aria-label={`Resend PDF report email for assessment ${item.id}`}
                                   >
                                     {resendReportEmail.isPending ? (
@@ -3593,7 +3664,7 @@ export default function UserDashboard() {
                                       />
                                     )}{" "}
                                     {resendReportEmail.isPending
-                                      ? "Resendingâ€¦"
+                                      ? "Resending…"
                                       : "Resend email"}
                                   </button>
                                 )}
@@ -3614,10 +3685,10 @@ export default function UserDashboard() {
                               disabled={
                                 createShareLink.isPending || !shareConsent
                               }
-                              className="inline-flex items-center gap-2 border border-[#a27e2e]/40 px-4 py-3 text-[10px] font-black uppercase tracking-[.14em] text-[#8b5e14]"
+                              className="inline-flex items-center gap-2 border border-[#a27e2e]/40 px-4 py-3 text-[11px] font-black uppercase tracking-[.14em] text-[#8b5e14]"
                             >
                               {createShareLink.isPending
-                                ? "Creatingâ€¦"
+                                ? "Creating…"
                                 : "Share privately"}
                             </button>
                           )}
@@ -3626,7 +3697,7 @@ export default function UserDashboard() {
                               <>
                                 <Link
                                   href={`/assessment?reference=${item.paystackReference}`}
-                                  className="inline-flex items-center gap-2 bg-[#16243d] px-4 py-3 text-[10px] font-black uppercase tracking-[.14em] text-[#f7f3e8]"
+                                  className="inline-flex items-center gap-2 bg-[#16243d] px-4 py-3 text-[11px] font-black uppercase tracking-[.14em] text-[#f7f3e8]"
                                 >
                                   View report{" "}
                                   <ArrowLeft className="rotate-180" size={14} />
@@ -3635,7 +3706,7 @@ export default function UserDashboard() {
                                   type="button"
                                   onClick={() => handleDownload(item.id)}
                                   disabled={downloadReport.isPending}
-                                  className="inline-flex items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[10px] font-black uppercase tracking-[.14em] disabled:cursor-wait disabled:opacity-60"
+                                  className="inline-flex items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[11px] font-black uppercase tracking-[.14em] disabled:cursor-wait disabled:opacity-60"
                                   aria-label={`Download PDF report for assessment ${item.id}`}
                                 >
                                   {downloadReport.isPending ? (
@@ -3647,7 +3718,7 @@ export default function UserDashboard() {
                                     <Download size={14} />
                                   )}{" "}
                                   {downloadReport.isPending
-                                    ? "Preparingâ€¦"
+                                    ? "Preparing…"
                                     : "Download PDF"}
                                 </button>
                               </>
@@ -3684,7 +3755,7 @@ export default function UserDashboard() {
             </div>
             <Link
               href="/#courses"
-              className="inline-flex items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[10px] font-black uppercase tracking-[.12em]"
+              className="inline-flex items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[11px] font-black uppercase tracking-[.12em]"
             >
               Explore courses <ArrowLeft className="rotate-180" size={14} />
             </Link>
@@ -3692,7 +3763,7 @@ export default function UserDashboard() {
           {courseHistory.isLoading && (
             <div className="mt-6 flex items-center gap-2 text-sm text-[#16243d]">
               <RefreshCw className="animate-spin text-[#b8860b]" size={16} />{" "}
-              Loading course historyâ€¦
+              Loading course history…
             </div>
           )}
           {courseHistory.data &&
@@ -3710,14 +3781,14 @@ export default function UserDashboard() {
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#8b5e14]">
+                          <p className="text-[11px] font-black uppercase tracking-[.14em] text-[#8b5e14]">
                             Course enrollment
                           </p>
                           <h3 className="display mt-2 text-2xl">
                             {item.enrollment.courseSlug.replace(/-/g, " ")}
                           </h3>
                         </div>
-                        <span className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                        <span className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
                           {paidStages}/4 stages paid
                         </span>
                       </div>
@@ -3743,7 +3814,7 @@ export default function UserDashboard() {
                         />
                       </div>
                       <p className="mt-3 text-xs text-[#16243d]">
-                        {item.lessons.length} of 70 lessons completed Â·{" "}
+                        {item.lessons.length} of 70 lessons completed ·{" "}
                         {
                           new Set(
                             item.quizAttempts
@@ -3759,7 +3830,7 @@ export default function UserDashboard() {
                             href={latestCertificate.fileUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-2 bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
+                            className="inline-flex items-center gap-2 bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
                           >
                             <Download size={13} /> Download certificate
                           </a>
@@ -3771,7 +3842,7 @@ export default function UserDashboard() {
                         )}
                         <Link
                           href={`/courses/${item.enrollment.courseSlug}`}
-                          className="inline-flex items-center gap-2 border-b border-[#16243d]/25 pb-1 text-[10px] font-black uppercase tracking-[.1em] text-[#8b5e14]"
+                          className="inline-flex items-center gap-2 border-b border-[#16243d]/25 pb-1 text-[11px] font-black uppercase tracking-[.1em] text-[#8b5e14]"
                         >
                           Open course{" "}
                           <ArrowLeft className="rotate-180" size={13} />
@@ -3801,7 +3872,7 @@ export default function UserDashboard() {
             </div>
             <Link
               href="/careerpath"
-              className="inline-flex items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[10px] font-black uppercase tracking-[.12em]"
+              className="inline-flex items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[11px] font-black uppercase tracking-[.12em]"
             >
               Start another CareerPath{" "}
               <ArrowLeft className="rotate-180" size={14} />
@@ -3810,7 +3881,7 @@ export default function UserDashboard() {
           {careerPathHistory.isLoading && (
             <div className="mt-6 flex items-center gap-2 text-sm text-[#16243d]">
               <RefreshCw className="animate-spin text-[#b8860b]" size={16} />{" "}
-              Loading CareerPath historyâ€¦
+              Loading CareerPath history…
             </div>
           )}
           {careerPathHistory.isError && (
@@ -3828,7 +3899,7 @@ export default function UserDashboard() {
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#8b5e14]">
+                        <p className="text-[11px] font-black uppercase tracking-[.14em] text-[#8b5e14]">
                           CareerPath report #{item.id}
                         </p>
                         <p className="mt-2 text-sm font-bold">
@@ -3839,7 +3910,7 @@ export default function UserDashboard() {
                         </p>
                       </div>
                       <span
-                        className={`text-[10px] font-black uppercase tracking-[.12em] ${item.paymentStatus === "paid" ? "text-emerald-800" : "text-[#8b5e14]"}`}
+                        className={`text-[11px] font-black uppercase tracking-[.12em] ${item.paymentStatus === "paid" ? "text-emerald-800" : "text-[#8b5e14]"}`}
                       >
                         {item.paymentStatus === "paid"
                           ? "Paid"
@@ -3849,7 +3920,7 @@ export default function UserDashboard() {
                     {item.paymentStatus === "paid" && Boolean(item.report) && (
                       <>
                         <div className="mt-5 border-t border-[#16243d]/10 pt-4">
-                          <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                          <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                             Primary pathway
                           </p>
                           <p className="mt-1 text-xl font-semibold text-[#b8860b]">
@@ -3880,7 +3951,7 @@ export default function UserDashboard() {
                               !item.paystackReference ||
                               careerPathDownload.isPending
                             }
-                            className="inline-flex items-center gap-2 bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
+                            className="inline-flex items-center gap-2 bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
                           >
                             {careerPathDownload.isPending ? (
                               <Loader2 className="animate-spin" size={13} />
@@ -3899,7 +3970,7 @@ export default function UserDashboard() {
                               !item.paystackReference ||
                               careerPathCertificateDownload.isPending
                             }
-                            className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#16243d] hover:bg-[#f7f3e8]"
+                            className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#16243d] hover:bg-[#f7f3e8]"
                           >
                             {careerPathCertificateDownload.isPending ? (
                               <Loader2 className="animate-spin" size={13} />
@@ -3917,7 +3988,7 @@ export default function UserDashboard() {
                           <span className="inline-flex items-center gap-2 text-xs text-[#16243d]">
                             <Mail size={13} />{" "}
                             {item.reportEmailStatus === "sent"
-                              ? `Report emailed${item.reportEmailSentAt ? ` Â· ${new Date(item.reportEmailSentAt).toLocaleDateString()}` : ""}`
+                              ? `Report emailed${item.reportEmailSentAt ? ` · ${new Date(item.reportEmailSentAt).toLocaleDateString()}` : ""}`
                               : "Email preparing"}
                           </span>
                         </div>
@@ -3952,11 +4023,11 @@ export default function UserDashboard() {
                     className="flex flex-wrap items-center gap-4 border border-[#16243d]/10 bg-[#f7f3e8] p-4"
                   >
                     <div className="grid h-10 w-10 shrink-0 place-items-center bg-[#16243d] text-[#c9a34e]">
-                      {bookmark.kind === "simulation" ? "S" : "Â§"}
+                      {bookmark.kind === "simulation" ? "S" : "§"}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
-                        {bookmark.course.title} Â·{" "}
+                      <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                        {bookmark.course.title} ·{" "}
                         {bookmark.kind === "simulation"
                           ? "Decision simulation"
                           : `Lesson section ${Number(bookmark.index) + 1}`}
@@ -3967,9 +4038,9 @@ export default function UserDashboard() {
                     </div>
                     <Link
                       href={`/courses/${bookmark.course.slug}`}
-                      className="text-[10px] font-black uppercase tracking-[.1em] text-[#8b5e14] hover:text-[#8b5e14]"
+                      className="text-[11px] font-black uppercase tracking-[.1em] text-[#8b5e14] hover:text-[#8b5e14]"
                     >
-                      Open lesson â†’
+                      Open lesson ?
                     </Link>
                     <button
                       type="button"
@@ -3979,7 +4050,7 @@ export default function UserDashboard() {
                           bookmark.key
                         )
                       }
-                      className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d] hover:text-red-700"
+                      className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d] hover:text-red-700"
                     >
                       Remove
                     </button>
@@ -4011,7 +4082,7 @@ export default function UserDashboard() {
               type="button"
               onClick={exportAllNotes}
               disabled={!dashboardNotes.length}
-              className="border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] disabled:opacity-50"
+              className="border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] disabled:opacity-50"
             >
               Export Markdown
             </button>
@@ -4026,14 +4097,14 @@ export default function UserDashboard() {
                     key={`${item.course.slug}-${item.lesson.id}`}
                     className="border border-[#16243d]/10 bg-[#f7f3e8] p-4"
                   >
-                    <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                    <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
                       {item.course.title}
                     </p>
                     <Link
                       href={`/courses/${item.course.slug}`}
                       className="mt-1 block text-sm font-bold text-[#16243d] underline-offset-4 hover:text-[#8b5e14] hover:underline"
                     >
-                      {item.lesson.title} â†’
+                      {item.lesson.title} ?
                     </Link>
                     <p className="mt-3 whitespace-pre-wrap text-xs leading-6 text-muted-foreground">
                       {item.note
@@ -4098,18 +4169,18 @@ export default function UserDashboard() {
                     <div className="grid h-11 w-11 place-items-center rounded-full bg-[#16243d] text-[#c9a34e]">
                       <Award className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-[.1em] text-accent">
+                    <span className="text-[11px] font-black uppercase tracking-[.1em] text-accent">
                       {badge.certificateLabel}
                     </span>
                   </div>
-                  <p className="mt-4 text-[10px] font-black uppercase tracking-[.12em] text-accent">
+                  <p className="mt-4 text-[11px] font-black uppercase tracking-[.12em] text-accent">
                     {badge.courseTitle}
                   </p>
                   <h3 className="mt-1 text-lg font-bold text-[#16243d]">
                     {badge.moduleTitle}
                   </h3>
                   <p className="mt-2 text-xs leading-5 text-[#16243d]">
-                    Earned {new Date(badge.earnedAt).toLocaleDateString()} Â·
+                    Earned {new Date(badge.earnedAt).toLocaleDateString()} ·
                     Quiz {badge.quizScore}%
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
@@ -4139,7 +4210,7 @@ export default function UserDashboard() {
                           toast.success("Badge SVG downloaded");
                         }
                       }}
-                      className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.08em] disabled:opacity-50"
+                      className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.08em] disabled:opacity-50"
                     >
                       <ImageDown className="h-3.5 w-3.5" aria-hidden="true" />{" "}
                       Badge PNG
@@ -4162,7 +4233,7 @@ export default function UserDashboard() {
                         URL.revokeObjectURL(url);
                         toast.success("Mini-certificate downloaded");
                       }}
-                      className="inline-flex items-center gap-2 bg-[#c9a34e] px-3 py-2 text-[10px] font-black uppercase tracking-[.08em] text-[#16243d] disabled:opacity-50"
+                      className="inline-flex items-center gap-2 bg-[#c9a34e] px-3 py-2 text-[11px] font-black uppercase tracking-[.08em] text-[#16243d] disabled:opacity-50"
                     >
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />{" "}
                       Mini-certificate
@@ -4192,7 +4263,7 @@ export default function UserDashboard() {
                     className="flex flex-wrap items-center justify-between gap-2 border-b border-[#16243d]/10 py-3 text-xs"
                   >
                     <span className="font-semibold text-[#16243d]">
-                      {badge.moduleTitle} Â· {badge.courseTitle}
+                      {badge.moduleTitle} · {badge.courseTitle}
                     </span>
                     <span className="text-[#16243d]">
                       {new Date(badge.earnedAt).toLocaleDateString()}
@@ -4270,7 +4341,7 @@ export default function UserDashboard() {
               </span>
             </div>
             <table className="w-full min-w-[520px] text-left text-sm">
-              <thead className="border-b border-white/15 text-[10px] uppercase tracking-[.12em] text-[#aeb8c8]">
+              <thead className="border-b border-white/15 text-[11px] uppercase tracking-[.12em] text-[#aeb8c8]">
                 <tr>
                   <th className="py-3">Rank</th>
                   <th className="py-3">Learner</th>
@@ -4286,7 +4357,7 @@ export default function UserDashboard() {
                     </td>
                     <td className="py-3">{row.displayName}</td>
                     <td className="py-3">
-                      {row.earnedBadges} / {row.totalBadges || "â€”"}
+                      {row.earnedBadges} / {row.totalBadges || "—"}
                     </td>
                     <td className="py-3">{row.completedCourses}</td>
                   </tr>
@@ -4330,21 +4401,21 @@ export default function UserDashboard() {
                 <button
                   type="button"
                   onClick={printSavedPathways}
-                  className="border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em]"
+                  className="border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.12em]"
                 >
                   Print
                 </button>
                 <button
                   type="button"
                   onClick={() => setSavedPathwaysPreview(null)}
-                  className="border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em]"
+                  className="border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.12em]"
                 >
                   Close
                 </button>
               </div>
             </div>
             <div className="mt-5 flex items-center justify-between gap-3 border border-[#16243d]/10 bg-white/70 px-3 py-2">
-              <span className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+              <span className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
                 {Math.round(savedPathwaysZoom * 100)}%
               </span>
               <div className="flex items-center gap-2">
@@ -4359,12 +4430,12 @@ export default function UserDashboard() {
                   className="border border-[#16243d]/20 px-3 py-2 text-xs font-bold disabled:opacity-40"
                   aria-label={pdfLayoutCopy.zoomOut}
                 >
-                  âˆ’
+                  -
                 </button>
                 <button
                   type="button"
                   onClick={() => setSavedPathwaysZoom(1)}
-                  className="border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.08em]"
+                  className="border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.08em]"
                 >
                   {pdfLayoutCopy.resetZoom}
                 </button>
@@ -4410,8 +4481,8 @@ export default function UserDashboard() {
                   <p className="mt-2 text-xs opacity-75">
                     Prepared for {user.name || "Learner"}
                   </p>
-                  <p className="mt-1 text-[10px] opacity-70">
-                    {savedPathwaysCoverTemplate} template Â·{" "}
+                  <p className="mt-1 text-[11px] opacity-70">
+                    {savedPathwaysCoverTemplate} template ·{" "}
                     {savedPathwaysPageSize}
                   </p>
                 </div>
@@ -4432,7 +4503,7 @@ export default function UserDashboard() {
               <Link
                 href={`/dashboard/print-pathways?pageSize=${savedPathwaysPageSize}&watermark=${savedPathwaysWatermark ? "1" : "0"}&coverPage=${savedPathwaysCoverPage ? "1" : "0"}`}
                 onClick={() => setSavedPathwaysPreview(null)}
-                className="inline-flex items-center gap-2 border border-[#16243d]/20 px-4 py-3 text-[10px] font-black uppercase tracking-[.12em]"
+                className="inline-flex items-center gap-2 border border-[#16243d]/20 px-4 py-3 text-[11px] font-black uppercase tracking-[.12em]"
               >
                 Open print layout
               </Link>
@@ -4445,7 +4516,7 @@ export default function UserDashboard() {
                   link.click();
                   toast.success("Saved pathways downloaded");
                 }}
-                className="inline-flex items-center gap-2 bg-[#c9a34e] px-4 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]"
+                className="inline-flex items-center gap-2 bg-[#c9a34e] px-4 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]"
               >
                 <Download size={14} /> Download PDF
               </button>
@@ -4478,14 +4549,14 @@ export default function UserDashboard() {
                   Review before printing.
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-[#c1cad7]">
-                  {activeCertificate.courseTitle} Â· certificate{" "}
+                  {activeCertificate.courseTitle} · certificate{" "}
                   {activeCertificate.certificateNumber}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setCertificatePrintOpen(false)}
-                className="border border-white/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#f7f3e8]"
+                className="border border-white/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8]"
               >
                 Close
               </button>
@@ -4498,7 +4569,7 @@ export default function UserDashboard() {
               />
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#b8860b]">
+              <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#b8860b]">
                 Paper size
                 <select
                   value={certificatePrintPageSize}
@@ -4516,7 +4587,7 @@ export default function UserDashboard() {
               <button
                 type="button"
                 onClick={printActiveCertificate}
-                className="inline-flex items-center gap-2 bg-[#c9a34e] px-4 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]"
+                className="inline-flex items-center gap-2 bg-[#c9a34e] px-4 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]"
               >
                 <Printer size={15} /> Print certificate
               </button>
@@ -4564,7 +4635,7 @@ export default function UserDashboard() {
                   onClick={() => setProfileModalOpen(false)}
                   className="block border border-[#16243d]/15 bg-white/60 p-4 text-sm font-bold hover:border-[#c9a34e]"
                 >
-                  Add your full name <span className="float-right">â†’</span>
+                  Add your full name <span className="float-right">?</span>
                 </Link>
               )}
               {!profile.data?.timezone && (
@@ -4573,7 +4644,7 @@ export default function UserDashboard() {
                   onClick={() => setProfileModalOpen(false)}
                   className="block border border-[#16243d]/15 bg-white/60 p-4 text-sm font-bold hover:border-[#c9a34e]"
                 >
-                  Choose your timezone <span className="float-right">â†’</span>
+                  Choose your timezone <span className="float-right">?</span>
                 </Link>
               )}
               {!profile.data?.avatarUrl && (
@@ -4582,7 +4653,7 @@ export default function UserDashboard() {
                   onClick={() => setProfileModalOpen(false)}
                   className="block border border-[#16243d]/15 bg-white/60 p-4 text-sm font-bold hover:border-[#c9a34e]"
                 >
-                  Add a profile avatar <span className="float-right">â†’</span>
+                  Add a profile avatar <span className="float-right">?</span>
                 </Link>
               )}
               {!profile.data?.notificationPreferences && (
@@ -4592,7 +4663,7 @@ export default function UserDashboard() {
                   className="block border border-[#16243d]/15 bg-white/60 p-4 text-sm font-bold hover:border-[#c9a34e]"
                 >
                   Set notification preferences{" "}
-                  <span className="float-right">â†’</span>
+                  <span className="float-right">?</span>
                 </Link>
               )}
               {profileCompletion === 100 && (
@@ -4679,7 +4750,7 @@ function PaymentHistoryTab({
         </div>
         <Link
           href="/dashboard/settings#payment-history"
-          className="inline-flex h-fit items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
+          className="inline-flex h-fit items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
         >
           <CreditCard size={14} className="text-[#b8860b]" />{" "}
           {"Enrollment overview"}
@@ -4692,7 +4763,7 @@ function PaymentHistoryTab({
       ) : (
         <>
           <div className="mt-6 grid gap-3 border border-[#16243d]/10 bg-white/55 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <label className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+            <label className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
               {"Filter by course"}
               <select
                 value={filters.courseSlug}
@@ -4709,7 +4780,7 @@ function PaymentHistoryTab({
                 ))}
               </select>
             </label>
-            <label className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+            <label className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
               {"Filter by stage"}
               <select
                 value={filters.stage}
@@ -4724,7 +4795,7 @@ function PaymentHistoryTab({
                 ))}
               </select>
             </label>
-            <label className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+            <label className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
               {"Filter by status"}
               <select
                 value={filters.status}
@@ -4736,7 +4807,7 @@ function PaymentHistoryTab({
                 <option value="pending">{"Payment pending"}</option>
               </select>
             </label>
-            <label className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+            <label className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
               {"From date"}
               <input
                 type="date"
@@ -4745,7 +4816,7 @@ function PaymentHistoryTab({
                 className="mt-2 block w-full border border-[#16243d]/20 bg-[#f7f3e8] px-3 py-2.5 text-xs font-normal normal-case tracking-normal text-[#16243d]"
               />
             </label>
-            <label className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+            <label className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
               {"To date"}
               <input
                 type="date"
@@ -4754,7 +4825,7 @@ function PaymentHistoryTab({
                 className="mt-2 block w-full border border-[#16243d]/20 bg-[#f7f3e8] px-3 py-2.5 text-xs font-normal normal-case tracking-normal text-[#16243d]"
               />
             </label>
-            <label className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+            <label className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
               {"Sort transactions"}
               <select
                 value={filters.sort}
@@ -4770,7 +4841,7 @@ function PaymentHistoryTab({
                 <option value="date-asc">{"Oldest first"}</option>
                 <option value="amount-desc">{"Amount: high to low"}</option>
                 <option value="amount-asc">{"Amount: low to high"}</option>
-                <option value="course-asc">{"Course: Aâ€“Z"}</option>
+                <option value="course-asc">{"Course: A–Z"}</option>
                 <option value="stage-asc">{"Stage order"}</option>
                 <option value="status">{"Status"}</option>
               </select>
@@ -4785,20 +4856,20 @@ function PaymentHistoryTab({
             <button
               type="button"
               onClick={onClearFilters}
-              className="border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
+              className="border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] hover:border-[#c9a34e]"
             >
               {"Clear filters"}
             </button>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <div className="border-t-2 border-[#c9a34e] bg-white/65 p-4">
-              <p className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+              <p className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
                 {"Matching transactions"}
               </p>
               <p className="display mt-2 text-3xl">{page?.total ?? 0}</p>
             </div>
             <div className="border-t-2 border-emerald-700/60 bg-white/65 p-4">
-              <p className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+              <p className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
                 {"Paid total"}
               </p>
               <p className="display mt-2 text-3xl">
@@ -4806,7 +4877,7 @@ function PaymentHistoryTab({
               </p>
             </div>
             <div className="border-t-2 border-[#a27e2e]/50 bg-white/65 p-4">
-              <p className="text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+              <p className="text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
                 {"Pending total"}
               </p>
               <p className="display mt-2 text-3xl">
@@ -4817,7 +4888,7 @@ function PaymentHistoryTab({
           {isLoading ? (
             <div className="mt-5 flex items-center gap-2 border border-dashed border-[#16243d]/20 bg-white/60 p-8 text-sm text-[#16243d]">
               <RefreshCw size={16} className="animate-spin text-[#b8860b]" />{" "}
-              {"Loading payment historyâ€¦"}
+              {"Loading payment history…"}
             </div>
           ) : isError ? (
             <div
@@ -4833,7 +4904,7 @@ function PaymentHistoryTab({
           ) : (
             <div className="mt-5 overflow-x-auto border border-[#16243d]/10 bg-white/70">
               <table className="min-w-full text-left text-sm">
-                <thead className="border-b border-[#16243d]/10 bg-[#f7f3e8] text-[10px] font-black uppercase tracking-[.1em] text-[#16243d]">
+                <thead className="border-b border-[#16243d]/10 bg-[#f7f3e8] text-[11px] font-black uppercase tracking-[.1em] text-[#16243d]">
                   <tr>
                     <th className="px-4 py-3">{"Course"}</th>
                     <th className="px-4 py-3">{"Stage"}</th>
@@ -4957,7 +5028,7 @@ function AccessState() {
             href="/auth?mode=login&returnTo=%2Fdashboard"
             className="bg-[#16243d] px-5 py-4 text-[11px] font-black uppercase tracking-[.15em] text-[#f7f3e8]"
           >
-            Sign in â†’
+            Sign in ?
           </Link>
           <Link
             href="/"
@@ -4972,3 +5043,4 @@ function AccessState() {
 }
 
 /* User dashboard contract: "Student course dashboard" "Quiz performance" "Upcoming installment" "learningPercent" "amountKes" "Before Module 1" "savedCourses" "Suggested follow-up" "savedCoursePage" "Remove" "Course finder history" "Retake finder" "Saved learning pathways PDF preview" "Download PDF" "savedPathwaysPreview" "savedPathwaysLayout" "setSavedPathwaysLayout(\"summary\")" "setSavedPathwaysLayout(\"detailed\")" "pdfLayoutCopy" "savedPathwaysZoom" "zoomIn" "printSavedPathways" "printWindow.print" "savedPathwaysWatermark" "savedPathwaysPageSize" "savedPathwaysCoverPage" "updateExportPreferences" */
+

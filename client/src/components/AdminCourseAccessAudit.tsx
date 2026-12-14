@@ -284,7 +284,7 @@ export function AdminCourseAccessAudit() {
               type="button"
               onClick={savePreset}
               disabled={savePresets.isPending}
-              className="border border-[#16243d]/25 px-2 py-2 text-[10px] font-black uppercase tracking-[.08em]"
+              className="border border-[#16243d]/25 px-2 py-2 text-[11px] font-black uppercase tracking-[.08em]"
             >
               Save preset
             </button>
@@ -306,7 +306,7 @@ export function AdminCourseAccessAudit() {
             <button
               type="button"
               onClick={exportChartPng}
-              className="border border-[#16243d]/25 px-2 py-2 text-[10px] font-black uppercase tracking-[.08em]"
+              className="border border-[#16243d]/25 px-2 py-2 text-[11px] font-black uppercase tracking-[.08em]"
             >
               PNG
             </button>
@@ -314,7 +314,7 @@ export function AdminCourseAccessAudit() {
               type="button"
               onClick={() => void exportChartPdf()}
               disabled={pdfExport.isPending}
-              className="border border-[#16243d]/25 px-2 py-2 text-[10px] font-black uppercase tracking-[.08em]"
+              className="border border-[#16243d]/25 px-2 py-2 text-[11px] font-black uppercase tracking-[.08em]"
             >
               PDF
             </button>
@@ -322,7 +322,7 @@ export function AdminCourseAccessAudit() {
               type="button"
               onClick={() => void emailChartPdf()}
               disabled={emailPdf.isPending}
-              className="border border-[#16243d]/25 px-2 py-2 text-[10px] font-black uppercase tracking-[.08em]"
+              className="border border-[#16243d]/25 px-2 py-2 text-[11px] font-black uppercase tracking-[.08em]"
             >
               {emailPdf.isPending ? "Sending…" : "Email PDF"}
             </button>
@@ -334,7 +334,7 @@ export function AdminCourseAccessAudit() {
             type="button"
             onClick={() => void downloadCsv()}
             disabled={exportQuery.isFetching}
-            className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.08em] disabled:opacity-50"
+            className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.08em] disabled:opacity-50"
           >
             <Download size={13} />{" "}
             {exportQuery.isFetching ? "Preparing…" : "Export CSV"}
@@ -353,7 +353,7 @@ export function AdminCourseAccessAudit() {
                 setFromDate(start.toISOString().slice(0, 10));
                 setToDate(end.toISOString().slice(0, 10));
               }}
-              className="border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.08em]"
+              className="border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.08em]"
             >
               Last 7 days
             </button>
@@ -366,7 +366,7 @@ export function AdminCourseAccessAudit() {
                 setFromDate(start.toISOString().slice(0, 10));
                 setToDate(end.toISOString().slice(0, 10));
               }}
-              className="border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.08em]"
+              className="border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.08em]"
             >
               Last 30 days
             </button>
@@ -436,7 +436,7 @@ export function AdminCourseAccessAudit() {
             type="button"
             onClick={() => saveAlertSettings.mutate({ threshold })}
             disabled={saveAlertSettings.isPending}
-            className="border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.08em] disabled:opacity-50"
+            className="border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.08em] disabled:opacity-50"
           >
             {saveAlertSettings.isPending ? "Saving…" : "Save alert"}
           </button>
@@ -477,10 +477,10 @@ export function AdminCourseAccessAudit() {
       {query.data?.trend && query.data.trend.length > 0 && (
         <div className="mt-5 border border-[#16243d]/10 bg-[#fffaf0] p-4">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
+            <p className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
               Conversion trend over time
             </p>
-            <span className="text-[10px] text-[var(--fg-muted)]">
+            <span className="text-[11px] text-[var(--fg-muted)]">
               Daily denied vs paid
             </span>
           </div>
@@ -510,7 +510,7 @@ export function AdminCourseAccessAudit() {
               );
             })}
           </div>
-          <div className="mt-2 flex justify-between text-[10px] text-[var(--fg-muted)]">
+          <div className="mt-2 flex justify-between text-[11px] text-[var(--fg-muted)]">
             <span>{query.data.trend[0]?.date}</span>
             <span>{query.data.trend.at(-1)?.date}</span>
           </div>
@@ -519,7 +519,7 @@ export function AdminCourseAccessAudit() {
       {query.data?.conversion && (
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <div className="border-t-2 border-[var(--brand)] bg-[#fffaf0] p-4">
-            <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+            <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
               Denied learners
             </p>
             <p className="mt-2 text-2xl font-bold">
@@ -527,7 +527,7 @@ export function AdminCourseAccessAudit() {
             </p>
           </div>
           <div className="border-t-2 border-emerald-700 bg-[#fffaf0] p-4">
-            <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+            <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
               Converted to payment
             </p>
             <p className="mt-2 text-2xl font-bold text-emerald-800">
@@ -535,7 +535,7 @@ export function AdminCourseAccessAudit() {
             </p>
           </div>
           <div className="border-t-2 border-[#16243d] bg-[#fffaf0] p-4">
-            <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+            <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
               Denied → paid conversion
             </p>
             <p className="mt-2 text-2xl font-bold">
@@ -547,17 +547,17 @@ export function AdminCourseAccessAudit() {
       {usersQuery.data?.rows && usersQuery.data.rows.length > 0 && (
         <div className="mt-6 border border-[#16243d]/10 bg-[#fffaf0] p-4">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
+            <p className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
               Cohort assignment
             </p>
-            <span className="text-[10px] text-[var(--fg-muted)]">
+            <span className="text-[11px] text-[var(--fg-muted)]">
               Assign named cohorts for segmentation
             </span>
           </div>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#16243d]/15 text-[10px] uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                <tr className="border-b border-[#16243d]/15 text-[11px] uppercase tracking-[.1em] text-[var(--fg-muted)]">
                   <th className="px-2 py-2">Respondent</th>
                   <th className="px-2 py-2">Current cohort</th>
                   <th className="px-2 py-2">Update</th>
@@ -587,7 +587,7 @@ export function AdminCourseAccessAudit() {
                               cohort: value.trim() || null,
                             });
                         }}
-                        className="border border-[#16243d]/25 px-2 py-1 text-[10px] font-black uppercase tracking-[.08em]"
+                        className="border border-[#16243d]/25 px-2 py-1 text-[11px] font-black uppercase tracking-[.08em]"
                       >
                         Assign
                       </button>
@@ -603,7 +603,7 @@ export function AdminCourseAccessAudit() {
         <div className="mt-6 border border-[var(--brand)]/45 bg-[#fffaf0] p-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
+              <p className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
                 Quality-control access grants
               </p>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--fg-muted)]">
@@ -612,14 +612,14 @@ export function AdminCourseAccessAudit() {
                 in the audit history.
               </p>
             </div>
-            <span className="border border-[var(--brand)]/60 px-2 py-1 text-[10px] font-black uppercase tracking-[.1em]">
+            <span className="border border-[var(--brand)]/60 px-2 py-1 text-[11px] font-black uppercase tracking-[.1em]">
               Admin only
             </span>
             <button
               type="button"
               onClick={() => void downloadGrantAuditCsv()}
               disabled={grantAuditExportQuery.isFetching}
-              className="inline-flex items-center gap-2 border border-[#16243d]/25 bg-white/50 px-3 py-2 text-[10px] font-black uppercase tracking-[.08em] disabled:opacity-50"
+              className="inline-flex items-center gap-2 border border-[#16243d]/25 bg-white/50 px-3 py-2 text-[11px] font-black uppercase tracking-[.08em] disabled:opacity-50"
             >
               <Download size={13} />{" "}
               {grantAuditExportQuery.isFetching
@@ -655,7 +655,7 @@ export function AdminCourseAccessAudit() {
               type="button"
               onClick={() => bulkUpdateGrants(true)}
               disabled={!selectedGrantUsers.length || bulkSetGrant.isPending}
-              className="border border-[#16243d] bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.08em] text-[#f7f3e8] disabled:opacity-50"
+              className="border border-[#16243d] bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.08em] text-[#f7f3e8] disabled:opacity-50"
             >
               Grant selected
             </button>
@@ -663,7 +663,7 @@ export function AdminCourseAccessAudit() {
               type="button"
               onClick={() => bulkUpdateGrants(false)}
               disabled={!selectedGrantUsers.length || bulkSetGrant.isPending}
-              className="border border-red-700/40 px-3 py-2 text-[10px] font-black uppercase tracking-[.08em] text-red-800 disabled:opacity-50"
+              className="border border-red-700/40 px-3 py-2 text-[11px] font-black uppercase tracking-[.08em] text-red-800 disabled:opacity-50"
             >
               Revoke selected
             </button>
@@ -727,7 +727,7 @@ export function AdminCourseAccessAudit() {
                         setGrant.isPending ||
                         activeGrantFor(user.openId, selectedCourse)
                       }
-                      className="border border-[#16243d] bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.08em] text-[#f7f3e8] disabled:opacity-50"
+                      className="border border-[#16243d] bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.08em] text-[#f7f3e8] disabled:opacity-50"
                     >
                       {activeGrantFor(user.openId, selectedCourse)
                         ? "Granted"
@@ -774,7 +774,7 @@ export function AdminCourseAccessAudit() {
           )}
           {grantAudits.length > 0 && (
             <div className="mt-5 border-t border-[#16243d]/10 pt-4">
-              <p className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+              <p className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
                 Recent grant audit
               </p>
               <div className="mt-3 space-y-2">
@@ -808,7 +808,7 @@ export function AdminCourseAccessAudit() {
       {query.data?.conversionByCourse &&
         query.data.conversionByCourse.length > 0 && (
           <div className="mt-5 border border-[#16243d]/10 bg-[#fffaf0] p-4">
-            <p className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
+            <p className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
               Conversion by course
             </p>
             <div className="mt-3 space-y-3">
@@ -842,7 +842,7 @@ export function AdminCourseAccessAudit() {
         <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[620px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[#16243d]/15 text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+              <tr className="border-b border-[#16243d]/15 text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
                 <th className="px-3 py-3">Course</th>
                 <th className="px-3 py-3">Module</th>
                 <th className="px-3 py-3">Required stage</th>
@@ -872,3 +872,4 @@ export function AdminCourseAccessAudit() {
     </section>
   );
 }
+

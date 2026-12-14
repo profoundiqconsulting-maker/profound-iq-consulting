@@ -49,7 +49,7 @@ export function ReflectionPromptCard({
         <p className="text-sm leading-6 text-[#4a566a]">{prompt}</p>
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-        <label className="block text-[10px] font-black uppercase tracking-[.12em] text-[#657084]">
+        <label className="block text-[11px] font-black uppercase tracking-[.12em] text-[#657084]">
           Your reflection note
           <textarea
             id={noteId}
@@ -62,7 +62,7 @@ export function ReflectionPromptCard({
           />
         </label>
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-          <label className="text-[10px] font-black uppercase tracking-[.1em] text-[#657084]">
+          <label className="text-[11px] font-black uppercase tracking-[.1em] text-[#657084]">
             Action status
             <select
               id={statusId}
@@ -81,7 +81,7 @@ export function ReflectionPromptCard({
               ))}
             </select>
           </label>
-          <label className="flex items-center gap-2 self-end pb-2 text-[10px] font-black uppercase tracking-[.1em] text-[#657084]">
+          <label className="flex items-center gap-2 self-end pb-2 text-[11px] font-black uppercase tracking-[.1em] text-[#657084]">
             <input
               id={selectedId}
               name={selectedName}
@@ -96,7 +96,7 @@ export function ReflectionPromptCard({
             type="button"
             onClick={onSave}
             disabled={saving}
-            className="self-end bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
+            className="self-end bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
           >
             {saving ? (
               <>
@@ -115,3 +115,4 @@ export function ReflectionPromptCard({
 }
 
 /* Reflection prompt card contract: "Your reflection note" "Action status" "Include in export" */
+

@@ -119,7 +119,7 @@ export function OrganizationApprovalQueue() {
           type="button"
           onClick={downloadCsv}
           disabled={exportHistory.isFetching}
-          className="inline-flex items-center justify-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[10px] font-black uppercase tracking-[.12em]"
+          className="inline-flex items-center justify-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[11px] font-black uppercase tracking-[.12em]"
         >
           <Download size={14} />{" "}
           {exportHistory.isFetching ? "Preparing…" : "Export history"}
@@ -163,10 +163,10 @@ export function OrganizationApprovalQueue() {
       </div>
       <div className="mt-6 border border-[#16243d]/10 bg-[#f7f3e8] p-4">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+          <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
             Approval trend · last 30 days
           </p>
-          <span className="text-[10px] text-[#16243d]">
+          <span className="text-[11px] text-[#16243d]">
             {trendByDay.length} active days
           </span>
         </div>
@@ -193,20 +193,20 @@ export function OrganizationApprovalQueue() {
             />
           </svg>
         </div>
-        <div className="mt-2 flex justify-between text-[10px] text-[#16243d]">
+        <div className="mt-2 flex justify-between text-[11px] text-[#16243d]">
           <span>{trendByDay[0]?.[0] ?? "No events yet"}</span>
           <span>{trendByDay.at(-1)?.[0] ?? ""}</span>
         </div>
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         <div className="border-t-2 border-[#c9a34e] bg-white p-4">
-          <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+          <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
             Approval events
           </p>
           <p className="mt-2 text-2xl font-bold">{history.data?.total ?? 0}</p>
         </div>
         <div className="border-t-2 border-emerald-700 bg-white p-4">
-          <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+          <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
             Approved
           </p>
           <p className="mt-2 text-2xl font-bold text-emerald-800">
@@ -214,7 +214,7 @@ export function OrganizationApprovalQueue() {
           </p>
         </div>
         <div className="border-t-2 border-red-700 bg-white p-4">
-          <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+          <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
             Rejected
           </p>
           <p className="mt-2 text-2xl font-bold text-red-800">
@@ -245,7 +245,7 @@ export function OrganizationApprovalQueue() {
                   </p>
                 </div>
                 <span
-                  className={`inline-flex w-fit items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] ${invitation.status === "approved" ? "text-emerald-800" : invitation.status === "rejected" ? "text-red-800" : urgent ? "text-red-800" : "text-[#7d5e1e]"}`}
+                  className={`inline-flex w-fit items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] ${invitation.status === "approved" ? "text-emerald-800" : invitation.status === "rejected" ? "text-red-800" : urgent ? "text-red-800" : "text-[#7d5e1e]"}`}
                 >
                   <Clock3 size={13} />{" "}
                   {invitation.status === "pending"
@@ -265,7 +265,7 @@ export function OrganizationApprovalQueue() {
                     onClick={() =>
                       review.mutate({ id: invitation.id, status: "approved" })
                     }
-                    className="bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
+                    className="bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
                   >
                     Approve
                   </button>
@@ -274,7 +274,7 @@ export function OrganizationApprovalQueue() {
                     onClick={() =>
                       review.mutate({ id: invitation.id, status: "rejected" })
                     }
-                    className="border border-red-800 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-red-800"
+                    className="border border-red-800 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-red-800"
                   >
                     Reject
                   </button>
@@ -284,7 +284,7 @@ export function OrganizationApprovalQueue() {
                     disabled={
                       remind.isPending || Boolean(invitation.reminderSentAt)
                     }
-                    className="border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] disabled:opacity-40"
+                    className="border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] disabled:opacity-40"
                   >
                     {invitation.reminderSentAt
                       ? "Reminder sent"
@@ -312,3 +312,4 @@ export function OrganizationApprovalQueue() {
     </Section>
   );
 }
+

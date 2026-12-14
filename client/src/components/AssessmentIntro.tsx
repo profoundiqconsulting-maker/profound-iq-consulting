@@ -297,7 +297,7 @@ export function AssessmentIntro({
                         className="space-y-2"
                         aria-label={`${localDraftCompletion}% of assessment completed`}
                       >
-                        <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-[.12em] text-[var(--muted-foreground)]">
+                        <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-[.12em] text-[var(--muted-foreground)]">
                           <span>Saved progress</span>
                           <span>{localDraftCompletion}%</span>
                         </div>
@@ -313,7 +313,7 @@ export function AssessmentIntro({
                             style={{ width: `${localDraftCompletion}%` }}
                           />
                         </div>
-                        <p className="text-[10px] text-[var(--muted-foreground)]">
+                        <p className="text-[11px] text-[var(--muted-foreground)]">
                           {localDraftCompletedModules} of {totalPages} modules
                           completed
                         </p>
@@ -321,7 +321,7 @@ export function AssessmentIntro({
 
                       {localDraftCompletion === 100 && (
                         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
-                          <span className="text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
+                          <span className="text-[11px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
                             Assessment completed
                           </span>
                           <Button
@@ -373,7 +373,7 @@ export function AssessmentIntro({
                     className="bg-[var(--muted)]/30 rounded-xl p-5"
                     aria-label="Self Assessment progress"
                   >
-                    <div className="flex items-center justify-between gap-3 text-[10px] font-black uppercase tracking-[.12em] text-[var(--muted-foreground)]">
+                    <div className="flex items-center justify-between gap-3 text-[11px] font-black uppercase tracking-[.12em] text-[var(--muted-foreground)]">
                       <span>Evaluation progress</span>
                       <span>{progress}%</span>
                     </div>
@@ -548,3 +548,4 @@ export function AssessmentIntro({
 }
 
 export default AssessmentIntro;
+

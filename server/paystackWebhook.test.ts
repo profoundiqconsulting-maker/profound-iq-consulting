@@ -9,6 +9,7 @@ const recordAnalyticsEvent = vi.fn();
 const emailAssessmentReportIfNeeded = vi.fn();
 const createCoursePaymentEvent = vi.fn();
 const getCoursePaymentStageByReference = vi.fn();
+const listCoursePaymentStagesByReference = vi.fn().mockResolvedValue([]);
 const markCoursePaymentEventProcessed = vi.fn();
 const updateCoursePaymentStageStatus = vi.fn();
 const getCourseEnrollmentById = vi.fn();
@@ -20,6 +21,7 @@ vi.mock("./db", () => ({
   recordAnalyticsEvent,
   createCoursePaymentEvent,
   getCoursePaymentStageByReference,
+  listCoursePaymentStagesByReference,
   markCoursePaymentEventProcessed,
   updateCoursePaymentStageStatus,
   getCourseEnrollmentById,
@@ -36,6 +38,7 @@ describe("Paystack webhook", () => {
 
   beforeEach(() => {
     process.env.PAYSTACK_SECRET_KEY = secret;
+    listCoursePaymentStagesByReference.mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -45,6 +48,7 @@ describe("Paystack webhook", () => {
     emailAssessmentReportIfNeeded.mockReset();
     createCoursePaymentEvent.mockReset();
     getCoursePaymentStageByReference.mockReset();
+    listCoursePaymentStagesByReference.mockReset();
     markCoursePaymentEventProcessed.mockReset();
     updateCoursePaymentStageStatus.mockReset();
     getCourseEnrollmentById.mockReset();
@@ -75,7 +79,7 @@ describe("Paystack webhook", () => {
     );
   });
 
-  it("unlocks a pending assessment only for a correctly signed KES 399 success", async () => {
+  it("unlocks a pending assessment only for a correctly signed KES 199 success", async () => {
     const reference = "piq-test-reference";
     getAssessmentAttemptByReference.mockResolvedValue({
       id: 7,
@@ -90,7 +94,7 @@ describe("Paystack webhook", () => {
     const port = typeof address === "object" && address ? address.port : 0;
     const body = JSON.stringify({
       event: "charge.success",
-      data: { reference, status: "success", amount: 39900, currency: "KES" },
+      data: { reference, status: "success", amount: 19900, currency: "KES" },
     });
     const signature = crypto
       .createHmac("sha512", secret)
@@ -124,6 +128,15 @@ describe("Paystack webhook", () => {
 
   it("reconciles a correctly signed course stage success event", async () => {
     const reference = "piq-course-stage-reference";
+    listCoursePaymentStagesByReference.mockResolvedValue([
+      {
+        id: 12,
+        enrollmentId: 4,
+        amountKes: 1250,
+        paymentStatus: "pending",
+        paystackReference: reference,
+      },
+    ]);
     getCoursePaymentStageByReference.mockResolvedValue({
       id: 12,
       enrollmentId: 4,
@@ -190,6 +203,15 @@ describe("Paystack webhook", () => {
 
   it("marks a course stage as failed on charge.failed", async () => {
     const reference = "piq-course-failed-reference";
+    listCoursePaymentStagesByReference.mockResolvedValue([
+      {
+        id: 14,
+        enrollmentId: 6,
+        amountKes: 1250,
+        paymentStatus: "pending",
+        paystackReference: reference,
+      },
+    ]);
     getCoursePaymentStageByReference.mockResolvedValue({
       id: 14,
       enrollmentId: 6,
@@ -256,6 +278,15 @@ describe("Paystack webhook", () => {
 
   it("marks a course stage as pending on charge.pending", async () => {
     const reference = "piq-course-pending-reference";
+    listCoursePaymentStagesByReference.mockResolvedValue([
+      {
+        id: 15,
+        enrollmentId: 7,
+        amountKes: 1250,
+        paymentStatus: "pending",
+        paystackReference: reference,
+      },
+    ]);
     getCoursePaymentStageByReference.mockResolvedValue({
       id: 15,
       enrollmentId: 7,

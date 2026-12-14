@@ -1,5 +1,7 @@
 /* Profound IQ Consulting — Executive Observatory Services page: service clarity, audience fit, and implementation-led conversion. */
+import { useMemo, useState } from "react";
 import {
+  ArrowRight,
   ArrowUpRight,
   BrainCircuit,
   GraduationCap,
@@ -13,6 +15,9 @@ import { PublicPageShell } from "@/components/PublicPageShell";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { TrustBar } from "@/components/TrustBar";
 import { CTABand } from "@/components/CTABand";
+import { cn } from "@/lib/utils";
+
+type ServiceGroup = "For schools" | "For individuals" | "For organisations";
 
 type Service = {
   title: string;
@@ -20,8 +25,21 @@ type Service = {
   body: string;
   icon: LucideIcon;
   audience: string;
+  group: ServiceGroup;
+  accessNote: string;
+  ctaLabel: string;
   href: string;
 };
+
+const SERVICE_GROUPS: Array<"All services" | ServiceGroup> = [
+  "All services",
+  "For schools",
+  "For individuals",
+  "For organisations",
+];
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5e14] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f3e8]";
 
 const services: Service[] = [
   {
@@ -30,6 +48,9 @@ const services: Service[] = [
     body: "Help schools strengthen teaching, leadership, learner experience, and the systems that make improvement sustainable.",
     icon: School,
     audience: "School owners, directors, and principals",
+    group: "For schools",
+    accessNote: "Programme engagement — scoped with you",
+    ctaLabel: "See school solutions",
     href: "/school-solutions",
   },
   {
@@ -38,6 +59,9 @@ const services: Service[] = [
     body: "Connect curriculum intent to classroom practice through thoughtful planning, alignment, review, and professional support.",
     icon: GraduationCap,
     audience: "International schools and education institutions",
+    group: "For schools",
+    accessNote: "Consulting engagement — scoped with you",
+    ctaLabel: "Discuss your context",
     href: "/contact",
   },
   {
@@ -46,6 +70,9 @@ const services: Service[] = [
     body: "Equip educators with practical approaches, reflective tools, and modern learning experiences that translate into daily practice.",
     icon: UsersRound,
     audience: "Teachers, academic teams, and school leaders",
+    group: "For schools",
+    accessNote: "Professional courses — staged payments available",
+    ctaLabel: "Browse professional courses",
     href: "/courses",
   },
   {
@@ -54,6 +81,9 @@ const services: Service[] = [
     body: "Use structured self-knowledge, career interests, and fit insights to support clearer decisions for learners and professionals.",
     icon: BrainCircuit,
     audience: "Students, professionals, and career practitioners",
+    group: "For individuals",
+    accessNote: "Assessments from KES 199",
+    ctaLabel: "Explore assessments",
     href: "/psychometrics",
   },
   {
@@ -62,6 +92,9 @@ const services: Service[] = [
     body: "Build the strategic, relational, and decision-making capabilities leaders need to move people and institutions forward.",
     icon: UsersRound,
     audience: "Current and emerging education leaders",
+    group: "For schools",
+    accessNote: "Professional courses — staged payments available",
+    ctaLabel: "Browse leadership courses",
     href: "/courses",
   },
   {
@@ -70,6 +103,9 @@ const services: Service[] = [
     body: "Explore responsible digital learning and AI-enabled approaches that improve access, efficiency, and the learner experience.",
     icon: Laptop,
     audience: "Organizations planning modern learning systems",
+    group: "For organisations",
+    accessNote: "Consulting engagement — scoped with you",
+    ctaLabel: "Discuss your project",
     href: "/contact",
   },
 ];
@@ -113,6 +149,16 @@ const faqs = [
 ];
 
 export default function Services() {
+  const [selectedGroup, setSelectedGroup] =
+    useState<(typeof SERVICE_GROUPS)[number]>("All services");
+  const filteredServices = useMemo(
+    () =>
+      selectedGroup === "All services"
+        ? services
+        : services.filter(service => service.group === selectedGroup),
+    [selectedGroup]
+  );
+
   return (
     <PublicPageShell
       eyebrow="02 / Consulting services"
@@ -139,20 +185,64 @@ export default function Services() {
               and a practical change to be made.
             </p>
           </div>
-          <div className="mt-12 grid gap-5 lg:grid-cols-2 sm:mt-16">
-            {services.map(
-              ({ title, tag, body, icon: Icon, audience, href }, index) => (
+          <div
+            role="group"
+            aria-label="Filter services by audience"
+            className="mt-10 flex flex-wrap items-center gap-2.5"
+          >
+            {SERVICE_GROUPS.map(group => {
+              const active = selectedGroup === group;
+              const count =
+                group === "All services"
+                  ? services.length
+                  : services.filter(service => service.group === group)
+                      .length;
+              return (
+                <button
+                  key={group}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedGroup(group)}
+                  className={cn(
+                    "inline-flex min-h-11 items-center gap-2 border px-4 text-[11px] font-black uppercase tracking-[.12em] transition-colors",
+                    active
+                      ? "border-[#16243d] bg-[#16243d] text-[#f7f3e8]"
+                      : "border-[#16243d]/25 bg-white/70 text-[#16243d] hover:border-[#c9a34e]",
+                    focusRing
+                  )}
+                >
+                  {group}
+                  <span
+                    aria-hidden="true"
+                    className={active ? "text-[#f0d48a]" : "text-[#8b5e14]"}
+                  >
+                    {count}
+                  </span>
+                  <span className="sr-only">({count} services)</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-4 text-sm text-[#657084]" role="status">
+            {filteredServices.length} of {services.length} services shown
+          </p>
+          <div className="mt-8 grid gap-5 md:grid-cols-2 sm:mt-10 xl:grid-cols-3">
+            {filteredServices.map(
+              (
+                { title, tag, body, icon: Icon, audience, accessNote, ctaLabel, href },
+                index
+              ) => (
                 <ScrollReveal key={title} delay={index * 70}>
-                  <article className="public-card-link group border border-[#16243d]/10 bg-white/60 p-8 transition-all duration-200 hover:border-[#c9a34e] hover:bg-white hover:shadow-lg sm:p-9">
+                  <article className="public-card-link group flex h-full flex-col border border-[#16243d]/10 bg-white/60 p-8 transition-all duration-200 hover:border-[#c9a34e] hover:bg-white hover:shadow-lg">
                     <div className="flex items-start justify-between gap-4">
                       <div className="inline-flex h-14 w-14 items-center justify-center rounded-sm bg-[#16243d] text-[#c9a34e]">
-                        <Icon size={24} />
+                        <Icon size={24} aria-hidden="true" />
                       </div>
-                      <span className="text-[10px] font-black tracking-[.16em] text-[#7d5e1e]">
+                      <span className="text-[11px] font-black tracking-[.16em] text-[#7d5e1e]">
                         0{index + 1}
                       </span>
                     </div>
-                    <p className="mt-8 text-[10px] font-black uppercase tracking-[.14em] text-[#7d5e1e]">
+                    <p className="mt-8 text-[11px] font-black uppercase tracking-[.14em] text-[#7d5e1e]">
                       {tag}
                     </p>
                     <h3 className="mt-4 max-w-lg text-2xl font-semibold leading-tight">
@@ -161,15 +251,22 @@ export default function Services() {
                     <p className="mt-5 max-w-xl text-sm leading-7 text-[#657084]">
                       {body}
                     </p>
-                    <div className="mt-8 flex flex-col gap-5 border-t border-[#16243d]/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="mb-8 mt-5 text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                      {accessNote}
+                    </p>
+                    <div className="mt-auto flex flex-col gap-5 border-t border-[#16243d]/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
                       <span className="text-xs text-[#657084]">
                         For {audience}
                       </span>
                       <Link
                         href={href}
-                        className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.14em] text-[#16243d] transition-colors group-hover:text-[#7d5e1e]"
+                        aria-label={`${ctaLabel}: ${title}`}
+                        className={cn(
+                          "inline-flex min-h-11 items-center gap-2 text-[11px] font-black uppercase tracking-[.14em] text-[#16243d] transition-colors group-hover:text-[#7d5e1e]",
+                          focusRing
+                        )}
                       >
-                        Learn more <ArrowUpRight size={14} />
+                        {ctaLabel} <ArrowUpRight size={14} aria-hidden="true" />
                       </Link>
                     </div>
                   </article>
@@ -177,6 +274,19 @@ export default function Services() {
               )
             )}
           </div>
+          <p className="mt-10 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-6 text-[#4a566a]">
+            Not sure which service fits?
+            <Link
+              href="/assessment"
+              className={cn(
+                "inline-flex min-h-11 items-center gap-1.5 font-bold text-[#8b5e14] underline decoration-[#c9a34e] decoration-2 underline-offset-4 hover:text-[#16243d]",
+                focusRing
+              )}
+            >
+              Take the short Self Assessment <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+            to find a starting point.
+          </p>
         </div>
       </section>
       <section className="section-py bg-[#172844] text-[#f7f3e8]">
@@ -222,8 +332,13 @@ export default function Services() {
           </div>
           <div className="divide-y divide-[#16243d]/10 border-y border-[#16243d]/10">
             {faqs.map(([question, answer]) => (
-              <details key={question} className="group cursor-pointer py-6">
-                <summary className="flex list-none items-start justify-between gap-5 text-base font-semibold text-[#16243d] transition-colors hover:text-[#7d5e1e]">
+              <details key={question} className="group py-6">
+                <summary
+                  className={cn(
+                    "flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 text-base font-semibold text-[#16243d] transition-colors hover:text-[#7d5e1e]",
+                    focusRing
+                  )}
+                >
                   {question}
                   <span className="mt-0.5 shrink-0 text-2xl font-normal text-[#7d5e1e] transition-transform group-open:rotate-45">
                     +
@@ -247,7 +362,7 @@ export default function Services() {
           </div>
           <Link
             href="/contact"
-            className="inline-flex shrink-0 items-center justify-center gap-3 bg-[#c9a34e] px-6 py-4 text-[10px] font-black uppercase tracking-[.14em] text-[#101d35] transition-all hover:shadow-lg hover:bg-[#d4b563]"
+            className="inline-flex shrink-0 items-center justify-center gap-3 bg-[#c9a34e] px-6 py-4 text-[11px] font-black uppercase tracking-[.14em] text-[#101d35] transition-all hover:shadow-lg hover:bg-[#d4b563]"
           >
             Book a conversation <ArrowUpRight size={15} />
           </Link>
@@ -264,3 +379,4 @@ export default function Services() {
     </PublicPageShell>
   );
 }
+

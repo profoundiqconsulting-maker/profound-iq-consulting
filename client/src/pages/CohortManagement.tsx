@@ -180,7 +180,7 @@ function CohortManagementInner() {
                     cohort: cohort.trim() || null,
                   })
                 }
-                className="h-10 w-full sm:w-auto bg-[#16243d] text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:opacity-40"
+                className="h-10 w-full sm:w-auto bg-[#16243d] text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:opacity-40"
               >
                 {assign.isPending
                   ? "Assigning…"
@@ -188,7 +188,7 @@ function CohortManagementInner() {
               </Button>
               <Badge
                 variant="secondary"
-                className="text-[10px] font-black uppercase tracking-[.1em]"
+                className="text-[11px] font-black uppercase tracking-[.1em]"
               >
                 {selected.length} selected
               </Badge>
@@ -230,7 +230,7 @@ function CohortManagementInner() {
                           {user.cohort ? (
                             <Badge
                               variant="secondary"
-                              className="text-[10px] font-black uppercase tracking-[.08em]"
+                              className="text-[11px] font-black uppercase tracking-[.08em]"
                             >
                               {user.cohort}
                             </Badge>
@@ -265,7 +265,7 @@ function CohortManagementInner() {
                   size="sm"
                   disabled={page <= 1}
                   onClick={() => setPage(value => value - 1)}
-                  className="h-8 gap-1 border-[#e2e8f0] px-3 text-[10px] font-black uppercase tracking-[.08em] disabled:opacity-40"
+                  className="h-8 gap-1 border-[#e2e8f0] px-3 text-[11px] font-black uppercase tracking-[.08em] disabled:opacity-40"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" /> Previous
                 </Button>
@@ -274,7 +274,7 @@ function CohortManagementInner() {
                   size="sm"
                   disabled={page >= (users.data?.totalPages ?? 1)}
                   onClick={() => setPage(value => value + 1)}
-                  className="h-8 gap-1 border-[#e2e8f0] px-3 text-[10px] font-black uppercase tracking-[.08em] disabled:opacity-40"
+                  className="h-8 gap-1 border-[#e2e8f0] px-3 text-[11px] font-black uppercase tracking-[.08em] disabled:opacity-40"
                 >
                   Next <ChevronRight className="h-3.5 w-3.5" />
                 </Button>
@@ -344,7 +344,7 @@ function CohortManagementInner() {
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 w-full justify-start gap-2 border-[#e2e8f0] text-[10px] font-black uppercase tracking-[.08em]"
+                className="h-9 w-full justify-start gap-2 border-[#e2e8f0] text-[11px] font-black uppercase tracking-[.08em]"
               >
                 <Download className="h-4 w-4" />
                 Export current view
@@ -352,7 +352,7 @@ function CohortManagementInner() {
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 w-full justify-start gap-2 border-[#e2e8f0] text-[10px] font-black uppercase tracking-[.08em]"
+                className="h-9 w-full justify-start gap-2 border-[#e2e8f0] text-[11px] font-black uppercase tracking-[.08em]"
               >
                 <Upload className="h-4 w-4" />
                 Import cohorts
@@ -374,3 +374,4 @@ export default function CohortManagement() {
 }
 
 export { CohortManagement };
+

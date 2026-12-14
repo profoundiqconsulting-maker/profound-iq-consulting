@@ -73,12 +73,6 @@ export function CourseEnrollmentForm({
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [accountPassword, setAccountPassword] = useState("");
   const [accountPasswordConfirm, setAccountPasswordConfirm] = useState("");
-  const [credentials, setCredentials] = useState<Array<{
-    title: string;
-    issuer: string;
-    date: string;
-    id: string;
-  }>>([{ title: "", issuer: "", date: "", id: "" }]);
 
   const applicationQuery = trpc.course.enrollmentApplication.useQuery(
     { courseSlug },
@@ -183,7 +177,6 @@ export function CourseEnrollmentForm({
       phone: isEmpty(current.phone) ? app.phone : current.phone,
       altPhone: isEmpty(current.altPhone) ? app.altPhone : current.altPhone,
       city: isEmpty(current.city) ? app.city : current.city,
-      address: isEmpty(current.address) ? app.address : current.address,
       country: isEmpty(current.country) ? app.country : current.country,
       postal: isEmpty(current.postal) ? app.postal : current.postal,
       qualification: isEmpty(current.qualification)
@@ -201,25 +194,8 @@ export function CourseEnrollmentForm({
       signature: isEmpty(current.signature) ? app.signature : current.signature,
       signDate: isEmpty(current.signDate) ? app.signDate : current.signDate,
     }));
-    if (
-      app.credentials &&
-      app.credentials.length > 0 &&
-      currentFormIsEmptyCredentials()
-    ) {
-      setCredentials(app.credentials);
-    }
     seededFromSaved.current = true;
   }, [savedApplication]);
-
-  function currentFormIsEmptyCredentials(): boolean {
-    return (
-      credentials.length === 1 &&
-      !credentials[0].title &&
-      !credentials[0].issuer &&
-      !credentials[0].date &&
-      !credentials[0].id
-    );
-  }
 
   const register = trpc.auth.register.useMutation();
   const enroll = trpc.course.enroll.useMutation();
@@ -244,17 +220,6 @@ export function CourseEnrollmentForm({
     []
   );
 
-  const addCredential = () => {
-    setCredentials([
-      ...credentials,
-      { title: "", issuer: "", date: "", id: "" },
-    ]);
-  };
-  const removeCredential = (index: number) => {
-    if (credentials.length === 1) return;
-    setCredentials(credentials.filter((_, i) => i !== index));
-  };
-
   const validate = useCallback((): boolean => {
     const errors: Record<string, string> = {};
     const req = (key: string, value: string, msg: string) => {
@@ -264,7 +229,6 @@ export function CourseEnrollmentForm({
     req("dob", form.dob, "Date of birth is required.");
     if (form.dob && form.dob > today) errors.dob = "Date of birth must be in the past.";
     req("nationality", form.nationality, "Nationality is required.");
-    req("idNumber", form.idNumber, "ID / Passport number is required.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errors.email = "Enter a valid email address.";
     if (!/^\+?[0-9 ()-]{7,20}$/.test(form.phone)) errors.phone = "Enter a valid phone number.";
     if (form.altPhone && !/^\+?[0-9 ()-]{7,20}$/.test(form.altPhone))
@@ -275,16 +239,12 @@ export function CourseEnrollmentForm({
     )
       errors.ecEmail = "Enter a valid email address.";
     req("city", form.city, "City is required.");
-    req("address", form.address, "Address is required.");
     req("country", form.country, "Country is required.");
     req("qualification", form.qualification, "Select your highest qualification.");
     req("fieldOfStudy", form.fieldOfStudy, "Field of study is required.");
     req("institution", form.institution, "Institution is required.");
     if (!/^(19|20)\d{2}$/.test(form.gradYear) || +form.gradYear > currentYear) {
       errors.gradYear = "Enter a valid graduation year.";
-    }
-    if (credentials.some(c => !c.title || !c.issuer || !c.date)) {
-      errors.credentials = "Complete at least one prior coursework/certification row.";
     }
     req("ecName", form.ecName, "Emergency contact name is required.");
     req("ecRelation", form.ecRelation, "Relationship is required.");
@@ -306,7 +266,6 @@ export function CourseEnrollmentForm({
     return Object.keys(errors).length === 0;
   }, [
     form,
-    credentials,
     today,
     currentYear,
     isAuthenticated,
@@ -319,12 +278,11 @@ export function CourseEnrollmentForm({
     if (!validate()) return;
     const applicationResult = courseEnrollmentApplicationSchema.safeParse({
       ...form,
-      credentials,
     });
     if (!applicationResult.success) {
       const applicationErrors = Object.fromEntries(
         applicationResult.error.issues.map(issue => [
-          issue.path[0] === "credentials" ? "credentials" : String(issue.path[0]),
+          String(issue.path[0]),
           issue.message,
         ])
       );
@@ -423,7 +381,7 @@ export function CourseEnrollmentForm({
                       your dashboard profile.
                     </p>
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)]">
                         Password
                         <input
                           type="password"
@@ -436,7 +394,7 @@ export function CourseEnrollmentForm({
                           required
                         />
                       </label>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)]">
                         Confirm password
                         <input
                           type="password"
@@ -506,7 +464,7 @@ export function CourseEnrollmentForm({
                   </legend>
                   <div className="grid gap-3 sm:grid-cols-2 mt-3">
                   <div className="sm:col-span-2">
-                    <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                    <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                       Full name <span className="text-[#c0392b]">*</span>
                     </label>
                     <input
@@ -516,11 +474,11 @@ export function CourseEnrollmentForm({
                       required
                     />
                     {formErrors.fullName && (
-                      <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.fullName}</p>
+                      <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.fullName}</p>
                     )}
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                    <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                       Preferred name
                     </label>
                       <input
@@ -530,7 +488,7 @@ export function CourseEnrollmentForm({
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Date of birth <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -542,11 +500,11 @@ export function CourseEnrollmentForm({
                         required
                       />
                       {formErrors.dob && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.dob}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.dob}</p>
                       )}
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Nationality <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -556,21 +514,20 @@ export function CourseEnrollmentForm({
                         required
                       />
                       {formErrors.nationality && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.nationality}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.nationality}</p>
                       )}
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
-                        ID / Passport number <span className="text-[#c0392b]">*</span>
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                        ID / Passport number
                       </label>
                       <input
                         value={form.idNumber}
                         onChange={e => setField("idNumber", e.target.value)}
                         className="w-full px-3 py-2.5 rounded border border-[#2d3a4f] bg-[#05080d] text-[var(--fg)] focus:border-[var(--brand)] outline-none"
-                        required
                       />
                       {formErrors.idNumber && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.idNumber}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.idNumber}</p>
                       )}
                     </div>
                   </div>
@@ -583,7 +540,7 @@ export function CourseEnrollmentForm({
                   </legend>
                   <div className="grid gap-3 sm:grid-cols-2 mt-3">
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Email address <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -598,11 +555,11 @@ export function CourseEnrollmentForm({
                         required
                       />
                       {formErrors.email && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.email}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.email}</p>
                       )}
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Primary phone <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -613,11 +570,11 @@ export function CourseEnrollmentForm({
                         required
                       />
                       {formErrors.phone && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.phone}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.phone}</p>
                       )}
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Alternate phone
                       </label>
                       <input
@@ -627,11 +584,11 @@ export function CourseEnrollmentForm({
                         className="w-full px-3 py-2.5 rounded border border-[#2d3a4f] bg-[#05080d] text-[var(--fg)] focus:border-[var(--brand)] outline-none"
                       />
                       {formErrors.altPhone && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.altPhone}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.altPhone}</p>
                       )}
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         City <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -641,26 +598,11 @@ export function CourseEnrollmentForm({
                         required
                       />
                       {formErrors.city && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.city}</p>
-                      )}
-                    </div>
-                    <div className="sm:col-span-2">
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
-                        Postal address <span className="text-[#c0392b]">*</span>
-                      </label>
-                      <textarea
-                        value={form.address}
-                        onChange={e => setField("address", e.target.value)}
-                        rows={2}
-                        className="w-full px-3 py-2.5 rounded border border-[#2d3a4f] bg-[#05080d] text-[var(--fg)] focus:border-[var(--brand)] outline-none"
-                        required
-                      />
-                      {formErrors.address && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.address}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.city}</p>
                       )}
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Country <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -670,11 +612,11 @@ export function CourseEnrollmentForm({
                         required
                       />
                       {formErrors.country && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.country}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.country}</p>
                       )}
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Postal code
                       </label>
                       <input
@@ -693,7 +635,7 @@ export function CourseEnrollmentForm({
                   </legend>
                   <div className="grid gap-3 sm:grid-cols-2 mt-3">
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Highest qualification <span className="text-[#c0392b]">*</span>
                       </label>
                       <select
@@ -711,11 +653,11 @@ export function CourseEnrollmentForm({
                         <option>Other</option>
                       </select>
                       {formErrors.qualification && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.qualification}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.qualification}</p>
                       )}
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Field of study <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -725,11 +667,11 @@ export function CourseEnrollmentForm({
                         required
                       />
                       {formErrors.fieldOfStudy && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.fieldOfStudy}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.fieldOfStudy}</p>
                       )}
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Institution <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -739,11 +681,11 @@ export function CourseEnrollmentForm({
                         required
                       />
                       {formErrors.institution && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.institution}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.institution}</p>
                       )}
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Graduation year <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -756,110 +698,9 @@ export function CourseEnrollmentForm({
                         required
                       />
                       {formErrors.gradYear && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.gradYear}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.gradYear}</p>
                       )}
                     </div>
-                  </div>
-                </fieldset>
-
-                {/* Section 4: Prior Coursework / Certifications */}
-                <fieldset className="border border-white/10 rounded-lg p-4 bg-[#131c2e]/50">
-                  <legend className="text-xs font-black uppercase tracking-[.12em] text-[var(--brand)]">
-                    4 · Prior Coursework or Certifications
-                  </legend>
-                  <p className="text-[10px] leading-5 text-[var(--fg-muted)] mb-3">
-                    List credentials used to verify prerequisites. At least one row is required.
-                  </p>
-                  <div className="space-y-2 mt-2">
-                    {credentials.map((cred, i) => (
-                      <div
-                        key={i}
-                        className="border border-[#2d3a4f] rounded p-3 bg-[#0a0e16]"
-                      >
-                        <div className="grid gap-2 sm:grid-cols-4 mb-2">
-                          <div>
-                            <label className="text-[9px] font-bold uppercase tracking-[.08em] text-[var(--fg-muted)] block mb-1">
-                              Title <span className="text-[#c0392b]">*</span>
-                            </label>
-                            <input
-                              value={cred.title}
-                              onChange={e => {
-                                const next = [...credentials];
-                                next[i].title = e.target.value;
-                                setCredentials(next);
-                              }}
-                              className="w-full px-2 py-2 rounded border border-[#2d3a4f] bg-[#05080d] text-[var(--fg)] text-xs focus:border-[var(--brand)] outline-none"
-                              required
-                            />
-                          </div>
-                          <div>
-                            <label className="text-[9px] font-bold uppercase tracking-[.08em] text-[var(--fg-muted)] block mb-1">
-                              Issuing institution <span className="text-[#c0392b]">*</span>
-                            </label>
-                            <input
-                              value={cred.issuer}
-                              onChange={e => {
-                                const next = [...credentials];
-                                next[i].issuer = e.target.value;
-                                setCredentials(next);
-                              }}
-                              className="w-full px-2 py-2 rounded border border-[#2d3a4f] bg-[#05080d] text-[var(--fg)] text-xs focus:border-[var(--brand)] outline-none"
-                              required
-                            />
-                          </div>
-                          <div>
-                            <label className="text-[9px] font-bold uppercase tracking-[.08em] text-[var(--fg-muted)] block mb-1">
-                              Completion date <span className="text-[#c0392b]">*</span>
-                            </label>
-                            <input
-                              type="date"
-                              max={today}
-                              value={cred.date}
-                              onChange={e => {
-                                const next = [...credentials];
-                                next[i].date = e.target.value;
-                                setCredentials(next);
-                              }}
-                              className="w-full px-2 py-2 rounded border border-[#2d3a4f] bg-[#05080d] text-[var(--fg)] text-xs focus:border-[var(--brand)] outline-none"
-                              required
-                            />
-                          </div>
-                          <div>
-                            <label className="text-[9px] font-bold uppercase tracking-[.08em] text-[var(--fg-muted)] block mb-1">
-                              Credential ID
-                            </label>
-                            <input
-                              value={cred.id}
-                              onChange={e => {
-                                const next = [...credentials];
-                                next[i].id = e.target.value;
-                                setCredentials(next);
-                              }}
-                              className="w-full px-2 py-2 rounded border border-[#2d3a4f] bg-[#05080d] text-[var(--fg)] text-xs focus:border-[var(--brand)] outline-none"
-                            />
-                          </div>
-                        </div>
-                        {formErrors.credentials && i === 0 && (
-                          <p className="text-[10px] text-[#c0392b]">{formErrors.credentials}</p>
-                        )}
-                      </div>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={addCredential}
-                      className="text-[10px] font-bold text-[var(--brand)] hover:text-[var(--fg)] flex items-center gap-1 mt-1"
-                    >
-                      <span>+</span> Add another credential
-                    </button>
-                    {credentials.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeCredential(credentials.length - 1)}
-                        className="text-[10px] font-bold text-[#c0392b] hover:text-[var(--fg)] flex items-center gap-1 mt-1"
-                      >
-                        <span>–</span> Remove last credential
-                      </button>
-                    )}
                   </div>
                 </fieldset>
 
@@ -870,7 +711,7 @@ export function CourseEnrollmentForm({
                   </legend>
                   <div className="grid gap-3 sm:grid-cols-2 mt-3">
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Full name <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -880,11 +721,11 @@ export function CourseEnrollmentForm({
                         required
                       />
                       {formErrors.ecName && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.ecName}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.ecName}</p>
                       )}
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Relationship <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -894,11 +735,11 @@ export function CourseEnrollmentForm({
                         required
                       />
                       {formErrors.ecRelation && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.ecRelation}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.ecRelation}</p>
                       )}
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Phone <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -909,11 +750,11 @@ export function CourseEnrollmentForm({
                         required
                       />
                       {formErrors.ecPhone && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.ecPhone}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.ecPhone}</p>
                       )}
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Email
                       </label>
                       <input
@@ -923,7 +764,7 @@ export function CourseEnrollmentForm({
                         className="w-full px-3 py-2.5 rounded border border-[#2d3a4f] bg-[#05080d] text-[var(--fg)] focus:border-[var(--brand)] outline-none"
                       />
                       {formErrors.ecEmail && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.ecEmail}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.ecEmail}</p>
                       )}
                     </div>
                   </div>
@@ -950,11 +791,11 @@ export function CourseEnrollmentForm({
                     </label>
                   </div>
                   {formErrors.declaration && (
-                    <p className="text-[10px] text-[#c0392b] mb-3">{formErrors.declaration}</p>
+                    <p className="text-[11px] text-[#c0392b] mb-3">{formErrors.declaration}</p>
                   )}
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Signature (type full legal name) <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -964,14 +805,14 @@ export function CourseEnrollmentForm({
                         required
                       />
                       {formErrors.signature && (
-                        <p className="text-[10px] text-[#c0392b] mt-1">{formErrors.signature}</p>
+                        <p className="text-[11px] text-[#c0392b] mt-1">{formErrors.signature}</p>
                       )}
-                      <p className="text-[10px] text-[#5d6b84] mt-1">
+                      <p className="text-[11px] text-[#5d6b84] mt-1">
                         Typing your name constitutes an electronic signature.
                       </p>
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--fg-muted)] block mb-1">
                         Date <span className="text-[#c0392b]">*</span>
                       </label>
                       <input
@@ -1123,3 +964,4 @@ export function CourseEnrollmentForm({
     </>
   );
 }
+

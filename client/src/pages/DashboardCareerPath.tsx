@@ -94,7 +94,7 @@ export default function DashboardCareerPath() {
                         {primary?.label ?? `CareerPath report #${attempt.id}`}
                       </h3>
                       <span
-                        className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[.1em] ${
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[.1em] ${
                           attempt.paymentStatus === "paid"
                             ? "bg-emerald-100 text-emerald-700"
                             : "border border-border text-muted-foreground"
@@ -141,7 +141,7 @@ export default function DashboardCareerPath() {
                             // handled by mutation onError
                           }
                         }}
-                        className="text-[10px] font-black uppercase tracking-[.08em]"
+                        className="text-[11px] font-black uppercase tracking-[.08em]"
                       >
                         <Download size={13} className="mr-1.5" />
                         PDF
@@ -165,3 +165,4 @@ export default function DashboardCareerPath() {
     </DashboardLayout>
   );
 }
+

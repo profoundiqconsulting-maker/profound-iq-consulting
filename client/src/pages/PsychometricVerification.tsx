@@ -77,7 +77,7 @@ export default function PsychometricVerification() {
               </div>
               <div className="mt-7 grid gap-4 border-t border-[#16243d]/10 pt-6 text-sm">
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                  <span className="block text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                     Report number
                   </span>
                   <strong className="text-[#16243d]">
@@ -85,7 +85,7 @@ export default function PsychometricVerification() {
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                  <span className="block text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                     Respondent
                   </span>
                   <strong className="text-[#16243d]">
@@ -93,7 +93,7 @@ export default function PsychometricVerification() {
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                  <span className="block text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                     Profile
                   </span>
                   <strong className="text-[#16243d]">
@@ -101,7 +101,7 @@ export default function PsychometricVerification() {
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                  <span className="block text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                     Overall signal
                   </span>
                   <strong className="text-[#16243d]">
@@ -109,7 +109,7 @@ export default function PsychometricVerification() {
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-[.12em] text-[#16243d]">
+                  <span className="block text-[11px] font-black uppercase tracking-[.12em] text-[#16243d]">
                     Issued
                   </span>
                   <strong className="text-[#16243d]">
@@ -155,3 +155,4 @@ export default function PsychometricVerification() {
     </main>
   );
 }
+

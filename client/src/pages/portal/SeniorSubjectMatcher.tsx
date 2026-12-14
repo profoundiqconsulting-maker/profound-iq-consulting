@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { SeniorHomeButton } from "@/components/portal/SeniorHomeButton";
+import { SeniorMilestoneStepper } from "@/components/SeniorMilestoneStepper";
 
 const SUBJECT_GROUPS: { group: string; subjects: string[] }[] = [
   { group: "Group I — Languages & Maths (Core)", subjects: ["English", "Kiswahili", "Mathematics A", "Mathematics B"] },
@@ -238,6 +239,7 @@ export default function SeniorSubjectMatcher() {
         <div className="mb-4">
           <SeniorHomeButton />
         </div>
+        <div className="-mx-4 sm:-mx-6 mb-6"><SeniorMilestoneStepper /></div>
         <h1 className="text-3xl font-bold text-[#16243d]">📚 Subject Matcher — KUCCPS Clusters 1–18</h1>
         <p className="mt-2 text-[#4a566a]">
           Select your KCSE subjects to see which KUCCPS degree clusters you qualify for. Subjects are grouped per KCSE subject groups; requirements distinguish individual subjects vs group-based options.
@@ -352,3 +354,4 @@ export default function SeniorSubjectMatcher() {
     </div>
   );
 }
+

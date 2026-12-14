@@ -1,4 +1,4 @@
-﻿import { useAuth } from "@/_core/hooks/useAuth";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,7 +40,7 @@ export function DashboardHero({
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="min-w-0">
           <div className="flex items-center gap-3 mb-2">
-            <p className="text-[10px] font-black uppercase tracking-[.14em] text-[var(--fg-muted)]">
+            <p className="text-[11px] font-black uppercase tracking-[.14em] text-[var(--fg-muted)]">
               {eyebrow}
             </p>
             {badge && (
@@ -82,7 +82,7 @@ export function DashboardHero({
               key={index}
               className="border border-border bg-[var(--bg-card)] p-4 transition-all duration-200 hover:shadow-md"
             >
-              <p className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+              <p className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
                 {stat.label}
               </p>
               <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--fg)]">
@@ -103,3 +103,4 @@ export function DashboardHero({
     </div>
   );
 }
+

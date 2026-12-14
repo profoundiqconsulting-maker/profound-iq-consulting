@@ -56,7 +56,7 @@ export function FilterPanel({
               variant="ghost"
               size="sm"
               onClick={onClear}
-              className="h-9 gap-1 text-[10px] font-black uppercase tracking-[.08em] text-red-700 hover:text-red-800"
+              className="h-9 gap-1 text-[11px] font-black uppercase tracking-[.08em] text-red-700 hover:text-red-800"
             >
               <X size={13} /> Clear
             </Button>
@@ -75,7 +75,7 @@ export function FilterPanel({
         aria-expanded={isOpen}
       >
         <div className="flex items-center gap-3">
-          <span className="text-[10px] font-black uppercase tracking-[.12em] text-[#657084]">
+          <span className="text-[11px] font-black uppercase tracking-[.12em] text-[#657084]">
             Filters
           </span>
           {hasActiveFilters && (
@@ -93,7 +93,7 @@ export function FilterPanel({
                 e.stopPropagation();
                 onClear();
               }}
-              className="h-7 gap-1 text-[10px] font-black uppercase tracking-[.08em] text-red-700 hover:text-red-800"
+              className="h-7 gap-1 text-[11px] font-black uppercase tracking-[.08em] text-red-700 hover:text-red-800"
             >
               <X size={12} /> Clear
             </Button>
@@ -136,7 +136,7 @@ function FilterField({
   if (filter.type === "select" && filter.options) {
     return (
       <div className="flex flex-col gap-2">
-        <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#657084]">
+        <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#657084]">
           {filter.label}
         </label>
         <Select value={value} onValueChange={onChange}>
@@ -158,7 +158,7 @@ function FilterField({
   if (filter.type === "date") {
     return (
       <div className="flex flex-col gap-2">
-        <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#657084]">
+        <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#657084]">
           {filter.label}
         </label>
         <input
@@ -173,7 +173,7 @@ function FilterField({
 
   return (
     <div className="flex flex-col gap-2">
-      <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#657084]">
+      <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#657084]">
         {filter.label}
       </label>
       <Input
@@ -186,3 +186,4 @@ function FilterField({
     </div>
   );
 }
+

@@ -47,3 +47,4 @@ export function PrimaryNav({ onSectionOpen, isOpen }: PrimaryNavProps) {
     </nav>
   );
 }
+

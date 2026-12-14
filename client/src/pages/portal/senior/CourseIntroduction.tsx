@@ -205,11 +205,11 @@ export default function CourseIntroduction() {
         {/* Course Hero */}
         <div className="mb-12">
           <div className="flex items-center gap-3 mb-4">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#c9a34e]/40 bg-[#fffaf0] text-[10px] font-black uppercase tracking-[.1em] text-[#c9a34e]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#c9a34e]/40 bg-[#fffaf0] text-[11px] font-black uppercase tracking-[.1em] text-[#c9a34e]">
               <Award className="h-3 w-3" /> Certificate Programme
             </span>
             {course.skillLevel && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#16243d]/20 bg-[#f7f3e8]/50 text-[10px] font-black uppercase tracking-[.1em] text-[#4a566a]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#16243d]/20 bg-[#f7f3e8]/50 text-[11px] font-black uppercase tracking-[.1em] text-[#4a566a]">
                 {course.skillLevel}
               </span>
             )}
@@ -294,11 +294,11 @@ export default function CourseIntroduction() {
                       <h3 className="font-bold text-lg text-[#16243d] mb-1">{module.title}</h3>
                       <p className="text-sm text-[#4a566a] mb-3">{module.promise}</p>
                       <div className="flex flex-wrap gap-2">
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-[#16243d]/10 text-[10px] font-bold uppercase tracking-[.1em] text-[#4a566a]">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-[#16243d]/10 text-[11px] font-bold uppercase tracking-[.1em] text-[#4a566a]">
                           <Clock className="h-3 w-3" /> {module.lessons.length} lessons
                         </span>
                         {module.quiz && (
-                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-[#c9a34e]/40 bg-[#fffaf0] text-[10px] font-bold uppercase tracking-[.1em] text-[#c9a34e]">
+                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-[#c9a34e]/40 bg-[#fffaf0] text-[11px] font-bold uppercase tracking-[.1em] text-[#c9a34e]">
                             <Award className="h-3 w-3" /> Quiz included
                           </span>
                         )}
@@ -318,7 +318,7 @@ export default function CourseIntroduction() {
                       {module.lessons.map((lesson, li) => (
                         <div key={lesson.id} className="flex items-center justify-between p-3 rounded-lg border border-[#16243d]/10 bg-[#16243d]/5">
                           <div className="flex items-center gap-3">
-                            <span className="text-[10px] font-bold text-[#c9a34e] w-6 text-center">{li + 1}</span>
+                            <span className="text-[11px] font-bold text-[#c9a34e] w-6 text-center">{li + 1}</span>
                             <div>
                               <p className="font-medium text-sm text-[#16243d]">{lesson.title}</p>
                             </div>

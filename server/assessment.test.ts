@@ -34,12 +34,14 @@ const courseWorkspaceSource = readFileSync(
 
 describe("professional course curriculum", () => {
   it("provides ten modules, seven lessons, required response tasks, and fifteen quiz questions per course module", () => {
-    expect(courseCatalog).toHaveLength(51);
+    expect(courseCatalog).toHaveLength(52);
     expect(COURSE_PRICE_KES).toBe(4999);
     expect(COURSE_STAGE_AMOUNT_KES).toBe(1250);
     expect(COURSE_PASS_MARK).toBe(50);
     for (const course of courseCatalog) {
-      expect(course.modules).toHaveLength(10);
+      expect(course.modules).toHaveLength(
+      course.slug === "pre-university-mentorship" ? 7 : 10
+    );
       expect(
         course.modules.every(module => Array.isArray(module.lessons))
       ).toBe(true);
@@ -159,7 +161,7 @@ describe("timed course lessons", () => {
 
 describe("assessment scoring", () => {
   it("exposes 100 questions across ten capability dimensions", () => {
-    expect(ASSESSMENT_PRICE_KES).toBe(399);
+    expect(ASSESSMENT_PRICE_KES).toBe(199);
     expect(assessmentQuestions).toHaveLength(100);
     expect(
       new Set(assessmentQuestions.map(question => question.dimension)).size
@@ -257,9 +259,9 @@ describe("assessment scoring", () => {
       resolve(process.cwd(), "client/src/pages/CareerPath.tsx"),
       "utf8"
     );
-    expect(homePageSource).toMatch(/const transformationServices/);
-    expect(homePageSource).toMatch(/Featured Programs/);
-    expect(homePageSource).toMatch(/Self Assessment/);
+    expect(homePageSource).toMatch(/Profound IQ Academy/);
+    expect(homePageSource).toMatch(/Featured professional courses/);
+    expect(homePageSource).toMatch(/Career Development/);
     expect(homePageSource).toMatch(/CareerPath/);
     expect(careerPathSource).toMatch(/downloadCertificate/);
     expect(careerPathSource).toMatch(/shareResult/);

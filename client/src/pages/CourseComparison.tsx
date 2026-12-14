@@ -137,7 +137,7 @@ export default function CourseComparison() {
               </p>
               <Link
                 href="/courses"
-                className="mt-6 inline-flex items-center gap-2 border-b border-[var(--brand)] pb-1 text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand)]"
+                className="mt-6 inline-flex items-center gap-2 border-b border-[var(--brand)] pb-1 text-[11px] font-black uppercase tracking-[.14em] text-[var(--brand)]"
               >
                 Explore courses <ArrowLeft className="rotate-180" size={14} />
               </Link>
@@ -155,7 +155,7 @@ export default function CourseComparison() {
                 <button
                   type="button"
                   onClick={() => void copyLink()}
-                  className="hidden items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)] sm:inline-flex"
+                  className="hidden items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)] sm:inline-flex"
                 >
                   <Copy size={14} /> Copy URL
                 </button>
@@ -239,13 +239,13 @@ export default function CourseComparison() {
                           <div className="mt-7 flex flex-col gap-3">
                             <Link
                               href={`/courses/${course.slug}?workspace=1`}
-                              className="inline-flex items-center justify-center border border-[#16243d]/25 px-4 py-3 text-[10px] font-black uppercase tracking-[.13em] text-[var(--brand)]"
+                              className="inline-flex items-center justify-center border border-[#16243d]/25 px-4 py-3 text-[11px] font-black uppercase tracking-[.13em] text-[var(--brand)]"
                             >
                               View syllabus
                             </Link>
                             <Link
                               href={`/courses/${course.slug}?workspace=1`}
-                              className="inline-flex items-center justify-center bg-[var(--brand)] px-4 py-3 text-[10px] font-black uppercase tracking-[.13em] text-[var(--brand-fg)]"
+                              className="inline-flex items-center justify-center bg-[var(--brand)] px-4 py-3 text-[11px] font-black uppercase tracking-[.13em] text-[var(--brand-fg)]"
                             >
                               Start enrollment
                             </Link>
@@ -264,3 +264,4 @@ export default function CourseComparison() {
 }
 
 /* Course comparison contract: courses/compare?compare= /courses/${course.slug}?workspace=1 params.get("compare") meta[property="og:title"] "Share comparison" */
+

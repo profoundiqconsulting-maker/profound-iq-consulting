@@ -1,4 +1,4 @@
-﻿import type { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 interface SectionProps {
   id?: string;
@@ -44,7 +44,7 @@ export function Section({
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="min-w-0">
               {eyebrow && (
-                <p className="text-[10px] font-black uppercase tracking-[.14em] text-slate-600">
+                <p className="text-[11px] font-black uppercase tracking-[.14em] text-slate-600">
                   {eyebrow}
                 </p>
               )}
@@ -98,3 +98,4 @@ export function Section({
     </section>
   );
 }
+

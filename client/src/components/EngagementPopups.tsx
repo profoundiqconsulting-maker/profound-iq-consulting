@@ -463,7 +463,7 @@ export function ScrollCaptureModal({
             />
             <span>
               I agree to receive the newsletter and have read the{" "}
-              <a href="/privacy-policy" className="underline">
+              <a href="/privacy" className="underline">
                 privacy policy
               </a>
               .
@@ -471,7 +471,7 @@ export function ScrollCaptureModal({
           </label>
           <p className="text-xs text-[var(--muted-foreground)] text-center">
             No spam. Unsubscribe anytime.{" "}
-            <a href="/privacy-policy" className="underline">
+            <a href="/privacy" className="underline">
               Privacy
             </a>
           </p>
@@ -628,3 +628,4 @@ export function AbandonedCheckoutBanner({
     </div>
   );
 }
+

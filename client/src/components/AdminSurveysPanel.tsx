@@ -320,7 +320,7 @@ export default function AdminSurveysPanel() {
           <button
             type="button"
             onClick={resetForm}
-            className="inline-flex items-center gap-2 border border-[#16243d]/20 px-4 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+            className="inline-flex items-center gap-2 border border-[#16243d]/20 px-4 py-2 text-[11px] font-black uppercase tracking-[.1em]"
           >
             <X size={13} /> Cancel
           </button>
@@ -329,7 +329,7 @@ export default function AdminSurveysPanel() {
 
       <div className="mt-8 grid gap-4 border border-[#16243d]/10 bg-[#f7f3e8] p-4">
         <div className="grid gap-4 lg:grid-cols-2">
-          <label className="lg:col-span-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+          <label className="lg:col-span-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
             Title
             <input
               id="survey-title"
@@ -340,7 +340,7 @@ export default function AdminSurveysPanel() {
               className="mt-1 w-full border border-[#16243d]/20 bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal text-[var(--fg)]"
             />
           </label>
-          <label className="lg:col-span-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+          <label className="lg:col-span-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
             Description
             <textarea
               id="survey-description"
@@ -352,7 +352,7 @@ export default function AdminSurveysPanel() {
               className="mt-1 w-full border border-[#16243d]/20 bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal text-[var(--fg)]"
             />
           </label>
-          <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+          <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
             Type
             <select
               id="survey-type"
@@ -366,7 +366,7 @@ export default function AdminSurveysPanel() {
               <option value="review">Product review</option>
             </select>
           </label>
-          <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+          <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
             Status
             <select
               id="survey-status"
@@ -384,21 +384,21 @@ export default function AdminSurveysPanel() {
 
         <div className="mt-4 border-t border-[#16243d]/10 pt-4">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+            <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
               Questions ({questions.length})
             </p>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setPreviewMode(!previewMode)}
-                className="inline-flex items-center gap-1 border border-[#16243d]/20 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.1em]"
+                className="inline-flex items-center gap-1 border border-[#16243d]/20 px-3 py-1.5 text-[11px] font-black uppercase tracking-[.1em]"
               >
                 <Eye size={12} /> {previewMode ? "Edit" : "Preview"}
               </button>
               <div className="relative group">
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 bg-[#16243d] px-3 py-1.5 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
+                  className="inline-flex items-center gap-1 bg-[#16243d] px-3 py-1.5 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8]"
                 >
                   <Plus size={12} /> Add question
                 </button>
@@ -411,7 +411,7 @@ export default function AdminSurveysPanel() {
                       className="block w-full px-3 py-2 text-left text-xs hover:bg-[#f7f3e8]"
                     >
                       <p className="font-bold">{qt.label}</p>
-                      <p className="text-[10px] text-[var(--fg-muted)]">
+                      <p className="text-[11px] text-[var(--fg-muted)]">
                         {qt.description}
                       </p>
                     </button>
@@ -507,7 +507,7 @@ export default function AdminSurveysPanel() {
                   </div>
                   {expandedQuestion === q.id && (
                     <div className="space-y-3 p-4">
-                      <label className="block text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                      <label className="block text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                         Question type
                         <select
                           id={`question-${q.id}-type`}
@@ -527,7 +527,7 @@ export default function AdminSurveysPanel() {
                           ))}
                         </select>
                       </label>
-                      <label className="block text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                      <label className="block text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                         Question title
                         <input
                           id={`question-${q.id}-title`}
@@ -540,7 +540,7 @@ export default function AdminSurveysPanel() {
                           className="mt-1 w-full border border-[#16243d]/20 bg-white px-3 py-2 text-sm"
                         />
                       </label>
-                      <label className="block text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                      <label className="block text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                         Description (optional)
                         <input
                           id={`question-${q.id}-description`}
@@ -574,7 +574,7 @@ export default function AdminSurveysPanel() {
                       {(q.type === "single_choice" ||
                         q.type === "multiple_choice") && (
                         <div>
-                          <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                          <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                             Options
                           </p>
                           <div className="mt-2 space-y-2">
@@ -598,7 +598,7 @@ export default function AdminSurveysPanel() {
                                   <button
                                     type="button"
                                     onClick={() => removeOption(q.id, optIndex)}
-                                    className="text-[10px] font-black uppercase tracking-[.1em] text-red-700"
+                                    className="text-[11px] font-black uppercase tracking-[.1em] text-red-700"
                                   >
                                     Remove
                                   </button>
@@ -608,7 +608,7 @@ export default function AdminSurveysPanel() {
                             <button
                               type="button"
                               onClick={() => addOption(q.id)}
-                              className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]"
+                              className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]"
                             >
                               + Add option
                             </button>
@@ -618,7 +618,7 @@ export default function AdminSurveysPanel() {
 
                       {q.type === "rating" && (
                         <div className="grid gap-4 sm:grid-cols-2">
-                          <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                          <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                             Minimum rating
                             <input
                               id={`question-${q.id}-min-rating`}
@@ -635,7 +635,7 @@ export default function AdminSurveysPanel() {
                               className="mt-1 w-full border border-[#16243d]/20 bg-white px-3 py-2 text-sm"
                             />
                           </label>
-                          <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                          <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                             Maximum rating
                             <input
                               id={`question-${q.id}-max-rating`}
@@ -667,7 +667,7 @@ export default function AdminSurveysPanel() {
             type="button"
             onClick={editingId ? handleUpdate : handleCreate}
             disabled={isPending}
-            className="inline-flex items-center justify-center gap-2 bg-[#16243d] px-4 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:opacity-40"
+            className="inline-flex items-center justify-center gap-2 bg-[#16243d] px-4 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:opacity-40"
           >
             {isPending ? (
               <RefreshCw size={13} className="animate-spin" />
@@ -695,7 +695,7 @@ export default function AdminSurveysPanel() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="font-bold">{survey.title}</p>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#16243d]/15 px-2 py-0.5 text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#16243d]/15 px-2 py-0.5 text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
                     {survey.type}
                   </span>
                 </div>
@@ -719,7 +719,7 @@ export default function AdminSurveysPanel() {
                   onClick={() =>
                     startEdit(survey as Parameters<typeof startEdit>[0])
                   }
-                  className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]"
+                  className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]"
                 >
                   Edit
                 </button>
@@ -740,7 +740,7 @@ export default function AdminSurveysPanel() {
                 <button
                   type="button"
                   onClick={() => handleDelete(survey.id)}
-                  className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[.1em] text-red-700"
+                  className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[.1em] text-red-700"
                 >
                   <Trash2 size={12} /> Delete
                 </button>
@@ -752,3 +752,4 @@ export default function AdminSurveysPanel() {
     </section>
   );
 }
+

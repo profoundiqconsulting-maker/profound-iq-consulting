@@ -127,7 +127,7 @@ export function CareerPathDownloadAllButton({
                       <p className="text-sm font-semibold text-[#16243d] truncate" title={item.receiptTitle || "CareerPath Assessment"}>
                         {item.receiptTitle || "CareerPath Assessment"}
                       </p>
-                      <p className="text-[10px] text-[#657084] truncate" title={dateIssued(item.createdAt)}>
+                      <p className="text-[11px] text-[#657084] truncate" title={dateIssued(item.createdAt)}>
                         {dateIssued(item.createdAt)}
                       </p>
                     </div>
@@ -175,3 +175,4 @@ function dateIssued(value: any) {
     return "";
   }
 }
+

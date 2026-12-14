@@ -369,7 +369,7 @@ export default function Surveys() {
                     <article className="border border-[var(--border)]/10 bg-[var(--bg-elevated)] p-8 shadow-sm transition-all hover:shadow-lg">
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <span className="rounded-full bg-[var(--brand-muted)] px-3 py-1 text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
+                          <span className="rounded-full bg-[var(--brand-muted)] px-3 py-1 text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
                             {survey.type}
                           </span>
                           <h3 className="display mt-3 text-2xl">
@@ -477,3 +477,4 @@ export default function Surveys() {
     </PublicPageShell>
   );
 }
+

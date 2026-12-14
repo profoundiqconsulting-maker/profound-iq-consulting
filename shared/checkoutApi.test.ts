@@ -40,7 +40,7 @@ describe("checkout API contract", () => {
       productType: "psychometric",
       productSlug: "career-personality-profile",
       productName: "Career profile",
-      amountKes: 699,
+      amountKes: 199,
       customerName: "Ada Lovelace",
       customerEmail: "ada@example.com",
       answers: [{ questionId: "question-1", value: 4 }],
@@ -57,13 +57,13 @@ describe("checkout API contract", () => {
       })
     ).toThrow();
 
-    expect(calculateCheckoutAmountKes("careerpath", ["coaching"])).toBe(5399);
+    expect(calculateCheckoutAmountKes("careerpath", ["coaching"])).toBe(5199);
     expect(calculateCheckoutAmountKes("careerpath", ["unapproved"])).toBeNull();
     expect(
       checkoutAmountFromMetadata("psychometric", {
         upsell_ids: "careerpath,coaching",
       })
-    ).toBe(20699);
+    ).toBe(20199);
     expect(
       checkoutAmountFromMetadata("psychometric", '{"upsell_ids":"unknown"}')
     ).toBeNull();

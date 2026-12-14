@@ -188,3 +188,4 @@ export function useEngagement() {
     triggerAbandonedCheckout: () => {},
   };
 }
+

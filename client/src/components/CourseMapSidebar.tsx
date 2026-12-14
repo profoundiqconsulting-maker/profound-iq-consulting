@@ -2,3 +2,4 @@
 export function CourseMapSidebar() {
   return null;
 }
+

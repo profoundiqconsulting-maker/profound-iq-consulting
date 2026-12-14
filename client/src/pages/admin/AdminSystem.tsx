@@ -170,7 +170,7 @@ export default function AdminSystem() {
                     variant="outline"
                     size="sm"
                     onClick={() => emailConnection.refetch()}
-                    className="mt-2 h-7 text-[10px] font-black uppercase tracking-[.08em]"
+                    className="mt-2 h-7 text-[11px] font-black uppercase tracking-[.08em]"
                   >
                     <RefreshCw className="mr-1.5 h-3 w-3" /> Re-verify
                   </Button>
@@ -242,7 +242,7 @@ export default function AdminSystem() {
                   <p className="text-sm font-semibold text-[#0f172a]">
                     {item.label}
                   </p>
-                  <p className="text-[10px] uppercase tracking-[.12em] text-[#64748b]">
+                  <p className="text-[11px] uppercase tracking-[.12em] text-[#64748b]">
                     {item.key}
                   </p>
                 </div>
@@ -259,7 +259,7 @@ export default function AdminSystem() {
                   size="sm"
                   onClick={() => save(item.key)}
                   disabled={saveMutation.isPending}
-                  className="h-8 text-[10px] font-black uppercase tracking-[.08em]"
+                  className="h-8 text-[11px] font-black uppercase tracking-[.08em]"
                 >
                   Save
                 </Button>
@@ -271,3 +271,4 @@ export default function AdminSystem() {
     </DashboardLayout>
   );
 }
+

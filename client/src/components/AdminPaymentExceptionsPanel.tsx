@@ -91,7 +91,7 @@ export default function AdminPaymentExceptionsPanel() {
         <button
           type="button"
           onClick={() => void payments.refetch()}
-          className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] hover:border-[var(--brand)]"
+          className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] hover:border-[var(--brand)]"
         >
           <RefreshCw
             size={13}
@@ -103,7 +103,7 @@ export default function AdminPaymentExceptionsPanel() {
           type="button"
           onClick={() => void reconcileStale.mutate({})}
           disabled={reconcileStale.isPending}
-          className="inline-flex items-center gap-2 border border-[#16243d]/25 bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:opacity-60"
+          className="inline-flex items-center gap-2 border border-[#16243d]/25 bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:opacity-60"
         >
           <ShieldCheck size={13} /> Run reconciliation
         </button>
@@ -184,7 +184,7 @@ export default function AdminPaymentExceptionsPanel() {
                       )}
                       {stage.paymentStatus}
                     </span>
-                    <span className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
+                    <span className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
                       Stage {stage.stage} / 4
                     </span>
                   </div>
@@ -197,7 +197,7 @@ export default function AdminPaymentExceptionsPanel() {
                   <p className="display text-2xl">
                     KES {stage.amountKes.toLocaleString()}
                   </p>
-                  <p className="mt-1 break-all text-[10px] text-[var(--fg-muted)]">
+                  <p className="mt-1 break-all text-[11px] text-[var(--fg-muted)]">
                     {stage.paystackReference ?? "No reference yet"}
                   </p>
                 </div>
@@ -230,7 +230,7 @@ export default function AdminPaymentExceptionsPanel() {
                   onClick={() =>
                     reconcile.mutate({ stageId: stage.id, action: "verify" })
                   }
-                  className="inline-flex items-center gap-2 bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-2 bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <ShieldCheck size={13} /> Verify with Paystack
                 </button>
@@ -246,7 +246,7 @@ export default function AdminPaymentExceptionsPanel() {
                       note: "Flagged for manual admin review.",
                     })
                   }
-                  className="border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] hover:border-[var(--brand)]"
+                  className="border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] hover:border-[var(--brand)]"
                 >
                   Flag exception
                 </button>
@@ -262,7 +262,7 @@ export default function AdminPaymentExceptionsPanel() {
                       note: "Returned to pending for follow-up.",
                     })
                   }
-                  className="border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] hover:border-[var(--brand)]"
+                  className="border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] hover:border-[var(--brand)]"
                 >
                   Return to pending
                 </button>
@@ -293,16 +293,16 @@ export default function AdminPaymentExceptionsPanel() {
               <table className="exec-table min-w-[380px] text-left text-xs">
                 <thead>
                   <tr>
-                    <th className="px-2 py-1 text-[10px] uppercase text-[var(--fg-muted)]">
+                    <th className="px-2 py-1 text-[11px] uppercase text-[var(--fg-muted)]">
                       When
                     </th>
-                    <th className="px-2 py-1 text-[10px] uppercase text-[var(--fg-muted)]">
+                    <th className="px-2 py-1 text-[11px] uppercase text-[var(--fg-muted)]">
                       Operator
                     </th>
-                    <th className="px-2 py-1 text-[10px] uppercase text-[var(--fg-muted)]">
+                    <th className="px-2 py-1 text-[11px] uppercase text-[var(--fg-muted)]">
                       Action
                     </th>
-                    <th className="px-2 py-1 text-[10px] uppercase text-[var(--fg-muted)]">
+                    <th className="px-2 py-1 text-[11px] uppercase text-[var(--fg-muted)]">
                       Outcome
                     </th>
                   </tr>
@@ -340,3 +340,4 @@ export default function AdminPaymentExceptionsPanel() {
     </section>
   );
 }
+

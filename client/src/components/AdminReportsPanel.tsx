@@ -322,7 +322,7 @@ export default function AdminReportsPanel() {
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[.12em] text-white/70">
+                <p className="text-[11px] font-black uppercase tracking-[.12em] text-white/70">
                   {stat.label}
                 </p>
                 <p className="display mt-2 text-3xl text-white">
@@ -416,7 +416,7 @@ export default function AdminReportsPanel() {
                           <button
                             key={format}
                             disabled={isLoading || !!error}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-white transition hover:bg-[#16243d]/90 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-white transition hover:bg-[#16243d]/90 disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <Download size={10} />
                             {format.toUpperCase()}
@@ -434,3 +434,4 @@ export default function AdminReportsPanel() {
     </section>
   );
 }
+

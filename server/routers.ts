@@ -50,6 +50,13 @@ import { checkoutAmountFromMetadata } from "../shared/paymentInit";
 import { createRequire } from "node:module";
 import { aiTutorRouter } from "./ai/router";
 import { getPreUniCourse } from "../shared/preUniversityMentorshipCourse";
+import {
+  UNIPATH_MENTORSHIP_COURSE_SLUG,
+  getNextUnipathMilestone,
+  isFreeUnipathMilestone,
+  mergeUnipathMilestones,
+  unipathMilestoneById,
+} from "../shared/unipathMilestones";
 
 const require = createRequire(import.meta.url);
 const cookieNs = require("cookie");
@@ -440,6 +447,7 @@ import {
   resetPasswordViaSecurityQuestions,
 } from "./db";
 import {
+  getRateLimitCountdownSeconds,
   identifierSchema,
   normalizeIdentifier,
   validatePassword,
@@ -594,7 +602,7 @@ const MILESTONE_DETAILS: Record<
     title: "Pre-University Mentorship",
     subtitle: "Certificate programme",
     description:
-      "Completed the Mentoring Course: Essential Life Skills programme covering money and budgeting, personal healthcare and first aid, social skills and manners, organization and presentation, communication and behaviour, coping with emotions, and problem-solving. KES 3,999 in 3 installments.",
+      "Completed the Essential Life Skills for Success programme covering money and budgeting, personal healthcare and first aid, social skills and manners, organization and presentation, communication and behaviour, coping with emotions, and problem-solving. KES 3,999 in 3 installments.",
   },
   7: {
     title: "Feedback & Evaluation",
@@ -609,6 +617,83 @@ const MILESTONE_DETAILS: Record<
       "Upgraded to the University/College Student Portal. Gained continued access to higher education resources, career planning tools, programme tracking, and alumni networking.",
   },
 };
+
+type UnipathDb = NonNullable<Awaited<ReturnType<typeof getDb>>>;
+
+async function loadMergedUnipathMilestones(
+  db: UnipathDb,
+  userOpenId: string
+) {
+  const rows = await db
+    .select()
+    .from(unipathMilestones)
+    .where(eq(unipathMilestones.userOpenId, userOpenId))
+    .orderBy(asc(unipathMilestones.milestone));
+  return mergeUnipathMilestones(rows);
+}
+
+async function upsertCompletedUnipathMilestone(
+  db: UnipathDb,
+  userOpenId: string,
+  milestone: number
+) {
+  await db
+    .insert(unipathMilestones)
+    .values({
+      userOpenId,
+      milestone,
+      status: "completed",
+      completedAt: new Date(),
+    })
+    .onDuplicateKeyUpdate({
+      set: {
+        status: "completed",
+        completedAt: new Date(),
+        updatedAt: new Date(),
+      },
+    });
+}
+
+async function assertPreviousUnipathMilestoneCompleted(
+  db: UnipathDb,
+  userOpenId: string,
+  milestone: number
+) {
+  if (milestone <= 1) return;
+  const merged = await loadMergedUnipathMilestones(db, userOpenId);
+  const previous = merged.find(entry => entry.id === milestone - 1);
+  if (previous?.status !== "completed") {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: `Complete Milestone ${milestone - 1}${previous ? ` (${previous.title})` : ""} first.`,
+    });
+  }
+}
+
+async function getMentorshipCourseProgress(userOpenId: string) {
+  const slug = UNIPATH_MENTORSHIP_COURSE_SLUG;
+  const course = courseCatalog.find(entry => entry.slug === slug);
+  const totalLessons =
+    course?.modules.reduce(
+      (sum, module) => sum + module.lessons.length,
+      0
+    ) ?? 0;
+  const enrollment = await getCourseEnrollment(userOpenId, slug);
+  if (!enrollment) {
+    return { enrolled: false, completedLessons: 0, totalLessons, pct: 0 };
+  }
+  const state = await listCourseEnrollmentState(userOpenId);
+  const entry = state.find(
+    candidate => candidate.enrollment.courseSlug === slug
+  );
+  const completedLessons = entry?.lessons.length ?? 0;
+  return {
+    enrolled: true,
+    completedLessons,
+    totalLessons,
+    pct: totalLessons ? Math.round((completedLessons / totalLessons) * 100) : 0,
+  };
+}
 
 export const appRouter = router({
   system: systemRouter,
@@ -1119,6 +1204,7 @@ export const appRouter = router({
             securityQuestion2: z.string().trim().min(5).max(255).optional(),
             securityAnswer2: z.string().trim().min(1).max(128).optional(),
             portal: z.string().trim().max(32).optional(),
+            acceptedTerms: z.boolean().optional(),
           })
           .refine(
             input => Boolean(input.email || input.username),
@@ -1135,6 +1221,11 @@ export const appRouter = router({
               Boolean(input.securityQuestion2) ===
               Boolean(input.securityAnswer2),
             "Provide both security question 2 and its answer, or leave both empty."
+          )
+          .refine(
+            input =>
+              input.acceptedTerms === undefined || input.acceptedTerms === true,
+            "Please accept the Terms of Service to create an account."
           )
       )
       .mutation(async ({ ctx, input }) => {
@@ -1295,13 +1386,21 @@ export const appRouter = router({
           identifier: z.string().trim().min(3).max(320),
           password: z.string().min(1).max(128),
           trustDevice: z.boolean().default(false),
-          mathA: z.number().int().min(1).max(20),
-          mathB: z.number().int().min(1).max(20),
-          mathAnswer: z.number().int().min(2).max(40),
+          // Legacy clients send a math check; when present it is still
+          // verified, but brute-force protection now comes from the
+          // server-side lockout below rather than the client-side puzzle.
+          mathA: z.number().int().min(1).max(20).optional(),
+          mathB: z.number().int().min(1).max(20).optional(),
+          mathAnswer: z.number().int().min(2).max(40).optional(),
         })
       )
       .mutation(async ({ ctx, input }) => {
-        if (input.mathAnswer !== input.mathA + input.mathB)
+        if (
+          input.mathAnswer !== undefined &&
+          (input.mathA === undefined ||
+            input.mathB === undefined ||
+            input.mathAnswer !== input.mathA + input.mathB)
+        )
           throw new TRPCError({
             code: "BAD_REQUEST",
             message: "Please solve the verification question correctly.",
@@ -1313,6 +1412,21 @@ export const appRouter = router({
             message: "Invalid identifier or password.",
           });
         const meta = requestSecurityMeta(ctx.req);
+        const identifierHash = hashRateLimitKey(identifier);
+        const networkHash = meta.networkHash;
+        const rateLimit = await checkLoginRateLimit(
+          identifierHash,
+          networkHash
+        );
+        if (rateLimit.blocked) {
+          const seconds = getRateLimitCountdownSeconds(
+            rateLimit.unlockAt?.getTime() ?? Date.now()
+          );
+          throw new TRPCError({
+            code: "TOO_MANY_REQUESTS",
+            message: `Too many failed sign-in attempts. Please wait ${seconds} seconds and try again.`,
+          });
+        }
         let lookupUser;
         try {
           lookupUser = await findUserByLocalIdentifier(identifier);
@@ -1320,10 +1434,16 @@ export const appRouter = router({
           lookupUser = undefined;
         }
         const user = lookupUser;
-        if (
-          !user?.passwordHash ||
-          !verifyPassword(input.password, user.passwordHash)
-        ) {
+        // Equalize cost for unknown identifiers so response timing does not
+        // reveal whether an account exists.
+        const passwordValid = user?.passwordHash
+          ? verifyPassword(input.password, user.passwordHash)
+          : (verifyPassword(
+              input.password,
+              hashPassword("timing-equalization-dummy")
+            ),
+            false);
+        if (!passwordValid) {
           await recordLoginEvent({
             openId: user?.openId,
             identifierType: getIdentifierType(identifier),
@@ -1331,6 +1451,14 @@ export const appRouter = router({
             failureCode: "invalid_credentials",
             ...meta,
           });
+          await recordFailedLogin(identifierHash, networkHash);
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Invalid identifier or password.",
+          });
+        }
+        if (!user) {
+          // Unreachable: passwordValid is always false without a user above.
           throw new TRPCError({
             code: "UNAUTHORIZED",
             message: "Invalid identifier or password.",
@@ -1361,6 +1489,7 @@ export const appRouter = router({
           success: true,
           ...meta,
         });
+        await clearLoginFailures(identifierHash, networkHash);
         ctx.res.cookie(COOKIE_NAME, token, getSessionCookieOptions(ctx.req));
         const portals = await getUserPortals(user.openId);
         return {
@@ -2368,18 +2497,80 @@ export const appRouter = router({
         .from(unipathMilestones)
         .where(eq(unipathMilestones.userOpenId, ctx.user.openId))
         .orderBy(asc(unipathMilestones.milestone));
-      const firstLocked = milestones.find(m => m.status === "locked");
-      const nextAvailable = firstLocked
-        ? firstLocked.milestone
-        : milestones.length > 0
-          ? Math.min(milestones[milestones.length - 1].milestone + 1, 8)
-          : 1;
-      return { milestones, nextAvailable, firstLocked };
+      const mergedMilestones = mergeUnipathMilestones(milestones);
+      const next = getNextUnipathMilestone(mergedMilestones);
+      return {
+        milestones,
+        mergedMilestones,
+        nextAvailable: next?.id ?? null,
+        firstLocked:
+          mergedMilestones.find(entry => entry.status === "locked") ?? null,
+      };
+    }),
+    getHome: protectedProcedure.query(async ({ ctx }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Database is not available");
+      const milestones = await loadMergedUnipathMilestones(
+        db,
+        ctx.user.openId
+      );
+      const attempts = ctx.user.email
+        ? await listPsychometricAttemptsByEmail(ctx.user.email)
+        : [];
+      const latestAttempt = attempts.find(
+        attempt => attempt.paymentStatus === "paid" && Boolean(attempt.report)
+      );
+      let psychometricLatest: {
+        attemptId: number;
+        testSlug: string | null;
+        title: string | null;
+        overallScore: number | null;
+        overallBand: string | null;
+      } | null = null;
+      if (latestAttempt) {
+        let report: Record<string, unknown> = {};
+        try {
+          report = (
+            typeof latestAttempt.report === "string"
+              ? JSON.parse(latestAttempt.report)
+              : latestAttempt.report
+          ) as Record<string, unknown>;
+        } catch {
+          report = {};
+        }
+        psychometricLatest = {
+          attemptId: latestAttempt.id,
+          testSlug:
+            typeof report.testSlug === "string" ? report.testSlug : null,
+          title: typeof report.title === "string" ? report.title : null,
+          overallScore:
+            typeof report.overallScore === "number"
+              ? report.overallScore
+              : null,
+          overallBand:
+            typeof report.overallBand === "string"
+              ? report.overallBand
+              : null,
+        };
+      }
+      const mentorship = await getMentorshipCourseProgress(ctx.user.openId);
+      const completedCount = milestones.filter(
+        entry => entry.status === "completed"
+      ).length;
+      return {
+        milestones,
+        nextMilestone: getNextUnipathMilestone(milestones) ?? null,
+        completedCount,
+        totalMilestones: milestones.length,
+        progressPct: Math.round((completedCount / milestones.length) * 100),
+        psychometricLatest,
+        mentorship,
+      };
     }),
     initializePayment: protectedProcedure
       .input(
         z.object({
-          milestone: z.number().int().min(1).max(8),
+          milestone: z.number().int().min(1).max(7),
           amountKes: z.number().int().positive(),
         })
       )
@@ -2445,7 +2636,7 @@ export const appRouter = router({
     verifyPayment: protectedProcedure
       .input(
         z.object({
-          milestone: z.number().int().min(1).max(8),
+          milestone: z.number().int().min(1).max(7),
           reference: z.string().min(10).max(140),
         })
       )
@@ -2506,7 +2697,7 @@ export const appRouter = router({
     completeMilestone: protectedProcedure
       .input(
         z.object({
-          milestone: z.number().int().min(1).max(8),
+          milestone: z.number().int().min(1).max(7),
         })
       )
       .mutation(async ({ ctx, input }) => {
@@ -2523,6 +2714,14 @@ export const appRouter = router({
             )
           )
           .limit(1);
+        if (record[0]?.status === "completed") {
+          return { completed: true as const, milestone };
+        }
+        await assertPreviousUnipathMilestoneCompleted(
+          db,
+          ctx.user.openId,
+          milestone
+        );
         if (record.length === 0 || record[0].status !== "paid")
           throw new TRPCError({
             code: "BAD_REQUEST",
@@ -2542,41 +2741,52 @@ export const appRouter = router({
     autoCompleteFreeMilestone: protectedProcedure
       .input(
         z.object({
-          milestone: z.number().int().min(1).max(8),
+          milestone: z.number().int().min(1).max(7),
         })
       )
       .mutation(async ({ ctx, input }) => {
         const db = await getDb();
         if (!db) throw new Error("Database is not available");
         const milestone = input.milestone;
-        const freeMilestones = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
-        if (!freeMilestones.has(milestone)) {
-          throw new TRPCError({
-            code: "BAD_REQUEST",
-            message: "This milestone requires payment.",
-          });
+        if (milestone === 7) {
+          const progress = await getMentorshipCourseProgress(
+            ctx.user.openId
+          );
+          if (
+            !progress.enrolled ||
+            progress.totalLessons === 0 ||
+            progress.completedLessons < progress.totalLessons
+          ) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message:
+                "Finish the Mentorship Course to complete this milestone.",
+            });
+          }
+        } else {
+          if (!isFreeUnipathMilestone(milestone)) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "This milestone requires payment.",
+            });
+          }
+          await assertPreviousUnipathMilestoneCompleted(
+            db,
+            ctx.user.openId,
+            milestone
+          );
         }
-        await db
-          .insert(unipathMilestones)
-          .values({
-            userOpenId: ctx.user.openId,
-            milestone,
-            status: "completed",
-            completedAt: new Date(),
-          })
-          .onDuplicateKeyUpdate({
-            set: {
-              status: "completed",
-              completedAt: new Date(),
-              updatedAt: new Date(),
-            },
-          });
+        await upsertCompletedUnipathMilestone(
+          db,
+          ctx.user.openId,
+          milestone
+        );
         return { completed: true as const, milestone };
       }),
     downloadReport: protectedProcedure
       .input(
         z.object({
-          milestone: z.number().int().min(1).max(8),
+          milestone: z.number().int().min(1).max(7),
           cluster: z.string().optional(),
         })
       )
@@ -2882,6 +3092,7 @@ export const appRouter = router({
         category: course.category,
         skillLevel: course.skillLevel,
         coverImage: course.coverImage,
+        pathway: course.pathway,
       }))
     ),
     catalog: publicProcedure.query(() => ({

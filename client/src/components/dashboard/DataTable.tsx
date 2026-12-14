@@ -84,7 +84,7 @@ export function DataTable<T>({
                     key={column.key}
                     scope="col"
                     style={{ width: column.width }}
-                    className={`px-5 py-4 text-[10px] font-black uppercase tracking-[.14em] text-muted-foreground ${
+                    className={`px-5 py-4 text-[11px] font-black uppercase tracking-[.14em] text-muted-foreground ${
                       column.align === "center"
                         ? "text-center"
                         : column.align === "right"
@@ -139,7 +139,7 @@ export function DataTable<T>({
               size="sm"
               onClick={() => onPageChange(page - 1)}
               disabled={page <= 1}
-              className="h-8 gap-1 border-border px-3 text-[10px] font-black uppercase tracking-[.08em] disabled:opacity-40"
+              className="h-8 gap-1 border-border px-3 text-[11px] font-black uppercase tracking-[.08em] disabled:opacity-40"
             >
               <ChevronLeft size={13} /> Previous
             </Button>
@@ -151,7 +151,7 @@ export function DataTable<T>({
               size="sm"
               onClick={() => onPageChange(page + 1)}
               disabled={page >= totalPages}
-              className="h-8 gap-1 border-border px-3 text-[10px] font-black uppercase tracking-[.08em] disabled:opacity-40"
+              className="h-8 gap-1 border-border px-3 text-[11px] font-black uppercase tracking-[.08em] disabled:opacity-40"
             >
               Next <ChevronRight size={13} />
             </Button>
@@ -161,3 +161,4 @@ export function DataTable<T>({
     </div>
   );
 }
+

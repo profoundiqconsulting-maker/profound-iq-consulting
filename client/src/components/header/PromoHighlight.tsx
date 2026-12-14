@@ -23,7 +23,7 @@ export function PromoHighlight({ section }: PromoHighlightProps) {
       <MegaMenuColumn links={[{ label: promo.label, href: promo.href }]} />
       <Link
         href={promo.ctaHref}
-        className="inline-flex items-center gap-2 rounded-lg border border-[#16243d]/20 bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-[.10em] text-[#16243d] hover:border-[#c9a34e] hover:bg-[#ead9ae]/60 transition-all"
+        className="inline-flex items-center gap-2 rounded-lg border border-[#16243d]/20 bg-white px-3 py-2 text-[11px] font-bold uppercase tracking-[.10em] text-[#16243d] hover:border-[#c9a34e] hover:bg-[#ead9ae]/60 transition-all"
         onClick={() =>
           track("nav_cta_click", {
             cta_variant: "primary",
@@ -37,3 +37,4 @@ export function PromoHighlight({ section }: PromoHighlightProps) {
     </div>
   );
 }
+

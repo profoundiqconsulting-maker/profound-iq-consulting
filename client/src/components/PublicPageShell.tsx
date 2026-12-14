@@ -2,7 +2,6 @@
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 import { SiteNavigation } from "@/components/SiteNavigation";
-import { MarketingBanner } from "@/components/MarketingBanner";
 
 type Breadcrumb = { label: string; href?: string };
 
@@ -16,14 +15,6 @@ type PublicPageShellProps = {
   darkHero?: boolean;
   /** Skip the built-in hero block (eyebrow/title/intro/CTA) — the page supplies its own heading. */
   hideHero?: boolean;
-  /** Skip the promo MarketingBanner above the hero. */
-  hideBanner?: boolean;
-  banner?: {
-    headline: string;
-    offer: string;
-    ctaLabel: string;
-    ctaHref: string;
-  };
 };
 
 export function PublicPageShell({
@@ -35,8 +26,6 @@ export function PublicPageShell({
   cta,
   darkHero = true,
   hideHero = false,
-  hideBanner = false,
-  banner,
 }: PublicPageShellProps) {
   /* Primary public journey links include href="/contact" */
   return (
@@ -45,21 +34,6 @@ export function PublicPageShell({
         Skip to main content
       </a>
       <SiteNavigation variant="public" />
-
-      {!hideBanner && (
-        <MarketingBanner
-        headline={
-          banner?.headline ??
-          "Enrollment is open for the next cohort"
-        }
-        offer={
-          banner?.offer ??
-          "Secure your place in CareerPath and Psychometrics before pricing updates next month."
-        }
-        ctaLabel={banner?.ctaLabel ?? "View courses"}
-        ctaHref={banner?.ctaHref ?? "/courses"}
-        />
-      )}
 
       <main id="main-content" className="scroll-mt-24">
         {!hideHero && (
@@ -73,7 +47,7 @@ export function PublicPageShell({
             {breadcrumbs.length > 0 && (
               <nav
                 aria-label="Breadcrumb"
-                className={`mb-10 flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] ${darkHero ? "text-[var(--fg-muted)]" : "text-[var(--fg-muted)]"}`}
+                className={`mb-10 flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] ${darkHero ? "text-[var(--fg-muted)]" : "text-[var(--fg-muted)]"}`}
               >
                 <Link
                   href="/"
@@ -120,7 +94,7 @@ export function PublicPageShell({
                 {cta && (
                   <Link
                     href={cta.href}
-                    className="mt-9 inline-flex items-center gap-3 border border-[var(--brand)] px-5 py-4 text-[10px] font-black uppercase tracking-[.14em] transition-colors hover:bg-[var(--brand)] hover:text-[var(--brand-fg)]"
+                    className="mt-9 inline-flex items-center gap-3 border border-[var(--brand)] px-5 py-4 text-[11px] font-black uppercase tracking-[.14em] transition-colors hover:bg-[var(--brand)] hover:text-[var(--brand-fg)]"
                   >
                     {cta.label} <ArrowUpRight size={15} />
                   </Link>
@@ -151,3 +125,4 @@ export function PublicPageShell({
     </div>
   );
 }
+

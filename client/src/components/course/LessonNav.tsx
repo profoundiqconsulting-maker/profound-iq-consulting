@@ -66,7 +66,7 @@ function LessonNavControl({
         )}
       >
         <span>{label}</span>
-        <span className="max-w-[34vw] truncate text-[10px] font-semibold normal-case tracking-normal text-[#4a566a] sm:max-w-[220px]">
+        <span className="max-w-[34vw] truncate text-[11px] font-semibold normal-case tracking-normal text-[#4a566a] sm:max-w-[220px]">
           {item.title}
         </span>
       </span>
@@ -166,3 +166,4 @@ export function LessonNav({
     </nav>
   );
 }
+

@@ -303,7 +303,7 @@ export default function SharedReport() {
                         key={item}
                         className="rounded-xl border border-white/10 bg-white/[.06] p-3"
                       >
-                        <p className="text-[10px] font-bold uppercase tracking-[.12em] text-slate-300">
+                        <p className="text-[11px] font-bold uppercase tracking-[.12em] text-slate-300">
                           Focus area {i + 1}
                         </p>
                         <p className="mt-1 text-sm font-semibold text-white">
@@ -350,20 +350,20 @@ export default function SharedReport() {
                     <span className="text-4xl font-semibold tracking-tight">
                       {overallScore}
                     </span>
-                    <span className="text-[10px] font-semibold uppercase tracking-[.12em] text-slate-300">
+                    <span className="text-[11px] font-semibold uppercase tracking-[.12em] text-slate-300">
                       out of 100
                     </span>
                   </div>
                 </div>
                 <div className="max-w-40">
-                  <p className="text-[10px] font-bold uppercase tracking-[.14em] text-slate-300">
+                  <p className="text-[11px] font-bold uppercase tracking-[.14em] text-slate-300">
                     Overall band
                   </p>
                   <p className="mt-1 text-lg font-semibold leading-tight text-white">
                     {report.overallBand}
                   </p>
                   <span
-                    className="mt-3 inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.08em]"
+                    className="mt-3 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-[.08em]"
                     style={{ borderColor: "#c9a34e99", color: "#f8e6b1" }}
                   >
                     Self Assessment report
@@ -504,7 +504,7 @@ export default function SharedReport() {
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-                <div className="mt-2 flex items-center justify-between border-t border-[var(--border)] pt-3 text-[10px] text-[var(--fg-muted)]">
+                <div className="mt-2 flex items-center justify-between border-t border-[var(--border)] pt-3 text-[11px] text-[var(--fg-muted)]">
                   <span>Lower score</span>
                   <span className="h-px flex-1 mx-3 bg-gradient-to-r from-[#c9a34e] to-[#b48a3d]" />
                   <span>Higher score</span>
@@ -640,7 +640,7 @@ export default function SharedReport() {
                               {domain.label}
                             </h3>
                             <span
-                              className={`text-[10px] font-bold uppercase tracking-wider ${scoreColorClass.split(" ")[0]}`}
+                              className={`text-[11px] font-bold uppercase tracking-wider ${scoreColorClass.split(" ")[0]}`}
                             >
                               {domain.score}/100
                             </span>
@@ -714,7 +714,7 @@ export default function SharedReport() {
           {/* Reflection prompts */}
           <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="rounded-xl border border-[var(--border)] p-5">
-              <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#7d5e1e] mb-3">
+              <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#7d5e1e] mb-3">
                 Role reflection prompts
               </p>
               <ul className="space-y-3 text-sm leading-6 text-[#4a566a]">
@@ -726,7 +726,7 @@ export default function SharedReport() {
               </ul>
             </div>
             <div className="rounded-xl border border-[var(--border)] p-5">
-              <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#7d5e1e] mb-3">
+              <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#7d5e1e] mb-3">
                 General reflection
               </p>
               <ul className="space-y-3 text-sm leading-6 text-[#4a566a]">
@@ -754,3 +754,4 @@ export default function SharedReport() {
 }
 
 /* Shared report contract: "getDimensionReflectionPoints(dimension)" "Reflection prompts" */
+

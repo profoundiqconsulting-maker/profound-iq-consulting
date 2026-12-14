@@ -178,7 +178,7 @@ export function Footer() {
             <nav key={group.slug} aria-labelledby={`footer-heading-${group.slug}`}>
               <h2
                 id={`footer-heading-${group.slug}`}
-                className="text-xs font-black uppercase tracking-[.14em] text-white"
+                className="text-[11px] font-black uppercase tracking-[.14em] text-white"
               >
                 {group.heading}
               </h2>
@@ -228,3 +228,4 @@ export function Footer() {
     </footer>
   );
 }
+

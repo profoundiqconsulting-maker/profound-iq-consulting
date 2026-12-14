@@ -283,7 +283,7 @@ export function Header({
         </div>
         {!query && recentSearches.length > 0 && (
           <div className="mt-3" role="listbox" aria-label="Recent searches">
-            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[.12em] text-[#7d5e1e]">
+            <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[.12em] text-[#7d5e1e]">
               Recent searches
             </p>
             {recentSearches.map(item => (
@@ -322,7 +322,7 @@ export function Header({
                   className={`block px-3 py-3 text-sm hover:bg-[#ead9ae] ${index === selectedSearchIndex ? "bg-[#ead9ae]" : ""}`}
                 >
                   <span className="block font-semibold">{item.label}</span>
-                  <span className="mt-1 block text-[10px] uppercase tracking-[.12em] text-[#7d5e1e]">
+                  <span className="mt-1 block text-[11px] uppercase tracking-[.12em] text-[#7d5e1e]">
                     {item.service}
                   </span>
                 </a>
@@ -524,7 +524,7 @@ export function Header({
                         role="menu"
                         className="absolute right-0 top-[calc(100%+8px)] z-[80] w-60 border border-[#c9a34e]/60 bg-[#f7f3e8] p-2 text-[#16243d] shadow-xl"
                       >
-                        <p className="border-b border-[#16243d]/10 px-3 py-2 text-[10px] font-bold uppercase tracking-[.12em] text-[#7d5e1e]">
+                        <p className="border-b border-[#16243d]/10 px-3 py-2 text-[11px] font-bold uppercase tracking-[.12em] text-[#7d5e1e]">
                           {user?.name || "Your profile"}
                         </p>
                         <Link
@@ -580,7 +580,7 @@ export function Header({
                                 type="button"
                                 onClick={() => setTheme("light")}
                                 aria-pressed={theme === "light"}
-                                className={`flex-1 rounded px-2 py-2 text-[10px] ${theme === "light" ? "bg-[#16243d] text-[#f7f3e8]" : "bg-[#ead9ae]"}`}
+                                className={`flex-1 rounded px-2 py-2 text-[11px] ${theme === "light" ? "bg-[#16243d] text-[#f7f3e8]" : "bg-[#ead9ae]"}`}
                               >
                                 <Sun size={12} className="mx-auto" />
                                 Light
@@ -589,7 +589,7 @@ export function Header({
                                 type="button"
                                 onClick={() => setTheme("dark")}
                                 aria-pressed={theme === "dark"}
-                                className={`flex-1 rounded px-2 py-2 text-[10px] ${theme === "dark" ? "bg-[#16243d] text-[#f7f3e8]" : "bg-[#ead9ae]"}`}
+                                className={`flex-1 rounded px-2 py-2 text-[11px] ${theme === "dark" ? "bg-[#16243d] text-[#f7f3e8]" : "bg-[#ead9ae]"}`}
                               >
                                 <Moon size={12} className="mx-auto" />
                                 Dark
@@ -598,7 +598,7 @@ export function Header({
                                 type="button"
                                 onClick={() => setTheme("auto")}
                                 aria-pressed={theme === "auto"}
-                                className={`flex-1 rounded px-2 py-2 text-[10px] ${theme === "auto" ? "bg-[#c9a34e] text-[#16243d]" : "bg-[#ead9ae]"}`}
+                                className={`flex-1 rounded px-2 py-2 text-[11px] ${theme === "auto" ? "bg-[#c9a34e] text-[#16243d]" : "bg-[#ead9ae]"}`}
                               >
                                 Auto
                               </button>
@@ -643,7 +643,7 @@ export function Header({
 
         {contextLabel && !isWorkspace && (
           <div className="border-t border-white/10 bg-[#0d1a2f] px-4 py-2 sm:px-6">
-            <div className="container flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.12em] text-[#dce4ef]">
+            <div className="container flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.12em] text-[#dce4ef]">
               <Link href="/" className="transition-colors hover:text-[#ead9ae]">
                 Home
               </Link>
@@ -677,3 +677,4 @@ export function Header({
     </>
   );
 }
+

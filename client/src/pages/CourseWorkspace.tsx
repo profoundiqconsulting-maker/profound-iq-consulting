@@ -76,10 +76,6 @@ import {
   lessonRefKey,
   parseLessonRef,
 } from "@shared/courseProgressIds";
-import {
-  generateLessonVisuals,
-  type GeneratedVisualAsset,
-} from "@shared/courseVisuals";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
@@ -387,7 +383,6 @@ type LessonContentProps = {
   setReflectionText: (v: string) => void;
   xp: number;
   streak: number;
-  visualAssets: GeneratedVisualAsset[];
 };
 
 function LessonContent({
@@ -405,7 +400,6 @@ function LessonContent({
   setReflectionText,
   xp,
   streak,
-  visualAssets,
 }: LessonContentProps) {
   const [celebration, setCelebration] = useState(false);
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
@@ -515,7 +509,7 @@ function LessonContent({
             className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-full border-[var(--brand)]/60 bg-[#ead9ae]/90 px-6 py-2 shadow-2xl"
           >
             <Sparkles size={16} className="text-[var(--brand-light)] animate-bounce" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-[#8b5e14]">
+            <span className="text-[11px] font-black uppercase tracking-widest text-[#8b5e14]">
               +{XP_PER_LESSON} XP earned
             </span>
           </motion.div>
@@ -526,7 +520,7 @@ function LessonContent({
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
             <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-black ${isComplete ? "border-[var(--brand)] bg-[#ead9ae]/40 text-[#8b5e14]" : "border-[#16243d]/20 text-[#4a566a]"}`}
+              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-black ${isComplete ? "border-[var(--brand)] bg-[#ead9ae]/40 text-[#8b5e14]" : "border-[#16243d]/20 text-[#4a566a]"}`}
             >
               {isComplete ? <Check size={10} /> : <Clock size={10} />}
               {isComplete ? " Complete" : " In progress"}
@@ -535,10 +529,7 @@ function LessonContent({
           <h1 className="display mt-2 text-3xl tracking-[-.04em] text-[#16243d] sm:text-4xl">
             {lesson.title}
           </h1>
-          <p className="mt-4 text-base leading-8 text-[#4a566a]">
-            {lesson.summary}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613]">
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613]">
             <span className="flex items-center gap-1 opacity-50">
               <GraduationCap size={12} className="text-[var(--brand-light)]" />
               Lesson {lessonIndex + 1} of {totalLessons}
@@ -549,15 +540,15 @@ function LessonContent({
             </span>
           </div>
           <div className="mt-3 flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
               <Trophy size={10} className="text-[var(--brand-light)]" />
               {gamificationLevel(xp)}
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
               <Flame size={10} className="text-[var(--brand-light)]" />
               {streak} day streak
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
               <Target size={10} className="text-[var(--brand-light)]" />
               {xp} XP
             </span>
@@ -569,7 +560,7 @@ function LessonContent({
               type="button"
               disabled
               aria-label={`Mark complete available after ${MIN_REFLECTION_WORDS} words in the reflection (${reflectionWordCount} of ${MIN_REFLECTION_WORDS} words entered)`}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/20 px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#4a566a] cursor-not-allowed opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/20 px-5 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#4a566a] cursor-not-allowed opacity-60"
             >
               <Lock size={14} className="text-[#4a566a]" />
               {reflectionWordCount}/{MIN_REFLECTION_WORDS} words required
@@ -581,13 +572,13 @@ function LessonContent({
                 type="button"
                 onClick={handleComplete}
                 aria-label="Mark as complete"
-                className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand)] bg-[var(--brand)] px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] shadow-lg transition-all hover:shadow-xl hover:bg-[#b38e3f] active:scale-95"
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand)] bg-[var(--brand)] px-5 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] shadow-lg transition-all hover:shadow-xl hover:bg-[#b38e3f] active:scale-95"
               >
                 <Check size={14} /> Mark complete
               </button>
             )}
           {isComplete && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--brand)]/40 bg-[#ead9ae]/40 px-4 py-2 text-[10px] font-black uppercase tracking-[.10em] text-[#8b5e14]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--brand)]/40 bg-[#ead9ae]/40 px-4 py-2 text-[11px] font-black uppercase tracking-[.10em] text-[#8b5e14]">
               <CheckCircle2 size={14} className="text-[var(--brand-light)]" />
               Complete
             </span>
@@ -606,40 +597,6 @@ function LessonContent({
             <ObjectivesList objectives={lesson.objectives} />
           )}
 
-        {/* Visual assets row — first section only */}
-        {activeSectionIndex === 0 && (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {visualAssets.map(asset => (
-            <motion.div
-              key={asset.type}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                delay: range(4).indexOf(visualAssets.indexOf(asset)) * 0.08,
-                duration: 0.4,
-              }}
-              className="rounded-2xl border border-[#16243d]/15 bg-white/50 p-6 shadow-sm flex flex-col"
-            >
-              <div className="flex items-center gap-2 mb-3">
-                <span
-                  className={`text-[10px] font-black uppercase tracking-[.14em] ${asset.type === "flowchart" ? "text-[var(--brand-light)]" : asset.type === "diagram" ? "text-[var(--brand)]" : asset.type === "illustration" ? "text-[#5d4613]" : "text-[#4a566a]"}`}
-                >
-                  {asset.label}
-                </span>
-              </div>
-              <div className="flex-1 min-h-[200px] flex items-center justify-center border border-[#16243d]/10 rounded-xl bg-[#f7f3e8]/40 overflow-hidden relative">
-                <div
-                  className="absolute inset-0"
-                  dangerouslySetInnerHTML={{ __html: asset.svg }}
-                />
-              </div>
-              <p className="mt-3 text-[10px] leading-5 text-[#4a566a] text-center">
-                {asset.caption}
-              </p>
-            </motion.div>
-          ))}
-            </div>
-        )}
 
         {lesson.sections.length > 0 && (
           <>
@@ -653,7 +610,7 @@ function LessonContent({
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[.18em] text-[var(--brand)]">
+                  <p className="text-[11px] font-black uppercase tracking-[.18em] text-[var(--brand)]">
                     Section {activeSectionIndex + 1} of{" "}
                     {lesson.sections.length}
                   </p>
@@ -709,7 +666,29 @@ function LessonContent({
                 </>
               )}
               {lesson.sections[activeSectionIndex].heading ===
+                "Practise through a small experiment" && (
+                <>
+                  <VariedExercise exercise={lesson.exercise} lessonId={lesson.id} />
+                  {(lesson.exercises ?? []).map((extra, extraIndex) => (
+                    <VariedExercise
+                      key={extraIndex}
+                      exercise={extra}
+                      lessonId={`${lesson.id}-extra-${extraIndex}`}
+                    />
+                  ))}
+                  <ResponseTasksPanel
+                    tasks={lesson.responseTasks}
+                    storageKey={`piq-course-tasks-${courseSlug}-${lesson.id}`}
+                  />
+                </>
+              )}
+              {lesson.sections[activeSectionIndex].heading ===
                 "Scenario Application" &&
+                lesson.simulation && (
+                  <ScenarioExercise simulation={lesson.simulation} lessonId={lesson.id} />
+                )}
+              {lesson.sections[activeSectionIndex].heading ===
+                "Use the simulation and transfer" &&
                 lesson.simulation && (
                   <ScenarioExercise simulation={lesson.simulation} lessonId={lesson.id} />
                 )}
@@ -754,7 +733,7 @@ function LessonContent({
                     </h4>
                     <div className="grid gap-4 sm:grid-cols-3">
                       <div className="rounded-2xl border border-[var(--brand)]/30 bg-[#fffaf0] p-5">
-                        <p className="text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand-light)]">
+                        <p className="text-[11px] font-black uppercase tracking-[.14em] text-[var(--brand-light)]">
                           Context
                         </p>
                         <RichText
@@ -763,7 +742,7 @@ function LessonContent({
                         />
                       </div>
                       <div className="rounded-2xl border border-[var(--brand)]/30 bg-[#fffaf0] p-5">
-                        <p className="text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand-light)]">
+                        <p className="text-[11px] font-black uppercase tracking-[.14em] text-[var(--brand-light)]">
                           Move
                         </p>
                         <RichText
@@ -772,7 +751,7 @@ function LessonContent({
                         />
                       </div>
                       <div className="rounded-2xl border border-[var(--brand)]/30 bg-[#fffaf0] p-5">
-                        <p className="text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand-light)]">
+                        <p className="text-[11px] font-black uppercase tracking-[.14em] text-[var(--brand-light)]">
                           Result
                         </p>
                         <RichText
@@ -1093,26 +1072,26 @@ function LessonContent({
                     </div>
                     <div className="mt-4 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-black uppercase tracking-[.12em] text-[#4a566a]">
+                        <span className="text-[11px] font-black uppercase tracking-[.12em] text-[#4a566a]">
                           {reflectionWordCount} words · minimum{" "}
                           {MIN_REFLECTION_WORDS}
                         </span>
                         {lastSavedAt && (
-                          <span className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
+                          <span className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">
                             · Saved {lastSavedAt}
                           </span>
                         )}
                       </div>
                       <span
                         aria-live="polite"
-                        className={`text-[10px] font-black uppercase tracking-[.12em] ${reflectionWordCount >= MIN_REFLECTION_WORDS ? "text-[#16243d]" : "text-[var(--brand-light)]"}`}
+                        className={`text-[11px] font-black uppercase tracking-[.12em] ${reflectionWordCount >= MIN_REFLECTION_WORDS ? "text-[#16243d]" : "text-[var(--brand-light)]"}`}
                       >
                         {reflectionWordCount >= MIN_REFLECTION_WORDS
                           ? "Ready to complete"
                           : `${MIN_REFLECTION_WORDS - reflectionWordCount} more words required`}
                       </span>
                     </div>
-                    <p className="mt-3 text-[10px] font-black uppercase tracking-[.12em] text-[#4a566a]">
+                    <p className="mt-3 text-[11px] font-black uppercase tracking-[.12em] text-[#4a566a]">
                       Your reflection is saved automatically and counts toward
                       module completion.
                     </p>
@@ -1132,7 +1111,7 @@ function LessonContent({
                       alt={lesson.illustration.visualAlt}
                       className="max-w-lg h-auto rounded-2xl shadow-lg"
                     />
-                    <p className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
+                    <p className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
                       {lesson.illustration.caption}
                     </p>
                   </motion.div>
@@ -1157,7 +1136,7 @@ function LessonContent({
               <div className="flex flex-col items-center gap-2">
                 <span
                   aria-live="polite"
-                  className="text-center text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613]"
+                  className="text-center text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613]"
                 >
                   Section {activeSectionIndex + 1} of {lesson.sections.length}
                 </span>
@@ -1419,7 +1398,7 @@ export default function CourseWorkspace() {
             </h1>
             <Link
               href="/courses"
-              className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#16243d] px-6 py-4 text-[10px] font-black uppercase tracking-[.15em] text-[#f7f3e8] transition-all hover:shadow-md"
+              className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#16243d] px-6 py-4 text-[11px] font-black uppercase tracking-[.15em] text-[#f7f3e8] transition-all hover:shadow-md"
             >
               <ArrowLeft size={14} /> Browse all courses
             </Link>
@@ -1651,7 +1630,7 @@ export default function CourseWorkspace() {
           </button>
         )}
         <Link
-          href="/dashboard/certificates"
+          href="/dashboard"
           className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/25 bg-white px-5 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] transition hover:border-[#16243d]"
         >
           <Award size={13} aria-hidden="true" /> My certificates
@@ -1687,7 +1666,7 @@ export default function CourseWorkspace() {
             </p>
           </div>
           <div className="text-right">
-            <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613]">
+            <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613]">
               Paid so far
             </p>
             <p className="display text-2xl text-[#16243d]">
@@ -1747,7 +1726,7 @@ export default function CourseWorkspace() {
                   </p>
                 </div>
                 {isPaid ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--success)] bg-[var(--success)]/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[.1em] text-[var(--success-hover)]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--success)] bg-[var(--success)]/10 px-2.5 py-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--success-hover)]">
                     <Check size={12} aria-hidden="true" /> Paid
                   </span>
                 ) : isNext && !hasStageAccessGrant ? (
@@ -1761,7 +1740,7 @@ export default function CourseWorkspace() {
                     Pay KES {stageRow.amountKes.toLocaleString()}
                   </button>
                 ) : (
-                  <span className="rounded-full border border-[#16243d]/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-[.1em] text-[#4a566a]">
+                  <span className="rounded-full border border-[#16243d]/20 px-2.5 py-1 text-[11px] font-black uppercase tracking-[.1em] text-[#4a566a]">
                     Pending
                   </span>
                 )}
@@ -2142,7 +2121,7 @@ export default function CourseWorkspace() {
           <div className="mx-auto max-w-4xl">
             <Link
               href="/courses"
-              className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.14em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
+              className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.14em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
             >
               <ArrowLeft size={14} /> All courses
             </Link>
@@ -2212,7 +2191,7 @@ export default function CourseWorkspace() {
                     />
                     <Link
                       href={`/auth?mode=login&returnTo=${encodeURIComponent(`/courses/${course.slug}?workspace=1`)}`}
-                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--brand)]/70 px-5 py-4 text-[10px] font-black uppercase tracking-[.15em] text-[#f7f3e8] transition-all hover:shadow-md"
+                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--brand)]/70 px-5 py-4 text-[11px] font-black uppercase tracking-[.15em] text-[#f7f3e8] transition-all hover:shadow-md"
                     >
                       Already have an account? Sign in <ArrowRight size={14} />
                     </Link>
@@ -2309,22 +2288,19 @@ export default function CourseWorkspace() {
           <div className="mx-auto max-w-5xl">
             <div className="mb-8 flex items-center justify-between">
               <Link
-                href={`/courses/${course.slug}`}
-                onClick={() => {
-                  hasAutoNavigated.current = true;
-                }}
-                className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
+                href={`/courses/${course.slug}/modules`}
+                className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
               >
                 <ArrowLeft size={12} /> Back to modules
               </Link>
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] px-3 py-1 text-[10px] font-black uppercase tracking-[.10em] text-[#4a566a]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] px-3 py-1 text-[11px] font-black uppercase tracking-[.10em] text-[#4a566a]">
                   Module {modIndex + 1}
                 </span>
-                <span className="text-[10px] font-black uppercase tracking-[.10em] text-[#4a566a]">
+                <span className="text-[11px] font-black uppercase tracking-[.10em] text-[#4a566a]">
                   &gt;
                 </span>
-                <span className="text-[10px] font-black uppercase tracking-[.10em] text-[var(--brand)]">
+                <span className="text-[11px] font-black uppercase tracking-[.10em] text-[var(--brand)]">
                   Lesson {position.lessonIndex + 1}
                 </span>
               </div>
@@ -2333,7 +2309,7 @@ export default function CourseWorkspace() {
             {/* Course progress header */}
             <div className="mb-8 flex items-center justify-between gap-4">
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613] mb-1">
+                <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613] mb-1">
                   Course progress
                 </p>
                 <div className="flex items-center gap-3">
@@ -2363,7 +2339,7 @@ export default function CourseWorkspace() {
                         className="text-[#8b5e14] transition-all duration-500 ease-out"
                       />
                     </svg>
-                    <span className="absolute inset-0 flex items-center justify-center text-[10px] font-black text-[#16243d]">
+                    <span className="absolute inset-0 flex items-center justify-center text-[11px] font-black text-[#16243d]">
                       {courseProgress}%
                     </span>
                   </div>
@@ -2371,7 +2347,7 @@ export default function CourseWorkspace() {
                     <p className="text-xs font-bold tracking-tight text-[#16243d] leading-none">
                       Module {modIndex + 1} of {course.modules.length}
                     </p>
-                    <p className="mt-1 text-[10px] text-[var(--fg-muted)] leading-none">
+                    <p className="mt-1 text-[11px] text-[var(--fg-muted)] leading-none">
                       Lesson {position.lessonIndex + 1} of {lessonsInCurrentModule} · {nextMilestone}
                     </p>
                   </div>
@@ -2384,7 +2360,7 @@ export default function CourseWorkspace() {
                 </div>
               </div>
               <div className="text-right hidden sm:block">
-                <p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#5d4613] mb-1">
+                <p className="text-[11px] font-bold uppercase tracking-[.12em] text-[#5d4613] mb-1">
                   Module progress
                 </p>
                 <p className="text-lg font-black text-[#16243d] leading-none">
@@ -2512,7 +2488,6 @@ export default function CourseWorkspace() {
                   setReflectionText={setReflectionDraft}
                   xp={progress.xp}
                   streak={progress.streak}
-                  visualAssets={selectedLesson.visualAssets}
                 />
                 <AITutorWidget
                   lessonContext={{
@@ -2585,16 +2560,13 @@ export default function CourseWorkspace() {
             <div className="mx-auto max-w-5xl">
               <div className="mb-8 flex items-center justify-between">
                 <Link
-                  href={`/courses/${course.slug}`}
-                  onClick={() => {
-                    hasAutoNavigated.current = true;
-                  }}
-                  className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
+                  href={`/courses/${course.slug}/modules`}
+                  className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
                 >
                   <ArrowLeft size={12} /> Back to modules
                 </Link>
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] px-3 py-1 text-[10px] font-black uppercase tracking-[.10em] text-[var(--brand)]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] px-3 py-1 text-[11px] font-black uppercase tracking-[.10em] text-[var(--brand)]">
                     Module {modIdx + 1} of {course.modules.length}
                   </span>
                 </div>
@@ -2659,7 +2631,7 @@ export default function CourseWorkspace() {
                   <div className="rounded-3xl border border-[#16243d]/15 bg-[var(--card)] p-8 shadow-xl mb-10">
                     <div className="flex items-start justify-between gap-6">
                       <div className="flex-1">
-                        <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613]">
+                        <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613]">
                           Module {modIdx + 1} of {course.modules.length}
                         </p>
                         <h1 className="display mt-2 text-3xl tracking-tight text-[#16243d]">
@@ -2670,21 +2642,21 @@ export default function CourseWorkspace() {
                         </p>
                         <div className="mt-6 flex items-center gap-3">
                           <span
-                            className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[.10em] ${modStatus.isFree || modStatus.isPaid ? "border-[var(--brand)]/40 bg-[#ead9ae]/40 text-[#8b5e14]" : "border-[#16243d]/20 text-[#4a566a]"}`}
+                            className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-[.10em] ${modStatus.isFree || modStatus.isPaid ? "border-[var(--brand)]/40 bg-[#ead9ae]/40 text-[#8b5e14]" : "border-[#16243d]/20 text-[#4a566a]"}`}
                           >
                             {modStatus.isFree
                               ? "Free"
                               : `Stage ${modStatus.requiredStage}`}
                           </span>
                           {isModComplete && (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--brand)]/40 bg-[#ead9ae]/40 px-3 py-1 text-[10px] font-black uppercase tracking-[.10em] text-[#8b5e14]">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--brand)]/40 bg-[#ead9ae]/40 px-3 py-1 text-[11px] font-black uppercase tracking-[.10em] text-[#8b5e14]">
                               <Check size={10} /> Complete
                             </span>
                           )}
                         </div>
                       </div>
                       <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--brand)]/30 bg-[#fffaf0]">
-                        <span className="text-[10px] font-black text-[var(--brand)]">
+                        <span className="text-[11px] font-black text-[var(--brand)]">
                           {modIdx + 1}
                         </span>
                       </div>
@@ -2770,7 +2742,7 @@ export default function CourseWorkspace() {
                           {!canAccessLesson &&
                             modStatus.isPaid &&
                             prevLessonDone && (
-                              <p className="mt-2 text-[10px] text-[var(--brand-light)]">
+                              <p className="mt-2 text-[11px] text-[var(--brand-light)]">
                                 Previous lesson required
                               </p>
                             )}
@@ -2841,7 +2813,7 @@ export default function CourseWorkspace() {
                     {prevModule && (
                       <Link
                         href={moduleUrl(course.slug, prevModule.id)}
-                        className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/20 px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613] transition-colors hover:border-[var(--brand)] hover:bg-[#fffaf0]"
+                        className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/20 px-5 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613] transition-colors hover:border-[var(--brand)] hover:bg-[#fffaf0]"
                       >
                         <ArrowLeft size={12} />
                         Previous module
@@ -2850,28 +2822,28 @@ export default function CourseWorkspace() {
                     {nextModule && isModComplete ? (
                       <Link
                         href={moduleUrl(course.slug, nextModule.id)}
-                        className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand)] bg-[var(--brand)] px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] shadow-lg transition-all hover:shadow-xl hover:bg-[#b38e3f] active:scale-95"
+                        className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand)] bg-[var(--brand)] px-5 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] shadow-lg transition-all hover:shadow-xl hover:bg-[#b38e3f] active:scale-95"
                       >
                         Next module <ArrowRight size={12} />
                       </Link>
                     ) : nextModule ? (
                       <button
                         disabled
-                        className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/20 bg-[#16243d]/5 px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#4a566a] cursor-not-allowed opacity-60"
+                        className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/20 bg-[#16243d]/5 px-5 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#4a566a] cursor-not-allowed opacity-60"
                       >
                         Next module
                         <span className="text-[9px] ml-1">· Complete this module first</span>
                       </button>
                     ) : null}
                     {!prevModule && !nextModule && (
-                      <span className="text-[10px] font-black uppercase tracking-[.12em] text-[#4a566a]">
+                      <span className="text-[11px] font-black uppercase tracking-[.12em] text-[#4a566a]">
                         This is the only module
                       </span>
                     )}
                     {!nextModule && (
                       <Link
                         href={`/courses/${course.slug}`}
-                        className="inline-flex items-center gap-2 rounded-xl bg-[#16243d] px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#f7f3e8] transition hover:bg-[#243c60]"
+                        className="inline-flex items-center gap-2 rounded-xl bg-[#16243d] px-5 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8] transition hover:bg-[#243c60]"
                       >
                         <ArrowLeft size={12} aria-hidden="true" /> Back to course
                         home
@@ -2934,15 +2906,12 @@ export default function CourseWorkspace() {
           <div className="mx-auto max-w-5xl">
             <div className="mb-2 flex items-center justify-between">
               <Link
-                href={`/courses/${course.slug}`}
-                onClick={() => {
-                  hasAutoNavigated.current = true;
-                }}
-                className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
+                href={`/courses/${course.slug}/modules`}
+                className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
               >
                 <ArrowLeft size={12} /> Back to modules
               </Link>
-              <span className="rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] px-3 py-1 text-[10px] font-black uppercase tracking-[.10em] text-[var(--brand)]">
+              <span className="rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] px-3 py-1 text-[11px] font-black uppercase tracking-[.10em] text-[var(--brand)]">
                 100% complete
               </span>
             </div>
@@ -2970,7 +2939,7 @@ export default function CourseWorkspace() {
         <div className="mx-auto max-w-5xl">
           <Link
             href="/courses"
-            className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.14em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
+            className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.14em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
           >
             <ArrowLeft size={14} /> All courses
           </Link>
@@ -3019,7 +2988,7 @@ export default function CourseWorkspace() {
                 </p>
                 <h2 className="display mt-1 text-2xl">Learning signal</h2>
               </div>
-              <span className="text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613]">
+              <span className="text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613]">
                 Lessons + quizzes
               </span>
             </div>
@@ -3028,7 +2997,7 @@ export default function CourseWorkspace() {
                 <p className="display text-5xl tracking-[-.05em] text-[#16243d]">
                   {courseProgress}%
                 </p>
-                <span className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand-light)]">
+                <span className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand-light)]">
                   {gamificationLevel(progress.xp)}
                 </span>
               </div>
@@ -3042,7 +3011,7 @@ export default function CourseWorkspace() {
               <ProgressMotionBar value={Math.min(courseProgress, 100)} height={12} />
               <EncouragementMessage value={courseProgress} className="mt-2" />
             </div>
-            <div className="mt-3 flex items-center justify-between text-[10px] font-black uppercase tracking-[.12em] text-[#4a566a]">
+            <div className="mt-3 flex items-center justify-between text-[11px] font-black uppercase tracking-[.12em] text-[#4a566a]">
               <span>
                 {progress.xp} XP · {progress.streak} day streak ·{" "}
                 {progress.badges.length} badges
@@ -3133,12 +3102,12 @@ export default function CourseWorkspace() {
                     <div className="flex items-center justify-between gap-3 mb-4">
                       <div className="flex items-center gap-2">
                         <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--brand)]/30 bg-[#fffaf0]">
-                          <span className="text-[10px] font-black text-[var(--brand)]">
+                          <span className="text-[11px] font-black text-[var(--brand)]">
                             {index + 1}
                           </span>
                         </div>
                         <div>
-                          <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613]">
+                          <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613]">
                             Module
                           </p>
                           <ChevronRight
@@ -3167,7 +3136,7 @@ export default function CourseWorkspace() {
                     </h3>
                     {!canAccess && !modStatus.isFree && (
                       <p className="mt-3">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#16243d] px-3 py-1.5 text-[10px] font-black uppercase tracking-[.08em] text-[#e8c96a]">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#16243d] px-3 py-1.5 text-[11px] font-black uppercase tracking-[.08em] text-[#e8c96a]">
                           <Unlock size={11} aria-hidden="true" />
                           Unlock{" "}
                           {formatStageModuleRange(
@@ -3176,7 +3145,7 @@ export default function CourseWorkspace() {
                           )}
                         </span>
                         {!prevModComplete && (
-                          <span className="mt-2 block text-[10px] text-[#5d4613]">
+                          <span className="mt-2 block text-[11px] text-[#5d4613]">
                             Finish Module {index} first
                           </span>
                         )}
@@ -3204,7 +3173,7 @@ export default function CourseWorkspace() {
                           )}
                         </div>
                         {isModComplete && (
-                          <div className="mt-3 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[.10em] text-[#8b5e14]">
+                          <div className="mt-3 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[.10em] text-[#8b5e14]">
                             <Check size={12} /> Complete &nbsp;
                             <span className="text-[var(--brand-light)]">
                               +{XP_PER_MODULE} XP
@@ -3237,9 +3206,6 @@ export default function CourseWorkspace() {
   );
 }
 
-function range(n: number): number[] {
-  return Array.from({ length: n }, (_, i) => i);
-}
 
 function isSpecialSection(heading: string): boolean {
   return [
@@ -3257,5 +3223,6 @@ function moduleLessons(moduleId: string | null, modules: CourseModule[]) {
 
 /* Workspace contract: /courses/${course.slug}?workspace=1 "aria-label=\"Overall course progress\"" "lesson access opens right after payment verification" "function EnrollButton" "function readProgress" "stage: 1" "initializeStageInlinePayment.useMutation" "canAccessCourseLessons" "Create your learner account to begin" "disabled={pending || !name.trim() || !email.trim() || !consent}" "I confirm these details may be used for enrollment" "quizScores" "CourseShareActions" "verifyStagePayment" "Payment verified" "Share this course" */
 /* aria-label="Overall course progress" */
+
 
 

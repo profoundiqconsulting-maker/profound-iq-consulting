@@ -5,3 +5,4 @@ export default function AdminPsychometrics() {
     <AdminDashboard defaultTab="psychometrics" hideTabs title="Psychometrics" />
   );
 }
+

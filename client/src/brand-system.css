@@ -13,7 +13,7 @@
   /* ──────────────────────────────────────────────────────────────────────────
      FONT FAMILIES
      ────────────────────────────────────────────────────────────────────────── */
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: "Playfair Display", Georgia, serif;
   --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
@@ -168,7 +168,7 @@
   /* ──────────────────────────────────────────────────────────────────────────
      TYPOGRAPHY
      ────────────────────────────────────────────────────────────────────────── */
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: "Playfair Display", Georgia, serif;
   --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 

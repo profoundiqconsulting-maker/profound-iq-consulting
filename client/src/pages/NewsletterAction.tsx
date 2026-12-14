@@ -110,7 +110,7 @@ export default function NewsletterAction({ action }: { action: Action }) {
             <Link
               href="/blog"
               onClick={() => navigate("/blog")}
-              className="mt-8 inline-flex min-h-12 items-center justify-center bg-[#16243d] px-5 text-[10px] font-black uppercase tracking-[.14em] text-[#f7f3e8] transition hover:bg-[var(--brand)] hover:text-[var(--brand-fg)]"
+              className="mt-8 inline-flex min-h-12 items-center justify-center bg-[#16243d] px-5 text-[11px] font-black uppercase tracking-[.14em] text-[#f7f3e8] transition hover:bg-[var(--brand)] hover:text-[var(--brand-fg)]"
             >
               Return to Insights
             </Link>
@@ -120,3 +120,4 @@ export default function NewsletterAction({ action }: { action: Action }) {
     </PublicPageShell>
   );
 }
+

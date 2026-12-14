@@ -51,8 +51,8 @@ export function CTABand({
           </h2>
           {subhead && (
             <p
-              className={`mt-5 text-sm text-[var(--fg-muted)] leading-7 sm:text-base sm:max-w-[30rem] sm:mx-auto ${
-                inverted ? "text-[var(--fg-muted)]" : "text-[#4a566a]"
+              className={`mt-5 text-sm leading-7 sm:text-base sm:max-w-[30rem] sm:mx-auto ${
+                inverted ? "text-[#c3cedd]" : "text-[#4a566a]"
               }`}
             >
               {subhead}
@@ -61,14 +61,14 @@ export function CTABand({
           <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-center gap-4">
             <Link
               href={primaryHref}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-6 py-4 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] transition-colors hover:bg-[var(--brand-hover)] hover:shadow-lg hover:shadow-[var(--brand)]/20"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-6 py-4 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] transition-colors hover:bg-[var(--brand-hover)] hover:shadow-lg hover:shadow-[var(--brand)]/20"
             >
               {primaryLabel} <ArrowUpRight size={14} />
             </Link>
             {secondaryLabel && secondaryHref && (
               <Link
                 href={secondaryHref}
-                className={`inline-flex items-center justify-center gap-2 rounded-lg border-2 px-6 py-4 text-[10px] font-black uppercase tracking-[.12em] transition-colors ${
+                className={`inline-flex items-center justify-center gap-2 rounded-lg border-2 px-6 py-4 text-[11px] font-black uppercase tracking-[.12em] transition-colors ${
                   inverted
                     ? "border-white/40 text-[#f7f3e8] hover:border-white hover:bg-white/5"
                     : "border-[var(--border)] text-[#16243d] hover:border-[var(--brand)] hover:bg-[var(--brand-muted)] hover:text-[#8b5e14]"
@@ -83,3 +83,4 @@ export function CTABand({
     </section>
   );
 }
+

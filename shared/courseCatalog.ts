@@ -5,10 +5,17 @@ export const STANDARD_COURSE_STAGE_AMOUNTS_KES = [0, 1666, 1666, 1667] as const;
 export const COURSE_PASS_MARK = 50;
 
 export type LessonSection = { heading: string; body: string; callout?: string };
+export type LessonSimulationFollowUp = {
+  prompt: string;
+  options: string[];
+  feedback: string[];
+};
 export type LessonSimulation = {
   prompt: string;
   options: string[];
   feedback: string[];
+  /** Optional second step shown after choosing the matching first option. */
+  followUps?: (LessonSimulationFollowUp | null)[];
 };
 export type LessonResponseTask = {
   id: string;
@@ -16,9 +23,19 @@ export type LessonResponseTask = {
   placeholder: string;
   required: boolean;
 };
-import type { GeneratedVisualAsset } from "./courseVisuals";
-import { generateLessonVisuals } from "./courseVisuals";
 import { enrichCourseLesson } from "./lessonEnrichment";
+import {
+  EFFECTIVE_COMMUNICATION_SLUG,
+  enhanceEffectiveCommunicationModules,
+} from "./effectiveCommunicationCourse";
+import {
+  ENTREPRENEURIAL_MINDSET_SLUG,
+  enhanceEntrepreneurialMindsetModules,
+} from "./entrepreneurialMindsetCourse";
+import {
+  DIGITAL_MARKETING_SLUG,
+  enhanceDigitalMarketingModules,
+} from "./digitalMarketingCourse";
 import { getPreUniCourse } from "./preUniversityMentorshipCourse";
 
 export type LessonIllustration = {
@@ -54,7 +71,17 @@ export type LessonChart = {
   values: number[];
   caption: string;
 };
-export type LessonExerciseKind = "sequence" | "cloze" | "match" | "judge";
+export type LessonExerciseKind =
+  | "sequence"
+  | "cloze"
+  | "match"
+  | "judge"
+  | "fillBlank"
+  | "flashcards"
+  | "categorize"
+  | "spotError"
+  | "evidenceHunt"
+  | "compareContrast";
 export type LessonExercise = {
   kind?: LessonExerciseKind;
   prompt: string;
@@ -62,10 +89,18 @@ export type LessonExercise = {
   blankedSentence?: string;
   options?: string[];
   answer?: string;
+  alternates?: string[];
+  hint?: string;
   pairs?: { term: string; definition: string }[];
   statement?: string;
   statementTrue?: boolean;
   explanation?: string;
+  buckets?: string[];
+  sentences?: string[];
+  compareLeftTitle?: string;
+  compareRightTitle?: string;
+  compareLeft?: string[];
+  compareRight?: string[];
 };
 export type CourseLesson = {
   id: string;
@@ -82,11 +117,12 @@ export type CourseLesson = {
   reflectionPrompt: string;
   keyTakeaway: string;
   illustration: LessonIllustration;
-  visualAssets: GeneratedVisualAsset[];
   quote?: LessonQuote;
   framework?: LessonFramework;
   chart?: LessonChart;
   exercise?: LessonExercise;
+  /** Additional embedded exercises rendered alongside `exercise`. */
+  exercises?: LessonExercise[];
 };
 export type CourseQuizQuestion = {
   id: string;
@@ -143,6 +179,7 @@ export type CourseDefinition = {
   category: CourseCategory;
   skillLevel: CourseSkillLevel;
   coverImage: string;
+  pathway?: "junior" | "senior" | "professional";
 };
 
 const moduleMotifAlts = [
@@ -339,16 +376,6 @@ const lessonContent = (
     "turning an intention into a small habit that can survive a busy week",
   ];
   const dailyContext = dailyContexts[lessonIndex];
-
-  const visualAssets = generateLessonVisuals(
-    courseSlug,
-    courseTitle,
-    category,
-    theme,
-    lessonTitle,
-    moduleIndex,
-    lessonIndex
-  );
 
   const sections: LessonSection[] = [
     {
@@ -596,7 +623,6 @@ const lessonContent = (
       ],
       experientialReflectionPrompt: `What detail from this story—its atmosphere, pressure, or moment of possibility—connects with your own life, and what will you do differently because of it?`,
     },
-    visualAssets,
     exercise,
   };
 };
@@ -1068,15 +1094,6 @@ const buildPreUniCatalogModules = (course: {
           ? lesson.exercise.pairs.map(pair => ({ ...pair }))
           : undefined,
       },
-      visualAssets: generateLessonVisuals(
-        course.slug,
-        course.title,
-        "Communication & Career",
-        mod.title,
-        lesson.title,
-        moduleIndex,
-        lessonIndex
-      ),
     })),
     quiz: mod.quiz.map((question, questionIndex) => {
       const sourceIndex = mod.lessons.findIndex(
@@ -1672,6 +1689,7 @@ const courseSeeds = [
     ],
     priceKes: COURSE_PRICE_KES,
     stageAmountsKes: STANDARD_COURSE_STAGE_AMOUNTS_KES,
+    pathway: "professional",
   },
   {
     slug: "strategic-growth-mindset",
@@ -1690,6 +1708,7 @@ const courseSeeds = [
     ],
     priceKes: COURSE_PRICE_KES,
     stageAmountsKes: STANDARD_COURSE_STAGE_AMOUNTS_KES,
+    pathway: "professional",
   },
   {
     slug: "professional-presence-influence",
@@ -1708,6 +1727,7 @@ const courseSeeds = [
     ],
     priceKes: COURSE_PRICE_KES,
     stageAmountsKes: STANDARD_COURSE_STAGE_AMOUNTS_KES,
+    pathway: "professional",
   },
   {
     slug: "from-insight-to-action",
@@ -1726,6 +1746,7 @@ const courseSeeds = [
     ],
     priceKes: COURSE_PRICE_KES,
     stageAmountsKes: STANDARD_COURSE_STAGE_AMOUNTS_KES,
+    pathway: "professional",
   },
   {
     slug: "professional-certificate-international-curriculum-pedagogy",
@@ -1750,7 +1771,7 @@ const courseSeeds = [
   {
     slug: "pre-university-mentorship",
     index: "07",
-    title: "Mentoring Course: Essential Life Skills",
+    title: "Essential Life Skills for Success",
     strapline:
       "Money, health, manners, order, communication, emotions, and problem-solving — the capabilities adulthood demands.",
     description:
@@ -1769,6 +1790,7 @@ const courseSeeds = [
     ],
     priceKes: 3999,
     stageAmountsKes: [1333, 1333, 1333],
+    pathway: "senior",
   },
 ] as const;
 
@@ -1851,6 +1873,7 @@ const additionalCourseSeeds = [
       "Protect focus and manage interruptions.",
       "Review capacity and improve the way time is used.",
     ],
+    pathway: "professional",
   },
   {
     slug: "personal-finance-management-essentials",
@@ -1867,6 +1890,7 @@ const additionalCourseSeeds = [
       "Build practical saving and debt strategies.",
       "Connect financial decisions to values and goals.",
     ],
+    pathway: "professional",
   },
   {
     slug: "self-confidence-and-self-esteem",
@@ -1882,6 +1906,7 @@ const additionalCourseSeeds = [
       "Practise assertive, visible contribution.",
       "Build evidence-based self-trust.",
     ],
+    pathway: "professional",
   },
   {
     slug: "emotional-intelligence-mastery",
@@ -1946,6 +1971,7 @@ const additionalCourseSeeds = [
       "Listen for meaning and response.",
       "Handle important conversations with integrity.",
     ],
+    pathway: "senior",
   },
   {
     slug: "lasting-interpersonal-relationships",
@@ -2600,10 +2626,16 @@ export const courseCatalog: CourseDefinition[] = [
   const builtModules =
     course.slug === "pre-university-mentorship"
       ? buildPreUniCatalogModules(course)
-      : course.slug ===
-          "professional-certificate-international-curriculum-pedagogy"
-        ? buildIcpcModules(course)
-        : buildModules(course);
+      : course.slug === EFFECTIVE_COMMUNICATION_SLUG
+        ? enhanceEffectiveCommunicationModules(buildModules(course))
+        : course.slug === ENTREPRENEURIAL_MINDSET_SLUG
+          ? enhanceEntrepreneurialMindsetModules(buildModules(course))
+          : course.slug === DIGITAL_MARKETING_SLUG
+            ? enhanceDigitalMarketingModules(buildModules(course))
+            : course.slug ===
+              "professional-certificate-international-curriculum-pedagogy"
+            ? buildIcpcModules(course)
+            : buildModules(course);
   return {
     ...course,
     modules: builtModules.map(module => ({
@@ -2620,6 +2652,7 @@ export const courseCatalog: CourseDefinition[] = [
         ? "Foundation"
         : courseSkillLevelFor(course),
     coverImage: "",
+    pathway: ("pathway" in course ? course.pathway : undefined) as CourseDefinition["pathway"],
   };
 });
 export const getCourseBySlug = (slug: string) =>

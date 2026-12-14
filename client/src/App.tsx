@@ -10,6 +10,8 @@ import { SeoHead } from "./components/SeoHead";
 import { Footer } from "./components/Footer";
 import { RoleBasedRedirect } from "./components/RoleBasedRedirect";
 import { AdminRouteGuard } from "./components/AdminRouteGuard";
+import { DashboardRouteGuard } from "./components/DashboardRouteGuard";
+import { UniPathMilestoneGuard } from "./components/UniPathMilestoneGuard";
 import { useAuth } from "@/_core/hooks/useAuth";
 import {
   isSeniorMilestonePath,
@@ -28,6 +30,12 @@ const PortalDashboard = lazy(() =>
     default: m.PortalDashboard,
   }))
 );
+const ProfessionalDashboard = lazy(() =>
+  import("./pages/portal/professional/Dashboard")
+);
+const ProfessionalServices = lazy(() =>
+  import("./pages/academy/ProfessionalServices")
+);
 const KJSEASubjects = lazy(() =>
   import("@/pages/portal/junior/KJSEASubjects")
 );
@@ -45,9 +53,8 @@ const SeniorSubjectMatcher = lazy(
 const SeniorUniversityMatch = lazy(
   () => import("./pages/portal/SeniorUniversityMatch")
 );
-const SeniorProgress = lazy(() => import("./pages/portal/SeniorProgress"));
-const SeniorDashboard = lazy(() => import("./pages/portal/SeniorDashboard"));
 const SeniorClusterPoints = lazy(() => import("./pages/portal/SeniorClusterPoints"));
+const SeniorDashboard = lazy(() => import("./pages/portal/SeniorDashboard"));
 const UniPathRoadmap = lazy(() => import("./pages/portal/UniPathRoadmap"));
 const VerifyPayment = lazy(() => import("./pages/portal/senior/VerifyPayment"));
 const UniPathIntroduction = lazy(
@@ -56,10 +63,8 @@ const UniPathIntroduction = lazy(
 const UniPathMentorship = lazy(
   () => import("./pages/portal/UniPathMentorship")
 );
-const SeniorAIAssistant = lazy(
-  () => import("./pages/portal/SeniorAIAssistant")
-);
 const SeniorAnalytics = lazy(() => import("./pages/portal/SeniorAnalytics"));
+const UniPathCourses = lazy(() => import("./pages/portal/UniPathCourses"));
 const About = lazy(() => import("./pages/About"));
 const Services = lazy(() => import("./pages/Services"));
 const SchoolSolutions = lazy(() => import("./pages/SchoolSolutions"));
@@ -92,33 +97,26 @@ const CareerPathVerification = lazy(
 );
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
+const CookiePolicy = lazy(() => import("./pages/CookiePolicy"));
+const AccessibilityStatement = lazy(
+  () => import("./pages/AccessibilityStatement")
+);
 const NotFound = lazy(() => import("./pages/NotFound"));
 const NewsletterAction = lazy(() => import("./pages/NewsletterAction"));
 
 const Courses = lazy(() => import("./pages/Courses"));
 const CourseWorkspace = lazy(() => import("./pages/CourseWorkspace"));
+const CourseModules = lazy(() => import("./pages/CourseModules"));
 const CourseComplete = lazy(() => import("./pages/CourseComplete"));
 const CourseQuizPage = lazy(() => import("./pages/CourseQuizPage"));
 const StaffDashboard = lazy(() => import("./pages/StaffDashboard"));
-const SavedPathwaysPrint = lazy(() => import("./pages/SavedPathwaysPrint"));
-const UserDashboard = lazy(() => import("./pages/UserDashboard"));
-const DashboardAssessment = lazy(() => import("./pages/DashboardAssessment"));
-const DashboardCareerPath = lazy(() => import("./pages/DashboardCareerPath"));
-const DashboardPsychometrics = lazy(
-  () => import("./pages/DashboardPsychometrics")
-);
-const DashboardEnrolledCourses = lazy(
-  () => import("./pages/DashboardEnrolledCourses")
-);
-const DashboardRoadmap = lazy(() => import("./pages/DashboardRoadmap"));
-const DashboardMyWorkspaces = lazy(
-  () => import("./pages/DashboardMyWorkspaces")
-);
-const MyCertificates = lazy(() => import("./pages/MyCertificates"));
-const MyIllustrations = lazy(() => import("./pages/MyIllustrations"));
-const Settings = lazy(() => import("./pages/Settings"));
-const CommunicationInbox = lazy(() => import("./pages/CommunicationInbox"));
 const AdminApp = lazy(() => import("./pages/admin/AdminApp"));
+const Academy = lazy(() => import("./pages/academy/Academy"));
+const AcademyJunior = lazy(() => import("./pages/academy/Junior"));
+const AcademySenior = lazy(() => import("./pages/academy/Senior"));
+const AcademyProfessional = lazy(() => import("./pages/academy/Professional"));
+const GuardianDashboard = lazy(() => import("./pages/GuardianDashboard"));
+const InstructorDashboard = lazy(() => import("./pages/InstructorDashboard"));
 
 /** Legacy /riasec URLs redirect to their /careerpath equivalents,
  * preserving any query string (e.g. ?reference= on reports). */
@@ -253,6 +251,13 @@ function Router() {
     [
       "/portal",
       "/dashboard",
+      "/junior/dashboard",
+      "/senior/dashboard",
+      "/professional/dashboard",
+      "/admin/dashboard",
+      "/staff/dashboard",
+      "/instructor/dashboard",
+      "/organisation/dashboard",
       "/admin",
       "/staff",
       "/settings",
@@ -318,10 +323,86 @@ function Router() {
         />
         <Route path="/courses/:slug/complete" component={CourseComplete} />
         <Route path="/courses/:slug/quiz" component={CourseQuizPage} />
+        <Route path="/courses/:slug/modules" component={CourseModules} />
         <Route path="/courses/:slug" component={CourseWorkspace} />
 
-        {/* Portal routes */}
-        <Route path="/portal" component={() => <PortalHome />} />
+        {/* Academy routes */}
+        <Route path="/academy" component={Academy} />
+        <Route path="/academy/junior" component={AcademyJunior} />
+        <Route path="/academy/senior" component={AcademySenior} />
+        <Route path="/academy/professional" component={AcademyProfessional} />
+        <Route path="/academy/professional/services" component={ProfessionalServices} />
+
+        {/* Guardian and instructor dashboards */}
+        <Route path="/guardian" component={() => (
+          <DashboardRouteGuard requireAuth>
+            <GuardianDashboard />
+          </DashboardRouteGuard>
+        )} />
+        <Route path="/guardian/dashboard" component={() => (
+          <DashboardRouteGuard requireAuth>
+            <GuardianDashboard />
+          </DashboardRouteGuard>
+        )} />
+        <Route path="/instructor" component={() => <Redirect to="/instructor/dashboard" />} />
+        <Route path="/instructor/dashboard" component={() => (
+          <DashboardRouteGuard requireAuth>
+            <InstructorDashboard />
+          </DashboardRouteGuard>
+        )} />
+
+        {/* Harmonized dashboard routes (canonical paths) */}
+        <Route
+          path="/junior/dashboard"
+          component={() => (
+            <DashboardRouteGuard requireAuth={false} allowedPortals={["junior"]}>
+              <PortalDashboard portal="junior" />
+            </DashboardRouteGuard>
+          )}
+        />
+        <Route
+          path="/senior/dashboard"
+          component={() => (
+            <DashboardRouteGuard requireAuth allowedPortals={["senior"]}>
+              <UniPathRoadmap />
+            </DashboardRouteGuard>
+          )}
+        />
+        <Route
+          path="/professional/dashboard"
+          component={() => (
+            <DashboardRouteGuard requireAuth allowedPortals={["professional"]}>
+              <ProfessionalDashboard />
+            </DashboardRouteGuard>
+          )}
+        />
+        <Route
+          path="/admin/dashboard"
+          component={() => (
+            <DashboardRouteGuard requireAuth allowedRoles={["admin"]}>
+              <AdminApp />
+            </DashboardRouteGuard>
+          )}
+        />
+        <Route
+          path="/staff/dashboard"
+          component={() => (
+            <DashboardRouteGuard requireAuth allowedRoles={["staff"]}>
+              <StaffDashboard />
+            </DashboardRouteGuard>
+          )}
+        />
+        <Route
+          path="/organisation/dashboard"
+          component={() => (
+            <DashboardRouteGuard requireAuth allowedPortals={["organisation"]}>
+              <PortalDashboard portal="organisation" />
+            </DashboardRouteGuard>
+          )}
+        />
+
+        {/* Portal routes (backward-compatible redirects to canonical paths) */}
+        <Route path="/portal" component={() => <Redirect to="/junior/dashboard" />} />
         <Route
           path="/portal/junior/KJSEASubjects"
           component={KJSEASubjects}
@@ -351,25 +432,49 @@ function Router() {
           component={JuniorAssessmentsRedirect}
         />
         <Route
-          path="/portal/junior/:rest*"
+          path="/portal/junior/dashboard"
           component={() => <PortalDashboard portal="junior" />}
         />
         <Route
           path="/portal/junior"
-          component={() => <PortalDashboard portal="junior" />}
+          component={() => <Redirect to="/junior/dashboard" />}
+        />
+        <Route
+          path="/portal/junior/:rest*"
+          component={() => (
+            <DashboardRouteGuard requireAuth={false} allowedPortals={["junior"]}>
+              <PortalDashboard portal="junior" />
+            </DashboardRouteGuard>
+          )}
         />
 <Route
           path="/portal/senior/cluster-points"
-          component={() => <SeniorClusterPoints />}
+          component={() => (
+            <UniPathMilestoneGuard milestoneId={2}>
+              <SeniorClusterPoints />
+            </UniPathMilestoneGuard>
+          )}
         />
 <Route
           path="/portal/senior/introduction"
-          component={() => <UniPathIntroduction />}
+          component={() => (
+            <UniPathMilestoneGuard milestoneId={1}>
+              <UniPathIntroduction />
+            </UniPathMilestoneGuard>
+          )}
         />
         <Route path="/portal/senior" component={() => <UniPathRoadmap />} />
         <Route
+          path="/portal/senior/courses"
+          component={() => <UniPathCourses />}
+        />
+        <Route
           path="/portal/senior/mentorship"
-          component={() => <UniPathMentorship />}
+          component={() => (
+            <UniPathMilestoneGuard milestoneId={7}>
+              <UniPathMentorship />
+            </UniPathMilestoneGuard>
+          )}
         />
         <Route
           path="/portal/senior/dashboard"
@@ -377,27 +482,43 @@ function Router() {
         />
         <Route
           path="/portal/senior/psychometric"
-          component={() => <SeniorPsychometric />}
+          component={() => (
+            <UniPathMilestoneGuard milestoneId={4}>
+              <SeniorPsychometric />
+            </UniPathMilestoneGuard>
+          )}
         />
         <Route
           path="/portal/senior/subject-matcher"
-          component={() => <SeniorSubjectMatcher />}
+          component={() => (
+            <UniPathMilestoneGuard milestoneId={3}>
+              <SeniorSubjectMatcher />
+            </UniPathMilestoneGuard>
+          )}
         />
         <Route
           path="/portal/senior/university-match"
-          component={() => <SeniorUniversityMatch />}
+          component={() => (
+            <UniPathMilestoneGuard milestoneId={5}>
+              <SeniorUniversityMatch />
+            </UniPathMilestoneGuard>
+          )}
         />
         <Route
           path="/portal/senior/progress"
-          component={() => <SeniorProgress />}
+          component={() => <Redirect to="/portal/senior" />}
         />
         <Route
           path="/portal/senior/ai-assistant"
-          component={() => <SeniorAIAssistant />}
+          component={() => <Redirect to="/portal/senior" />}
         />
         <Route
           path="/portal/senior/analytics"
-          component={() => <SeniorAnalytics />}
+          component={() => (
+            <UniPathMilestoneGuard milestoneId={6}>
+              <SeniorAnalytics />
+            </UniPathMilestoneGuard>
+          )}
         />
         <Route
           path="/portal/senior/verify-payment"
@@ -405,27 +526,43 @@ function Router() {
         />
         <Route
           path="/portal/tertiary/:rest*"
-          component={() => <Redirect to="/portal/senior" />}
+          component={() => <Redirect to="/senior/dashboard" />}
         />
         <Route
           path="/portal/tertiary"
-          component={() => <Redirect to="/portal/senior" />}
+          component={() => <Redirect to="/senior/dashboard" />}
+        />
+        <Route
+          path="/portal/professional/dashboard"
+          component={() => <Redirect to="/professional/dashboard" />}
         />
         <Route
           path="/portal/professional/:rest*"
-          component={() => <PortalDashboard portal="professional" />}
+          component={() => (
+            <DashboardRouteGuard requireAuth allowedPortals={["professional"]}>
+              <PortalDashboard portal="professional" />
+            </DashboardRouteGuard>
+          )}
         />
         <Route
           path="/portal/professional"
-          component={() => <PortalDashboard portal="professional" />}
+          component={() => <Redirect to="/professional/dashboard" />}
+        />
+        <Route
+          path="/portal/organisation/dashboard"
+          component={() => <Redirect to="/organisation/dashboard" />}
         />
         <Route
           path="/portal/organisation/:rest*"
-          component={() => <PortalDashboard portal="organisation" />}
+          component={() => (
+            <DashboardRouteGuard requireAuth allowedPortals={["organisation"]}>
+              <PortalDashboard portal="organisation" />
+            </DashboardRouteGuard>
+          )}
         />
         <Route
           path="/portal/organisation"
-          component={() => <PortalDashboard portal="organisation" />}
+          component={() => <Redirect to="/organisation/dashboard" />}
         />
         <Route
           path="/admin/*"
@@ -459,39 +596,8 @@ function Router() {
             </Suspense>
           )}
         />
-        <Route
-          path="/dashboard/print-pathways"
-          component={SavedPathwaysPrint}
-        />
         <Route path="/dashboard" component={RoleBasedRedirect} />
-        <Route path="/dashboard/overview" component={UserDashboard} />
-        <Route path="/dashboard/assessment" component={DashboardAssessment} />
-        <Route path="/dashboard/careerpath" component={DashboardCareerPath} />
-        <Route
-          path="/dashboard/psychometrics"
-          component={DashboardPsychometrics}
-        />
-        <Route path="/dashboard/certificates" component={MyCertificates} />
-        <Route path="/dashboard/settings" component={Settings} />
-        <Route path="/dashboard/communication" component={CommunicationInbox} />
-        <Route
-          path="/dashboard/enrolled-courses"
-          component={DashboardEnrolledCourses}
-        />
-        <Route path="/dashboard/roadmap" component={DashboardRoadmap} />
-        <Route
-          path="/dashboard/my-workspaces"
-          component={DashboardMyWorkspaces}
-        />
-        <Route path="/myspace" component={MySpace} />
-        <Route path="/my-illustrations" component={MyIllustrations} />
-        <Route
-          path="/settings"
-          component={() => {
-            useLocation()[1]("/dashboard/settings", { replace: true });
-            return null;
-          }}
-        />
+        <Route path="/settings" component={RoleBasedRedirect} />
         <Route path="/auth" component={Auth} />
         <Route path="/login" component={AuthAliasRedirect} />
         <Route path="/signup" component={AuthAliasRedirect} />
@@ -504,8 +610,12 @@ function Router() {
           component={PsychometricVerification}
         />
         <Route path="/verify/careerpath" component={CareerPathVerification} />
+        <Route path="/privacy" component={PrivacyPolicy} />
         <Route path="/privacy-policy" component={PrivacyPolicy} />
+        <Route path="/terms" component={TermsOfService} />
         <Route path="/terms-of-service" component={TermsOfService} />
+        <Route path="/cookies" component={CookiePolicy} />
+        <Route path="/accessibility" component={AccessibilityStatement} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>
@@ -534,3 +644,4 @@ export default function App() {
 }
 
 /* Route contract: path="/courses/compare" path="/careerpath/assessment" path="/careerpath/checkout" path="/careerpath/reports" path="/careerpath" "/dashboard/print-pathways" */
+

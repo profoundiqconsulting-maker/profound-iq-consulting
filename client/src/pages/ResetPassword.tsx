@@ -91,7 +91,7 @@ export default function ResetPassword() {
               </label>
               <button
                 disabled={reset.isPending}
-                className="inline-flex items-center justify-center gap-2 bg-[#16243d] px-5 py-4 text-[10px] font-black uppercase tracking-[.14em] text-[#f7f3e8] disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 bg-[#16243d] px-5 py-4 text-[11px] font-black uppercase tracking-[.14em] text-[#f7f3e8] disabled:opacity-60"
               >
                 {reset.isPending && (
                   <RefreshCw size={14} className="animate-spin" />
@@ -119,3 +119,4 @@ export default function ResetPassword() {
     </main>
   );
 }
+

@@ -38,22 +38,22 @@ export default function AdminAssessmentPanel() {
         <table className="min-w-full text-left text-sm">
           <thead>
             <tr className="border-b border-[#16243d]/10">
-              <th className="py-2 pr-4 text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+              <th className="py-2 pr-4 text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
                 Name
               </th>
-              <th className="py-2 pr-4 text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+              <th className="py-2 pr-4 text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
                 Email
               </th>
-              <th className="py-2 pr-4 text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+              <th className="py-2 pr-4 text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
                 Payment
               </th>
-              <th className="py-2 pr-4 text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+              <th className="py-2 pr-4 text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
                 Reference
               </th>
-              <th className="py-2 pr-4 text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+              <th className="py-2 pr-4 text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
                 Report
               </th>
-              <th className="py-2 text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+              <th className="py-2 text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
                 Started
               </th>
             </tr>
@@ -144,3 +144,4 @@ export default function AdminAssessmentPanel() {
     </section>
   );
 }
+

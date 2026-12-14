@@ -23,6 +23,7 @@ import {
 import { Link, useLocation } from "wouter";
 import { useSeniorNextCompletion } from "@/lib/seniorNextCompletion";
 import { SeniorHomeButton } from "@/components/portal/SeniorHomeButton";
+import { SeniorMilestoneStepper } from "@/components/SeniorMilestoneStepper";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -576,7 +577,7 @@ export default function SeniorPsychometric() {
         </div>
         <div className="text-2xl font-bold text-[#16243d]">{value}</div>
         <div className="text-xs text-[#4a566a]">{label}</div>
-        {sub && <div className="text-[10px] text-[#4a566a] mt-0.5">{sub}</div>}
+        {sub && <div className="text-[11px] text-[#4a566a] mt-0.5">{sub}</div>}
       </div>
     );
   }
@@ -633,6 +634,7 @@ export default function SeniorPsychometric() {
             🧠 UniPath Psychometric Assessment
           </h1>
         </div>
+        <div className="-mx-4 sm:-mx-6 mb-6"><SeniorMilestoneStepper /></div>
 
         <Progress value={progress} className="mb-6 h-2" />
 
@@ -1212,7 +1214,7 @@ export default function SeniorPsychometric() {
                         {d.pct}%
                       </div>
                       <div className="text-xs text-[#4a566a]">{d.label}</div>
-                      <div className="text-[10px] text-[#4a566a] mt-0.5">
+                      <div className="text-[11px] text-[#4a566a] mt-0.5">
                         {d.correct}/{d.total}
                       </div>
                       {(isStrength || isWeakness) && (
@@ -1254,7 +1256,7 @@ export default function SeniorPsychometric() {
                 </div>
               </div>
 
-              <p className="mt-3 text-[10px] text-[#4a566a] italic">
+              <p className="mt-3 text-[11px] text-[#4a566a] italic">
                 Percentages are based on items answered in each domain. Domains
                 with fewer items may show less stable scores.
               </p>
@@ -1432,16 +1434,16 @@ export default function SeniorPsychometric() {
                     className="absolute left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#16243d]"
                     style={{ top: `${100 - peopleAvg}%` }}
                   />
-                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 text-[10px] text-[#4a566a]">
+                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 text-[11px] text-[#4a566a]">
                     Task focus
                   </div>
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 text-[10px] text-[#4a566a]">
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 text-[11px] text-[#4a566a]">
                     People focus
                   </div>
-                  <div className="absolute right-0 top-1/2 -translate-y-1/2 text-[10px] text-[#4a566a]">
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 text-[11px] text-[#4a566a]">
                     Independent
                   </div>
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2 text-[10px] text-[#4a566a]">
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 text-[11px] text-[#4a566a]">
                     Collaborative
                   </div>
                 </div>
@@ -1603,7 +1605,7 @@ export default function SeniorPsychometric() {
                   </tbody>
                 </table>
               </div>
-              <p className="mt-2 text-[10px] text-[#4a566a] italic">
+              <p className="mt-2 text-[11px] text-[#4a566a] italic">
                 Subject coverage compares your saved subjects against each
                 programme's required subjects. Cognitive readiness compares your
                 overall score against the programme's indicative threshold.
@@ -1635,7 +1637,7 @@ export default function SeniorPsychometric() {
                           <span className="font-semibold text-[#16243d]">
                             #{i + 1} {p.name}
                           </span>
-                          <span className="text-[10px] font-semibold rounded px-1.5 py-0.5 bg-[#c9a34e]/20 text-[#c9a34e]">
+                          <span className="text-[11px] font-semibold rounded px-1.5 py-0.5 bg-[#c9a34e]/20 text-[#c9a34e]">
                             {p.level}
                           </span>
                         </div>
@@ -1689,7 +1691,7 @@ export default function SeniorPsychometric() {
                     <span className="font-semibold text-[#16243d]">
                       Days 1–30
                     </span>
-                    <span className="text-[10px] font-semibold rounded px-2 py-0.5 bg-[#2d6a4f]/20 text-[#2d6a4f]">
+                    <span className="text-[11px] font-semibold rounded px-2 py-0.5 bg-[#2d6a4f]/20 text-[#2d6a4f]">
                       Build Foundations
                     </span>
                   </div>
@@ -1734,7 +1736,7 @@ export default function SeniorPsychometric() {
                     <span className="font-semibold text-[#16243d]">
                       Days 31–60
                     </span>
-                    <span className="text-[10px] font-semibold rounded px-2 py-0.5 bg-[#c9a34e]/20 text-[#c9a34e]">
+                    <span className="text-[11px] font-semibold rounded px-2 py-0.5 bg-[#c9a34e]/20 text-[#c9a34e]">
                       Explore Programmes
                     </span>
                   </div>
@@ -1771,7 +1773,7 @@ export default function SeniorPsychometric() {
                     <span className="font-semibold text-[#16243d]">
                       Days 61–90
                     </span>
-                    <span className="text-[10px] font-semibold rounded px-2 py-0.5 bg-[#c9a34e]/20 text-[#c9a34e]">
+                    <span className="text-[11px] font-semibold rounded px-2 py-0.5 bg-[#c9a34e]/20 text-[#c9a34e]">
                       Apply & Review
                     </span>
                   </div>
@@ -1853,7 +1855,7 @@ export default function SeniorPsychometric() {
                   </p>
                 </div>
               </div>
-              <p className="mt-3 text-[10px] italic text-[#4a566a]">
+              <p className="mt-3 text-[11px] italic text-[#4a566a]">
                 This report provides educational guidance based on your
                 assessment. It does not guarantee admission, placement, or
                 employment.
@@ -1914,3 +1916,4 @@ export default function SeniorPsychometric() {
     </div>
   );
 }
+

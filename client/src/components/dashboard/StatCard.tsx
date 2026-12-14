@@ -1,4 +1,4 @@
-﻿import { Card } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { Link } from "wouter";
 
@@ -32,7 +32,7 @@ export function StatCard({
       className={`border border-[var(--border)] bg-[var(--bg-elevated)] p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand)]/35 hover:shadow-md focus-within:shadow-md ${className}`}
     >
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-bold uppercase tracking-[.12em] text-[var(--fg-muted)]">
+        <p className="text-[11px] font-bold uppercase tracking-[.12em] text-[var(--fg-muted)]">
           {label}
         </p>
         {icon && (
@@ -48,7 +48,7 @@ export function StatCard({
         {value}
       </p>
       {trend && TrendIcon && (
-        <div className="mt-2 flex items-center gap-1 text-xs">
+        <div className="mt-2 flex items-center gap-1 text-[11px]">
           <TrendIcon
             className={`h-3.5 w-3.5 ${
               trend.value > 0
@@ -88,3 +88,4 @@ export function StatCard({
 
   return content;
 }
+

@@ -194,7 +194,7 @@ function IllustrationCard({
             />
             <span>
               <p
-                className={`text-[10px] font-black uppercase tracking-[.14em] ${style.accent}`}
+                className={`text-[11px] font-black uppercase tracking-[.14em] ${style.accent}`}
               >
                 {card.modeLabel}
               </p>
@@ -222,7 +222,7 @@ function IllustrationCard({
           <button
             type="button"
             onClick={() => onStartFolderEdit(card)}
-            className="ml-auto text-[10px] font-black uppercase tracking-[.1em] text-foreground underline decoration-accent underline-offset-4"
+            className="ml-auto text-[11px] font-black uppercase tracking-[.1em] text-foreground underline decoration-accent underline-offset-4"
           >
             Organize
           </button>
@@ -230,7 +230,7 @@ function IllustrationCard({
         {editingFolderId === card.id && (
           <div className="mt-3 border border-accent/40 bg-background/70 p-3">
             <label
-              className="block text-[10px] font-black uppercase tracking-[.12em] text-foreground/75"
+              className="block text-[11px] font-black uppercase tracking-[.12em] text-foreground/75"
               htmlFor={`folder-${card.id}`}
             >
               Create or move to folder
@@ -253,7 +253,7 @@ function IllustrationCard({
               <button
                 type="button"
                 onClick={() => onSaveFolder(card)}
-                className="inline-flex items-center gap-1 bg-foreground px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-background"
+                className="inline-flex items-center gap-1 bg-foreground px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-background"
               >
                 {updateLabel}
               </button>
@@ -266,7 +266,7 @@ function IllustrationCard({
         <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-foreground/10 pt-4">
           <Link
             href={`/courses/${card.courseSlug}`}
-            className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.11em] text-foreground hover:text-accent"
+            className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.11em] text-foreground hover:text-accent"
           >
             Open lesson <ArrowUpRight size={13} />
           </Link>
@@ -275,7 +275,7 @@ function IllustrationCard({
               <button
                 type="button"
                 onClick={() => downloadIllustrationStudySheet(studySheetInput)}
-                className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.11em] text-foreground hover:text-accent"
+                className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.11em] text-foreground hover:text-accent"
               >
                 <Download size={13} /> SVG
               </button>
@@ -283,7 +283,7 @@ function IllustrationCard({
                 type="button"
                 onClick={() => onDownloadPng(card)}
                 disabled={pngBusy}
-                className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.11em] text-foreground hover:text-accent disabled:opacity-50"
+                className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.11em] text-foreground hover:text-accent disabled:opacity-50"
               >
                 {pngBusy ? (
                   <Loader2 size={13} className="animate-spin" />
@@ -296,7 +296,7 @@ function IllustrationCard({
         </div>
         <div className="mt-4 flex items-center justify-between border-t border-foreground/10 pt-3">
           <span
-            className="cursor-grab text-[10px] font-black uppercase tracking-[.1em] text-foreground/70"
+            className="cursor-grab text-[11px] font-black uppercase tracking-[.1em] text-foreground/70"
             title="Drag to reorder within this folder"
           >
             Drag to reorder
@@ -320,7 +320,7 @@ function IllustrationCard({
             </button>
           </div>
         </div>
-        <p className="mt-3 text-[10px] text-foreground/70">
+        <p className="mt-3 text-[11px] text-foreground/70">
           Saved {new Date(card.updatedAt).toLocaleDateString()}
         </p>
       </div>
@@ -1064,3 +1064,4 @@ export default function MyIllustrations() {
     </DashboardLayout>
   );
 }
+

@@ -63,7 +63,7 @@ export default function AdminRevenuePanel() {
         </span>
       </div>
       <div className="mt-6 flex flex-wrap items-end gap-2">
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           From
           <input
             id="revenue-from-date"
@@ -75,7 +75,7 @@ export default function AdminRevenuePanel() {
             aria-label="Revenue from date"
           />
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           To
           <input
             id="revenue-to-date"
@@ -90,21 +90,21 @@ export default function AdminRevenuePanel() {
         <button
           type="button"
           onClick={() => setPreset(7)}
-          className="border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+          className="border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
         >
           Last 7 days
         </button>
         <button
           type="button"
           onClick={() => setPreset(30)}
-          className="border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+          className="border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
         >
           Last 30 days
         </button>
         <button
           type="button"
           onClick={clearDates}
-          className="px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]"
+          className="px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]"
         >
           Clear
         </button>
@@ -122,7 +122,7 @@ export default function AdminRevenuePanel() {
         <>
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
             <div className="border border-[#16243d]/10 bg-[#f7f3e8] p-4">
-              <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+              <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                 Total collected
               </p>
               <p className="mt-2 text-2xl font-bold text-[var(--fg)]">
@@ -130,7 +130,7 @@ export default function AdminRevenuePanel() {
               </p>
             </div>
             <div className="border border-[#16243d]/10 bg-[#f7f3e8] p-4">
-              <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+              <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                 Successful payments
               </p>
               <p className="mt-2 text-2xl font-bold text-[var(--fg)]">
@@ -138,7 +138,7 @@ export default function AdminRevenuePanel() {
               </p>
             </div>
             <div className="border border-[#16243d]/10 bg-[#f7f3e8] p-4">
-              <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+              <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                 Average payment
               </p>
               <p className="mt-2 text-2xl font-bold text-[var(--fg)]">
@@ -213,3 +213,4 @@ export default function AdminRevenuePanel() {
     </section>
   );
 }
+

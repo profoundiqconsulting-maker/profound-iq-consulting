@@ -469,7 +469,7 @@ export default function CertificateVerification() {
                   size={30}
                 />
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[.16em] text-emerald-800">
+                  <p className="text-[11px] font-black uppercase tracking-[.16em] text-emerald-800">
                     {active}
                   </p>
                   <h2 className="display mt-3 text-3xl sm:text-4xl">
@@ -477,7 +477,7 @@ export default function CertificateVerification() {
                   </h2>
                   <dl className="mt-7 grid gap-5 border-t border-[#16243d]/12 pt-6 sm:grid-cols-2">
                     <div>
-                      <dt className="text-[10px] font-black uppercase tracking-[.14em] text-muted-foreground">
+                      <dt className="text-[11px] font-black uppercase tracking-[.14em] text-muted-foreground">
                         {awarded}
                       </dt>
                       <dd className="mt-2 text-lg font-semibold">
@@ -485,7 +485,7 @@ export default function CertificateVerification() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] font-black uppercase tracking-[.14em] text-muted-foreground">
+                      <dt className="text-[11px] font-black uppercase tracking-[.14em] text-muted-foreground">
                         {number}
                       </dt>
                       <dd className="mt-2 break-all font-mono text-sm">
@@ -493,7 +493,7 @@ export default function CertificateVerification() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] font-black uppercase tracking-[.14em] text-muted-foreground">
+                      <dt className="text-[11px] font-black uppercase tracking-[.14em] text-muted-foreground">
                         {issued}
                       </dt>
                       <dd className="mt-2 text-sm">
@@ -501,14 +501,14 @@ export default function CertificateVerification() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] font-black uppercase tracking-[.14em] text-muted-foreground">
+                      <dt className="text-[11px] font-black uppercase tracking-[.14em] text-muted-foreground">
                         {issuer}
                       </dt>
                       <dd className="mt-2 text-sm">Profound IQ Consulting</dd>
                     </div>
                     {certificate.artifactHash && (
                       <div className="sm:col-span-2">
-                        <dt className="text-[10px] font-black uppercase tracking-[.14em] text-muted-foreground">
+                        <dt className="text-[11px] font-black uppercase tracking-[.14em] text-muted-foreground">
                           Artifact hash
                         </dt>
                         <dd className="mt-2 break-all font-mono text-xs text-muted-foreground">
@@ -521,7 +521,7 @@ export default function CertificateVerification() {
                       </div>
                     )}
                     <div className="sm:col-span-2 border-t border-[#16243d]/12 pt-5">
-                      <dt className="text-[10px] font-black uppercase tracking-[.14em] text-muted-foreground">
+                      <dt className="text-[11px] font-black uppercase tracking-[.14em] text-muted-foreground">
                         {actions.verificationUrl}
                       </dt>
                       <dd className="mt-2 break-all rounded-sm bg-[#16243d]/5 p-3 font-mono text-xs text-muted-foreground">
@@ -533,7 +533,7 @@ export default function CertificateVerification() {
                           onClick={() => openShare("facebook")}
                           aria-label="Share on Facebook"
                           title="Share on Facebook"
-                          className="inline-flex items-center gap-2 border border-[#1877F2]/50 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#1877F2] hover:bg-[#1877F2] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1877F2]"
+                          className="inline-flex items-center gap-2 border border-[#1877F2]/50 px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] text-[#1877F2] hover:bg-[#1877F2] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1877F2]"
                         >
                           <SocialIcon platform="facebook" size={14} /> {actions.facebook}
                         </button>
@@ -542,7 +542,7 @@ export default function CertificateVerification() {
                           onClick={() => openShare("whatsapp")}
                           aria-label="Share on WhatsApp"
                           title="Share on WhatsApp"
-                          className="inline-flex items-center gap-2 border border-[#25D366]/60 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#168b45] hover:bg-[#25D366] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
+                          className="inline-flex items-center gap-2 border border-[#25D366]/60 px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] text-[#168b45] hover:bg-[#25D366] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
                         >
                           <SocialIcon platform="whatsapp" size={14} /> {actions.whatsapp}
                         </button>
@@ -551,7 +551,7 @@ export default function CertificateVerification() {
                           onClick={() => openShare("tiktok")}
                           aria-label="Share on TikTok"
                           title="Share on TikTok"
-                          className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] hover:bg-[#16243d] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16243d]"
+                          className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] hover:bg-[#16243d] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16243d]"
                         >
                           <SocialIcon platform="tiktok" size={14} /> TikTok
                         </button>
@@ -560,7 +560,7 @@ export default function CertificateVerification() {
                           onClick={() => openShare("linkedin")}
                           aria-label="Share on LinkedIn"
                           title="Share on LinkedIn"
-                          className="inline-flex items-center gap-2 border border-[#0A66C2]/50 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2]"
+                          className="inline-flex items-center gap-2 border border-[#0A66C2]/50 px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2]"
                         >
                           <SocialIcon platform="linkedin" size={14} /> {actions.linkedIn}
                         </button>
@@ -582,7 +582,7 @@ export default function CertificateVerification() {
           )}
           <Link
             href="/courses"
-            className="mt-8 inline-flex items-center gap-2 border border-[#16243d]/25 px-5 py-3 text-[10px] font-black uppercase tracking-[.14em] hover:border-[var(--brand)]"
+            className="mt-8 inline-flex items-center gap-2 border border-[#16243d]/25 px-5 py-3 text-[11px] font-black uppercase tracking-[.14em] hover:border-[var(--brand)]"
           >
             {explore} <ExternalLink size={14} />
           </Link>
@@ -591,3 +591,4 @@ export default function CertificateVerification() {
     </div>
   );
 }
+

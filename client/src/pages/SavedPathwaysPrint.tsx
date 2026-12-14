@@ -121,7 +121,7 @@ export default function SavedPathwaysPrint() {
             actions={
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 px-3 py-2 text-[10px] font-bold uppercase tracking-[.1em] text-[#f7f3e8]"
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 px-3 py-2 text-[11px] font-bold uppercase tracking-[.1em] text-[#f7f3e8]"
               >
                 <ArrowLeft size={14} /> {labels.back}
               </Link>
@@ -131,7 +131,7 @@ export default function SavedPathwaysPrint() {
         <section className="mx-auto max-w-5xl px-5 py-10 sm:py-14 print:max-w-none print:px-12 print:py-8">
           <div className="flex flex-col justify-between gap-6 border-b-2 border-[#c9a34e] pb-7 sm:flex-row sm:items-end">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.16em] text-[#7d5e1e]">
+              <p className="text-[11px] font-black uppercase tracking-[.16em] text-[#7d5e1e]">
                 PROFOUND IQ / CONSULTING
               </p>
               <h1 className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">
@@ -147,7 +147,7 @@ export default function SavedPathwaysPrint() {
             </div>
             <div className="flex flex-col items-stretch gap-2 print:hidden">
               <div className="flex flex-wrap justify-end gap-3">
-                <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em] text-[#657084]">
+                <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em] text-[#657084]">
                   Page size{" "}
                   <select
                     value={pageSize}
@@ -156,13 +156,13 @@ export default function SavedPathwaysPrint() {
                         event.target.value === "LETTER" ? "LETTER" : "A4"
                       )
                     }
-                    className="border border-[#16243d]/20 bg-transparent px-1 py-1 text-[10px] font-black"
+                    className="border border-[#16243d]/20 bg-transparent px-1 py-1 text-[11px] font-black"
                   >
                     <option value="A4">A4</option>
                     <option value="LETTER">Letter</option>
                   </select>
                 </label>
-                <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em] text-[#657084]">
+                <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em] text-[#657084]">
                   <input
                     type="checkbox"
                     checked={showWatermark}
@@ -171,7 +171,7 @@ export default function SavedPathwaysPrint() {
                   />{" "}
                   {labels.watermark}
                 </label>
-                <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em] text-[#657084]">
+                <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em] text-[#657084]">
                   <input
                     type="checkbox"
                     checked={showCoverPage}
@@ -184,7 +184,7 @@ export default function SavedPathwaysPrint() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex shrink-0 items-center justify-center gap-2 bg-[#16243d] px-4 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#f7f3e8]"
+                className="inline-flex shrink-0 items-center justify-center gap-2 bg-[#16243d] px-4 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8]"
               >
                 <Printer size={15} /> {labels.print}
               </button>
@@ -194,7 +194,7 @@ export default function SavedPathwaysPrint() {
             <section className="print-cover mt-8 grid place-items-center bg-[#16243d] p-10 text-center text-[#f7f3e8]">
               <div>
                 <BrandLogo context="my space" />
-                <p className="mt-10 text-[10px] font-black uppercase tracking-[.2em] text-[#8b6914]">
+                <p className="mt-10 text-[11px] font-black uppercase tracking-[.2em] text-[#8b6914]">
                   PROFOUND IQ / CONSULTING
                 </p>
                 <h2 className="mt-5 font-serif text-4xl leading-tight">
@@ -231,7 +231,7 @@ export default function SavedPathwaysPrint() {
                         key={course.slug}
                         className="break-inside-avoid border border-[#16243d]/15 bg-white/70 p-6 print:border-[#16243d]/30 print:bg-white"
                       >
-                        <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#7d5e1e]">
+                        <p className="text-[11px] font-black uppercase tracking-[.14em] text-[#7d5e1e]">
                           {labels.pathway}{" "}
                           {String(pageIndex * chunkSize + index + 1).padStart(
                             2,
@@ -245,7 +245,7 @@ export default function SavedPathwaysPrint() {
                           {course.description}
                         </p>
                         <div className="mt-4 border-t border-[#16243d]/10 pt-4">
-                          <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#7d5e1e]">
+                          <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#7d5e1e]">
                             {labels.outcomes}
                           </p>
                           <p className="mt-2 text-sm leading-6 text-[#4a566a]">
@@ -275,7 +275,7 @@ export default function SavedPathwaysPrint() {
                   type="button"
                   onClick={() => setPrintPage(page => Math.max(1, page - 1))}
                   disabled={printPage === 1}
-                  className="inline-flex items-center gap-1 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] disabled:opacity-40"
+                  className="inline-flex items-center gap-1 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] disabled:opacity-40"
                 >
                   <ChevronLeft size={14} /> {labels.previous}
                 </button>
@@ -288,7 +288,7 @@ export default function SavedPathwaysPrint() {
                     setPrintPage(page => Math.min(pages.length, page + 1))
                   }
                   disabled={printPage === pages.length}
-                  className="inline-flex items-center gap-1 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] disabled:opacity-40"
+                  className="inline-flex items-center gap-1 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] disabled:opacity-40"
                 >
                   {labels.next} <ChevronRight size={14} />
                 </button>
@@ -302,3 +302,4 @@ export default function SavedPathwaysPrint() {
 }
 
 /* Saved pathways print contract: "formattedDate" "const chunkSize = 2" "printPage" "showWatermark" "Page" "@page { size: ${pageSize}" "print-cover" "window.print" "print:hidden" */
+

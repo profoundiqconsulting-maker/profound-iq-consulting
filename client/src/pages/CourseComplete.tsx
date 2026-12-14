@@ -324,7 +324,7 @@ export default function CourseComplete() {
   const backLink = (
     <Link
       href={`/courses/${course.slug}`}
-      className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.14em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
+      className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.14em] text-[#5d4613] transition-colors hover:text-[var(--brand-light)]"
     >
       <ArrowLeft size={14} aria-hidden="true" /> Back to course
     </Link>
@@ -397,7 +397,7 @@ export default function CourseComplete() {
         <div className="mx-auto max-w-5xl">
           <div className="mb-2 flex items-center justify-between">
             {backLink}
-            <span className="rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] px-3 py-1 text-[10px] font-black uppercase tracking-[.10em] text-[#8b5e14]">
+            <span className="rounded-full border border-[var(--brand)]/40 bg-[#fffaf0] px-3 py-1 text-[11px] font-black uppercase tracking-[.10em] text-[#8b5e14]">
               {lessonsComplete
                 ? "100% complete"
                 : `${completedLessons} of ${totalLessons} lessons`}
@@ -428,7 +428,7 @@ export default function CourseComplete() {
             </p>
             <dl className="mx-auto mt-8 grid max-w-2xl grid-cols-3 gap-4">
               <div>
-                <dt className="text-[10px] font-black uppercase tracking-[.12em] text-[#93a5bd]">
+                <dt className="text-[11px] font-black uppercase tracking-[.12em] text-[#93a5bd]">
                   Lessons
                 </dt>
                 <dd className="display mt-1 text-2xl">
@@ -437,7 +437,7 @@ export default function CourseComplete() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-black uppercase tracking-[.12em] text-[#93a5bd]">
+                <dt className="text-[11px] font-black uppercase tracking-[.12em] text-[#93a5bd]">
                   Modules
                 </dt>
                 <dd className="display mt-1 text-2xl">
@@ -448,7 +448,7 @@ export default function CourseComplete() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-black uppercase tracking-[.12em] text-[#93a5bd]">
+                <dt className="text-[11px] font-black uppercase tracking-[.12em] text-[#93a5bd]">
                   Quizzes passed
                 </dt>
                 <dd className="display mt-1 text-2xl">
@@ -594,7 +594,7 @@ export default function CourseComplete() {
               </div>
               {record && (
                 <div className="text-right">
-                  <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613]">
+                  <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613]">
                     Paid so far
                   </p>
                   <p className="display text-2xl text-[#16243d]">
@@ -672,7 +672,7 @@ export default function CourseComplete() {
                       </p>
                     </div>
                     {row.paid ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--success)] bg-[var(--success)]/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[.1em] text-[var(--success-hover)]">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--success)] bg-[var(--success)]/10 px-2.5 py-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--success-hover)]">
                         <Check size={12} aria-hidden="true" /> Paid
                       </span>
                     ) : record && isNext && !hasAccessGrant ? (
@@ -687,7 +687,7 @@ export default function CourseComplete() {
                         Pay {fmtKes(row.amountKes)}
                       </button>
                     ) : (
-                      <span className="rounded-full border border-[#16243d]/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-[.1em] text-[#4a566a]">
+                      <span className="rounded-full border border-[#16243d]/20 px-2.5 py-1 text-[11px] font-black uppercase tracking-[.1em] text-[#4a566a]">
                         Pending
                       </span>
                     )}
@@ -782,7 +782,7 @@ export default function CourseComplete() {
                       : "Download certificate (PDF)"}
                   </button>
                   <Link
-                    href="/dashboard/certificates"
+                    href="/dashboard"
                     className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/25 bg-white px-5 py-3.5 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] transition hover:border-[#16243d]"
                   >
                     <Award size={14} aria-hidden="true" /> My certificates
@@ -819,7 +819,7 @@ export default function CourseComplete() {
             )}
             {lessonsComplete && (
               <div className="mt-8 border-t border-[#c9a34e]/30 pt-5">
-                <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#5d4613]">
+                <p className="text-[11px] font-black uppercase tracking-[.14em] text-[#5d4613]">
                   Share your achievement
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -878,3 +878,4 @@ export default function CourseComplete() {
     </div>
   );
 }
+

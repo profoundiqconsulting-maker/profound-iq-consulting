@@ -99,7 +99,7 @@ export function CourseCompletionSummary({
       aria-label="Course completion summary"
       className="mt-6 rounded-3xl border border-[#c9a34e]/40 bg-[#fffaf0] p-6 shadow-sm sm:p-8"
     >
-      <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#5d4613]">
+      <p className="text-[11px] font-black uppercase tracking-[.14em] text-[#5d4613]">
         Course complete
       </p>
       <h2 className="display mt-2 text-3xl text-[#16243d]">
@@ -217,7 +217,7 @@ export function CourseCompletionSummary({
 
       {/* Social sharing */}
       <div className="mt-8 border-t border-[#16243d]/10 pt-5">
-        <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#5d4613]">
+        <p className="text-[11px] font-black uppercase tracking-[.14em] text-[#5d4613]">
           Share your achievement
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -239,3 +239,4 @@ export function CourseCompletionSummary({
     </section>
   );
 }
+

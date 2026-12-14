@@ -117,7 +117,7 @@ export default function AdminStaffPanel() {
         </span>
       </div>
       <div className="mt-6 grid gap-3 border border-[#16243d]/10 bg-[#f7f3e8] p-4 md:grid-cols-[1fr_1fr_auto_auto]">
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           Name
           <input
             id="staff-panel-name"
@@ -128,7 +128,7 @@ export default function AdminStaffPanel() {
             className="mt-1 w-full border border-[#16243d]/20 bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal text-[var(--fg)]"
           />
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           Email
           <input
             id="staff-panel-email"
@@ -140,7 +140,7 @@ export default function AdminStaffPanel() {
             className="mt-1 w-full border border-[#16243d]/20 bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal text-[var(--fg)]"
           />
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           Role
           <select
             value={role}
@@ -155,7 +155,7 @@ export default function AdminStaffPanel() {
           type="button"
           onClick={() => invite.mutate({ name, email, role })}
           disabled={invite.isPending || !name.trim() || !email.trim()}
-          className="mt-auto inline-flex items-center justify-center gap-2 bg-[#16243d] px-4 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:opacity-40"
+          className="mt-auto inline-flex items-center justify-center gap-2 bg-[#16243d] px-4 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:opacity-40"
         >
           {invite.isPending ? (
             <RefreshCw size={13} className="animate-spin" />
@@ -173,7 +173,7 @@ export default function AdminStaffPanel() {
           <button
             type="button"
             onClick={copy}
-            className="inline-flex shrink-0 items-center justify-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+            className="inline-flex shrink-0 items-center justify-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
           >
             <Clipboard size={13} /> Copy link
           </button>
@@ -246,7 +246,7 @@ export default function AdminStaffPanel() {
               type="button"
               onClick={exportPerformance}
               disabled={performanceExport.isFetching}
-              className="inline-flex items-center justify-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] disabled:opacity-50"
             >
               {performanceExport.isFetching ? (
                 <RefreshCw size={13} className="animate-spin" />
@@ -257,7 +257,7 @@ export default function AdminStaffPanel() {
             </button>
           </div>
           <div className="mt-3 flex flex-wrap items-end gap-2">
-            <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+            <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
               From
               <input
                 type="date"
@@ -266,7 +266,7 @@ export default function AdminStaffPanel() {
                 className="mt-1 border border-[#16243d]/20 bg-[#f7f3e8] px-2 py-2 text-xs"
               />
             </label>
-            <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+            <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
               To
               <input
                 type="date"
@@ -281,7 +281,7 @@ export default function AdminStaffPanel() {
                 setPerformanceFrom("");
                 setPerformanceTo("");
               }}
-              className="px-2 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]"
+              className="px-2 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]"
             >
               Clear
             </button>
@@ -292,7 +292,7 @@ export default function AdminStaffPanel() {
             <div className="mt-3 overflow-x-auto border-y border-[#16243d]/10">
               <table className="w-full min-w-[480px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#16243d]/10 text-[10px] uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                  <tr className="border-b border-[#16243d]/10 text-[11px] uppercase tracking-[.1em] text-[var(--fg-muted)]">
                     <th className="py-3 pr-3">Member</th>
                     <th className="py-3 pr-3">Assigned</th>
                     <th className="py-3 pr-3">Closed</th>
@@ -333,7 +333,7 @@ export default function AdminStaffPanel() {
                 {inv.name} · {inv.role}
               </p>
               <p className="mt-1 text-[var(--fg-muted)]">{inv.email}</p>
-              <p className="mt-1 text-[10px] uppercase tracking-[.1em] text-[var(--fg-muted)]">
+              <p className="mt-1 text-[11px] uppercase tracking-[.1em] text-[var(--fg-muted)]">
                 {inv.acceptedAt ? (
                   <>
                     <Check size={11} className="mr-1 inline" />
@@ -350,3 +350,4 @@ export default function AdminStaffPanel() {
     </section>
   );
 }
+

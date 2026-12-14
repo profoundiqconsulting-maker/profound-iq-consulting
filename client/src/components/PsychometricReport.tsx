@@ -146,7 +146,7 @@ export function ProfessionalPsychometricReport({
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-white/10 bg-white/[.06] p-3">
-                <p className="text-[10px] font-bold uppercase tracking-[.12em] text-slate-300">
+                <p className="text-[11px] font-bold uppercase tracking-[.12em] text-slate-300">
                   Strongest signal
                 </p>
                 <p className="mt-1 text-sm font-semibold text-white">
@@ -154,7 +154,7 @@ export function ProfessionalPsychometricReport({
                 </p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[.06] p-3">
-                <p className="text-[10px] font-bold uppercase tracking-[.12em] text-slate-300">
+                <p className="text-[11px] font-bold uppercase tracking-[.12em] text-slate-300">
                   Focus to explore
                 </p>
                 <p className="mt-1 text-sm font-semibold text-white">
@@ -162,7 +162,7 @@ export function ProfessionalPsychometricReport({
                 </p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[.06] p-3">
-                <p className="text-[10px] font-bold uppercase tracking-[.12em] text-slate-300">
+                <p className="text-[11px] font-bold uppercase tracking-[.12em] text-slate-300">
                   Areas mapped
                 </p>
                 <p className="mt-1 text-sm font-semibold text-white">
@@ -207,20 +207,20 @@ export function ProfessionalPsychometricReport({
                 <span className="text-4xl font-semibold tracking-tight">
                   {score}
                 </span>
-                <span className="text-[10px] font-semibold uppercase tracking-[.12em] text-slate-300">
+                <span className="text-[11px] font-semibold uppercase tracking-[.12em] text-slate-300">
                   out of 100
                 </span>
               </div>
             </div>
             <div className="max-w-40">
-              <p className="text-[10px] font-bold uppercase tracking-[.14em] text-slate-300">
+              <p className="text-[11px] font-bold uppercase tracking-[.14em] text-slate-300">
                 Profile signal
               </p>
               <p className="mt-1 text-lg font-semibold leading-tight text-white">
                 {report.overallBand}
               </p>
               <span
-                className="mt-3 inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.08em]"
+                className="mt-3 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-[.08em]"
                 style={{
                   borderColor: `${bandColor}99`,
                   color: "#f8e6b1",
@@ -267,7 +267,7 @@ export function ProfessionalPsychometricReport({
                       {c.value}
                     </span>
                     {c.normative && (
-                      <span className="w-10 shrink-0 text-[10px] text-[var(--fg-muted)]">
+                      <span className="w-10 shrink-0 text-[11px] text-[var(--fg-muted)]">
                         {diff >= 0 ? "+" : ""}{diff}
                       </span>
                     )}
@@ -310,11 +310,11 @@ export function ProfessionalPsychometricReport({
                         backgroundColor: `${dotColor}15`,
                       }}
                     >
-                      <span className="text-[10px] font-bold">
+                      <span className="text-[11px] font-bold">
                         {score >= 70 ? "✓" : score >= 50 ? "▲" : "●"}
                       </span>
                     </div>
-                    <span className="text-[10px] font-medium text-[var(--fg)] leading-tight">
+                    <span className="text-[11px] font-medium text-[var(--fg)] leading-tight">
                       {d.label.length > 10 ? `${d.label.slice(0, 9)}…` : d.label}
                     </span>
                     <span className={`text-[9px] font-bold ${level === "strong" ? "text-emerald-600" : level === "moderate" ? "text-[var(--gold)]" : "text-amber-600"}`}>
@@ -392,7 +392,7 @@ export function ProfessionalPsychometricReport({
                 Domain scores are not available for this report.
               </p>
             )}
-            <div className="mt-2 flex items-center justify-between border-t border-[var(--border)] pt-3 text-[10px] text-[var(--fg-muted)]">
+            <div className="mt-2 flex items-center justify-between border-t border-[var(--border)] pt-3 text-[11px] text-[var(--fg-muted)]">
               <span>Lower response signal</span>
               <span className="h-px flex-1 mx-3 bg-gradient-to-r from-[#e7d8b5] to-[#b48a3d]" />
               <span>Higher response signal</span>
@@ -448,7 +448,7 @@ export function ProfessionalPsychometricReport({
                 Add domain responses to build a profile shape.
               </div>
             )}
-            <div className="mt-2 flex items-center gap-2 border-t border-[var(--border)] pt-3 text-[10px] text-[var(--fg-muted)]">
+            <div className="mt-2 flex items-center gap-2 border-t border-[var(--border)] pt-3 text-[11px] text-[var(--fg-muted)]">
               <span className="h-2.5 w-2.5 rounded-full bg-[#b48a3d]" />
               Higher values indicate a stronger response signal in that domain.
             </div>
@@ -699,11 +699,11 @@ export function ProfessionalPsychometricReport({
                     {rec.scoreSignal ?? rec.reason}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--gold)]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--gold)]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--gold)]/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--gold)]">
                       <Gauge className="h-3 w-3" /> {rec.difficulty}
                     </span>
                     {rec.goalMatches.length > 0 && (
-                      <span className="rounded-full bg-[var(--bg)] px-2 py-0.5 text-[10px] font-medium text-[var(--fg-muted)]">
+                      <span className="rounded-full bg-[var(--bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--fg-muted)]">
                         {rec.goalMatches.length} goal
                         {rec.goalMatches.length > 1 ? "s" : ""} matched
                       </span>
@@ -815,7 +815,7 @@ export function ProfessionalPsychometricReport({
                 </div>
               ))}
               {report.comparisonData.some(d => d.normative !== undefined) && (
-                <p className="text-[10px] text-[var(--fg-muted)] mt-2">
+                <p className="text-[11px] text-[var(--fg-muted)] mt-2">
                   │ = Reference value supplied with this report
                 </p>
               )}
@@ -828,3 +828,4 @@ export function ProfessionalPsychometricReport({
 }
 
 export default ProfessionalPsychometricReport;
+

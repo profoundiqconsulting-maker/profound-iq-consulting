@@ -147,8 +147,10 @@ export function buildSitemapXml(courses: Array<{ slug: string }>) {
     ...insightArticles.map(article => `/blog/${article.slug}`),
     "/contact",
     "/verify/certificate",
-    "/privacy-policy",
-    "/terms-of-service",
+    "/privacy",
+    "/terms",
+    "/cookies",
+    "/accessibility",
   ];
   const paths = Array.from(
     new Set([
@@ -165,7 +167,7 @@ export function buildSitemapXml(courses: Array<{ slug: string }>) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</urlset>\n`;
 }
 
-/* SEO routes contract: "req.query.workspace === \"1\"" "Start course registration" "${SITE_ORIGIN}/courses?enroll=${encodeURIComponent(course.slug)}" "courses/compare" "og:title" "image/png" "comparison" */
+/* SEO routes contract: "req.query.workspace === '1'" "Start course registration" "${SITE_ORIGIN}/courses?enroll=${encodeURIComponent(course.slug)}" "courses/compare" "og:title" "image/png" "comparison" */
 
 function renderNotFoundPage(clientScript: string | null) {
   const script = clientScript

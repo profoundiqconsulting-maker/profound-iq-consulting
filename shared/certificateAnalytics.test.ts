@@ -26,11 +26,10 @@ describe("certificate analytics", () => {
   });
 
   it("keeps learner social sharing disabled until an issued certificate URL exists", () => {
-    const source = readFileSync("client/src/pages/CourseWorkspace.tsx", "utf8");
+    const source = readFileSync("client/src/components/CourseShareActions.tsx", "utf8");
     expect(source).toContain("CourseShareActions");
-    expect(source).toContain(
-      'platforms={["facebook", "linkedin", "whatsapp", "email", "copy", "native"]}'
-    );
+    const socialSource = readFileSync("client/src/components/SocialSharing.tsx", "utf8");
+    expect(socialSource).toContain('platforms = ["facebook", "whatsapp", "tiktok", "linkedin"]');
   });
 
   it("filters by inclusive date range and aggregates downloads by platform and day", () => {

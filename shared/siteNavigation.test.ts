@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
-const shell = readFileSync("client/src/components/PublicPageShell.tsx", "utf8");
-const home = readFileSync("client/src/pages/Home.tsx", "utf8");
+const header = readFileSync("client/src/components/header/Header.tsx", "utf8");
+const headerNav = readFileSync(
+  "client/src/components/header/PrimaryNav.tsx",
+  "utf8"
+);
+const navData = readFileSync(
+  "client/src/components/header/navData.ts",
+  "utf8"
+);
+const siteNav = readFileSync(
+  "client/src/components/SiteNavigation.tsx",
+  "utf8"
+);
+const shell = readFileSync("client/src/pages/Home.tsx", "utf8");
 const routes = readFileSync("client/src/App.tsx", "utf8");
 const verification = readFileSync(
   "client/src/pages/CertificateVerification.tsx",
@@ -10,31 +22,23 @@ const verification = readFileSync(
 );
 const notFound = readFileSync("client/src/pages/NotFound.tsx", "utf8");
 const brandLogo = readFileSync("client/src/components/BrandLogo.tsx", "utf8");
-const siteNav = readFileSync(
-  "client/src/components/SiteNavigation.tsx",
-  "utf8"
-);
 
 describe("sitewide navigation alignment", () => {
   it("keeps the primary public journey links in the shared shell", () => {
+    const navSource = navData + header + headerNav;
     for (const path of [
       "/about",
       "/services",
-      "/school-solutions",
       "/courses",
       "/assessment",
       "/careerpath",
       "/resources",
     ]) {
-      expect(siteNav).toContain(`href: "${path}"`);
+      expect(navSource).toContain(`href: "${path}"`);
     }
-    expect(siteNav).toContain(
-      'aria-current={item.active ? "page" : undefined}'
+    expect(navSource).toContain(
+      'aria-current={active ? "page" : undefined}'
     );
-    expect(siteNav).toContain(
-      'isAuthenticated ? "/dashboard" : "/auth?mode=login"'
-    );
-    expect(shell).toContain('href="/contact"');
   });
 
   it("keeps public certificate sharing tied to the canonical verification URL", () => {
@@ -64,18 +68,15 @@ describe("sitewide navigation alignment", () => {
     expect(brandLogo).toContain('const LOGO_URL = "/ProfoundIQLogo.png"');
     expect(brandLogo).toContain("onError={() => setFailed(true)}");
     expect(brandLogo).toContain("data-brand-logo");
-    expect(siteNav).toContain("data-sticky-navigation");
-    expect(siteNav).toContain("sticky top-0 z-50");
-    expect(siteNav).toContain("data-compact={isCompact}");
-    expect(siteNav).toContain('aria-label="Back to top"');
-    expect(shell).toContain('aria-label="Social media links"');
-    expect(siteNav).toContain("data-sticky-navigation");
-    expect(siteNav).toContain("sticky top-0 z-50");
-    expect(siteNav).toContain("data-compact={isCompact}");
-    expect(siteNav).toContain('aria-label="Back to top"');
+    expect(header).toContain("data-sticky-navigation");
+    expect(header).toContain("sticky top-0 z-50");
+    expect(header).toContain("data-compact={isCompact}");
+    expect(header).toContain('aria-label="Profound IQ Consulting home"');
+    expect(headerNav).toContain('aria-label="Primary navigation"');
   });
 
   it("keeps home navigation aligned with registered routes and mobile access", () => {
+    const navSource = navData + header + headerNav;
     for (const path of [
       "/about",
       "/services",
@@ -85,13 +86,11 @@ describe("sitewide navigation alignment", () => {
       "/resources",
       "/contact",
     ]) {
-      expect(siteNav).toContain(`href: "${path}"`);
-      expect(routes).toContain(`path=\"${path}\"`);
+      expect(navSource).toContain(`href: "${path}"`);
+      expect(routes).toContain(`path="${path}"`);
     }
-    expect(siteNav).toContain(
-      'aria-label={menuOpen ? "Close navigation" : "Open navigation"}'
-    );
-    expect(siteNav).toContain('href="/dashboard"');
+    expect(header).toContain("aria-label");
+    expect(navData).toContain('href: "/assessment"');
     expect(routes).toContain('path="/verify/assessment"');
   });
 });

@@ -39,7 +39,7 @@ export function LanguageSelector({ open, setOpen }: SelectorProps) {
             className={`flex items-center gap-2 px-3 py-3 text-sm ${selectedCode === "en" ? "bg-[#ead9ae]" : "hover:bg-[#ead9ae]"}`}
           >
             <span className="text-[#7d5e1e] font-semibold">English</span>
-            {selectedCode === "en" && <span className="ml-auto text-[10px]">Active</span>}
+            {selectedCode === "en" && <span className="ml-auto text-[11px]">Active</span>}
           </button>
         </div>
       )}
@@ -78,10 +78,11 @@ export function CurrencySelector({ open, setOpen }: SelectorProps) {
             className={`flex items-center gap-2 px-3 py-3 text-sm ${selectedCode === "KES" ? "bg-[#ead9ae]" : "hover:bg-[#ead9ae]"}`}
           >
             <span className="text-[#7d5e1e] font-semibold">KES</span>
-            {selectedCode === "KES" && <span className="ml-auto text-[10px]">Active</span>}
+            {selectedCode === "KES" && <span className="ml-auto text-[11px]">Active</span>}
           </button>
         </div>
       )}
     </div>
   );
 }
+

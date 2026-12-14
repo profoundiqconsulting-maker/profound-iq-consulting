@@ -830,7 +830,7 @@ export default function PreUniMentorship() {
         <main className="container mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
           <Link
             href={backToLessonHref}
-            className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.14em] text-[#5d4613] transition-colors hover:text-[#8b5e14]"
+            className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.14em] text-[#5d4613] transition-colors hover:text-[#8b5e14]"
           >
             <ArrowLeft size={14} aria-hidden="true" /> Back to last lesson
           </Link>
@@ -847,7 +847,7 @@ export default function PreUniMentorship() {
                 <Brain size={30} className="text-[#16243d]" />
               </span>
               <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#e8c97a]">
+                <p className="text-[11px] font-black uppercase tracking-[.18em] text-[#e8c97a]">
                   Module {currentModuleIndex + 1} of {modules.length} · Quiz
                 </p>
                 <h1 id="preuni-quiz-heading" className="display mt-1 text-3xl sm:text-4xl">
@@ -1171,7 +1171,7 @@ export default function PreUniMentorship() {
                           </div>
                           <div className="flex-1 text-left">
                             <p className="font-medium text-sm text-[#16243d] truncate">{module.title}</p>
-                            <p className="text-[10px] text-[#4a566a]">{module.lessons.length} lessons</p>
+                            <p className="text-[11px] text-[#4a566a]">{module.lessons.length} lessons</p>
                           </div>
                           {!unlocked && <Lock className="h-4 w-4 text-[#4a566a]" />}
                         </Button>
@@ -1286,7 +1286,7 @@ export default function PreUniMentorship() {
                           className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-full border-[#c9a34e]/60 bg-[#ead9ae]/90 px-6 py-2 shadow-2xl"
                         >
                           <Sparkles className="h-4 w-4 text-[#b2701e] animate-bounce" />
-                          <span className="text-[10px] font-black uppercase tracking-widest text-[#8b5e14]">
+                          <span className="text-[11px] font-black uppercase tracking-widest text-[#8b5e14]">
                             +{XP_PER_LESSON} XP earned
                           </span>
                         </motion.div>
@@ -1296,7 +1296,7 @@ export default function PreUniMentorship() {
                     <div className="flex items-start justify-between gap-4 mb-6">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-black ${
+                          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-black ${
                             lessonComplete ? "border-[#c9a34e] bg-[#ead9ae]/40 text-[#8b5e14]" : "border-[#16243d]/20 text-[#4a566a]"
                           }`}>
                             {lessonComplete ? <CheckCircle2 className="h-3 w-3" /> : <Play className="h-3 w-3" />}
@@ -1304,21 +1304,20 @@ export default function PreUniMentorship() {
                           </span>
                         </div>
                         <h1 className="display text-3xl tracking-[-.04em] text-[#16243d]">{currentLesson.title}</h1>
-                        <p className="mt-3 text-base leading-7 text-[#4a566a]">{currentLesson.summary}</p>
-                        <div className="mt-4 flex items-center gap-4 text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613]">
+                        <div className="mt-4 flex items-center gap-4 text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613]">
                           <span className="flex items-center gap-1 opacity-50">
                             <GraduationCap className="h-4 w-4 text-[#c9a34e]" />
                             Lesson {currentLessonIndex + 1} of {currentModule?.lessons.length}
                           </span>
                         </div>
                         <div className="mt-3 flex items-center gap-3">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#c9a34e]/40 bg-[#fffaf0] text-[10px] font-black uppercase tracking-[.1em] text-[#c9a34e]">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#c9a34e]/40 bg-[#fffaf0] text-[11px] font-black uppercase tracking-[.1em] text-[#c9a34e]">
                             <Trophy className="h-3 w-3 text-[#c9a34e]" /> {gamificationLevel(xp)}
                           </span>
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#c9a34e]/40 bg-[#fffaf0] text-[10px] font-black uppercase tracking-[.1em] text-[#c9a34e]">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#c9a34e]/40 bg-[#fffaf0] text-[11px] font-black uppercase tracking-[.1em] text-[#c9a34e]">
                             <Flame className="h-3 w-3 text-[#c9a34e]" /> {localProgress.streak} day streak
                           </span>
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#c9a34e]/40 bg-[#fffaf0] text-[10px] font-black uppercase tracking-[.1em] text-[#c9a34e]">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#c9a34e]/40 bg-[#fffaf0] text-[11px] font-black uppercase tracking-[.1em] text-[#c9a34e]">
                             <Target className="h-3 w-3 text-[#c9a34e]" /> {xp} XP
                           </span>
                         </div>
@@ -1329,7 +1328,7 @@ export default function PreUniMentorship() {
                             type="button"
                             disabled
                             aria-label={`Mark complete available after ${MIN_REFLECTION_WORDS} words in the reflection (${reflectionWordCount} of ${MIN_REFLECTION_WORDS} words entered)`}
-                            className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/20 px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#4a566a] cursor-not-allowed opacity-60"
+                            className="inline-flex items-center gap-2 rounded-xl border border-[#16243d]/20 px-5 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#4a566a] cursor-not-allowed opacity-60"
                           >
                             <Lock className="h-4 w-4 text-[#4a566a]" /> {reflectionWordCount}/{MIN_REFLECTION_WORDS} words required
                           </button>
@@ -1339,13 +1338,13 @@ export default function PreUniMentorship() {
                             onClick={() => handleLessonComplete(currentLesson, currentModuleIndex, currentLessonIndex)}
                             disabled={completeLesson.isPending || !lessonAccessible}
                             aria-label="Mark as complete"
-                            className="inline-flex items-center gap-2 rounded-xl border border-[#c9a34e] bg-[#c9a34e] px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] shadow-lg transition-all hover:shadow-xl hover:bg-[#b2701e] active:scale-95 disabled:opacity-60"
+                            className="inline-flex items-center gap-2 rounded-xl border border-[#c9a34e] bg-[#c9a34e] px-5 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] shadow-lg transition-all hover:shadow-xl hover:bg-[#b2701e] active:scale-95 disabled:opacity-60"
                           >
                             <CheckCircle2 className="h-4 w-4" /> Mark complete
                           </button>
                         )}
                         {lessonComplete && (
-                          <span className="inline-flex items-center gap-2 rounded-full border border-[#c9a34e]/40 bg-[#ead9ae]/40 px-4 py-2 text-[10px] font-black uppercase tracking-[.10em] text-[#8b5e14]">
+                          <span className="inline-flex items-center gap-2 rounded-full border border-[#c9a34e]/40 bg-[#ead9ae]/40 px-4 py-2 text-[11px] font-black uppercase tracking-[.10em] text-[#8b5e14]">
                             <CheckCircle2 className="h-4 w-4 text-[#c9a34e]" /> Complete
                           </span>
                         )}
@@ -1374,7 +1373,7 @@ export default function PreUniMentorship() {
                         >
                           <div className="flex items-start justify-between gap-4 mb-4">
                             <div>
-                              <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#8b5e14]">
+                              <p className="text-[11px] font-black uppercase tracking-[.18em] text-[#8b5e14]">
                                 Section {activeSectionIndex + 1} of {currentLesson.sections.length}
                               </p>
                               <h3 className="display mt-1.5 text-2xl leading-tight tracking-[-.02em] text-[#16243d] sm:text-[28px]">
@@ -1442,15 +1441,15 @@ export default function PreUniMentorship() {
                               <h4 className="display mb-4 text-xl text-[#c9a34e]">Worked Example</h4>
                               <div className="grid gap-4 sm:grid-cols-3">
                                 <div className="rounded-2xl border border-[#c9a34e]/30 bg-[#fffaf0] p-5">
-                                  <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#c9a34e]">Context</p>
+                                  <p className="text-[11px] font-black uppercase tracking-[.14em] text-[#c9a34e]">Context</p>
                                   <RichText text={currentLesson.example.context} className="mt-2 text-[15px] leading-8 text-[#16243d]" />
                                 </div>
                                 <div className="rounded-2xl border border-[#c9a34e]/30 bg-[#fffaf0] p-5">
-                                  <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#c9a34e]">Move</p>
+                                  <p className="text-[11px] font-black uppercase tracking-[.14em] text-[#c9a34e]">Move</p>
                                   <RichText text={currentLesson.example.move} className="mt-2 text-[15px] leading-8 text-[#16243d]" />
                                 </div>
                                 <div className="rounded-2xl border border-[#c9a34e]/30 bg-[#fffaf0] p-5">
-                                  <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#c9a34e]">Result</p>
+                                  <p className="text-[11px] font-black uppercase tracking-[.14em] text-[#c9a34e]">Result</p>
                                   <RichText text={currentLesson.example.result} className="mt-2 text-[15px] leading-8 text-[#16243d]" />
                                  </div>
                                </div>
@@ -1554,16 +1553,16 @@ export default function PreUniMentorship() {
                               </div>
                               <div className="mt-4 flex items-center justify-between gap-4">
                                 <div className="flex items-center gap-2">
-                                  <span className="text-[10px] font-black uppercase tracking-[.12em] text-[#4a566a]">
+                                  <span className="text-[11px] font-black uppercase tracking-[.12em] text-[#4a566a]">
                                     {reflectionWordCount} words · minimum {MIN_REFLECTION_WORDS}
                                   </span>
                                   {lastSavedAt && (
-                                    <span className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b5e14]">· Saved {lastSavedAt}</span>
+                                    <span className="text-[11px] font-black uppercase tracking-[.12em] text-[#8b5e14]">· Saved {lastSavedAt}</span>
                                   )}
                                 </div>
                                 <span
                                   aria-live="polite"
-                                  className={`text-[10px] font-black uppercase tracking-[.12em] ${reflectionWordCount >= MIN_REFLECTION_WORDS ? "text-[#16243d]" : "text-[#c9a34e]"}`}
+                                  className={`text-[11px] font-black uppercase tracking-[.12em] ${reflectionWordCount >= MIN_REFLECTION_WORDS ? "text-[#16243d]" : "text-[#c9a34e]"}`}
                                 >
                                   {reflectionWordCount >= MIN_REFLECTION_WORDS
                                     ? "Ready to complete"
@@ -1575,7 +1574,7 @@ export default function PreUniMentorship() {
                                   <button
                                     onClick={() => handleLessonComplete(currentLesson, currentModuleIndex, currentLessonIndex)}
                                     disabled={completeLesson.isPending || !lessonAccessible || reflectionWordCount < MIN_REFLECTION_WORDS}
-                                    className="inline-flex items-center gap-2 rounded-xl border border-[#c9a34e] bg-[#c9a34e] px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#16243d] shadow-lg transition-all hover:shadow-xl hover:bg-[#b2701e] active:scale-95 disabled:opacity-60"
+                                    className="inline-flex items-center gap-2 rounded-xl border border-[#c9a34e] bg-[#c9a34e] px-5 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#16243d] shadow-lg transition-all hover:shadow-xl hover:bg-[#b2701e] active:scale-95 disabled:opacity-60"
                                   >
                                     <CheckCircle2 className="h-4 w-4" /> Save Reflection & Mark Complete
                                   </button>
@@ -1587,7 +1586,7 @@ export default function PreUniMentorship() {
                             {currentLesson.sections[activeSectionIndex].heading === "Illustration" && currentLesson.illustration && (
                             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4, duration: 0.4 }} className="mt-6 flex flex-col items-center gap-4 rounded-3xl border border-[#c9a34e]/30 bg-white/50 p-8 shadow-sm">
                               <img src={currentLesson.illustration.visualUrl} alt={currentLesson.illustration.visualAlt} className="max-w-lg h-auto rounded-2xl shadow-lg" />
-                              <p className="text-[10px] font-black uppercase tracking-[.12em] text-[#c9a34e]">{currentLesson.illustration.caption}</p>
+                              <p className="text-[11px] font-black uppercase tracking-[.12em] text-[#c9a34e]">{currentLesson.illustration.caption}</p>
                             </motion.div>
                           )}
                         </motion.div>
@@ -1610,7 +1609,7 @@ export default function PreUniMentorship() {
                         <div className="flex flex-col items-center gap-2">
                           <span
                             aria-live="polite"
-                            className="text-center text-[10px] font-black uppercase tracking-[.12em] text-[#5d4613]"
+                            className="text-center text-[11px] font-black uppercase tracking-[.12em] text-[#5d4613]"
                           >
                             Section {activeSectionIndex + 1} of {currentLesson.sections.length}
                           </span>
@@ -1722,4 +1721,5 @@ export default function PreUniMentorship() {
     </div>
   );
 }
+
 

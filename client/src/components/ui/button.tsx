@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
   // Base: consistent across all variants and sizes
-  "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium transition-all duration-180 ease-out disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-[var(--border-focus)] focus-visible:ring-2 focus-visible:ring-[var(--ring)]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ring-offset)] aria-invalid:ring-[var(--danger)]/20 dark:aria-invalid:ring-[var(--danger)]/40 aria-invalid:border-[var(--danger)] active:scale-[0.98] max-w-full overflow-hidden overflow-ellipsis",
+  "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-bold transition-all duration-180 ease-out disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-[var(--border-focus)] focus-visible:ring-2 focus-visible:ring-[var(--ring)]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ring-offset)] aria-invalid:ring-[var(--danger)]/20 dark:aria-invalid:ring-[var(--danger)]/40 aria-invalid:border-[var(--danger)] active:scale-[0.98] max-w-full overflow-hidden overflow-ellipsis whitespace-nowrap min-w-0",
   {
     variants: {
       variant: {
@@ -53,10 +53,22 @@ const buttonVariants = cva(
         "icon-sm": "size-9 gap-0",
         "icon-lg": "size-11 gap-0",
       },
+      // Button text fitting variants
+      textFit: {
+        default: "",
+        fluid: "btn-text-fluid-base",
+        fluidSm: "btn-text-fluid-sm",
+        fluidLg: "btn-text-fluid-lg",
+        fluidXl: "btn-text-fluid-xl",
+        wrap: "btn-text-wrap",
+        balance: "btn-text-balance",
+        shrink: "btn-text-shrink",
+      },
     },
     defaultVariants: {
       variant: "primary",
       size: "default",
+      textFit: "default",
     },
   }
 );
@@ -65,6 +77,7 @@ function Button({
   className,
   variant,
   size,
+  textFit,
   asChild = false,
   ...props
 }: React.ComponentProps<"button"> &
@@ -76,10 +89,11 @@ function Button({
   return (
     <Comp
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, textFit, className }))}
       {...props}
     />
   );
 }
 
 export { Button, buttonVariants };
+

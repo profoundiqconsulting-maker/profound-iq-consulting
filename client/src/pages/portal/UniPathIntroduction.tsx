@@ -8,6 +8,7 @@ import { BookOpen, ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Link } from "wouter";
 import { SiteNavigation } from "@/components/SiteNavigation";
 import { SeniorHomeButton } from "@/components/portal/SeniorHomeButton";
+import { SeniorMilestoneStepper } from "@/components/SeniorMilestoneStepper";
 import {
   isAlreadyPaidPaymentError,
   isAlreadyPaidPaymentResponse,
@@ -136,6 +137,7 @@ export default function UniPathIntroduction() {
           <SeniorHomeButton />
         </div>
 
+        <div className="-mx-4 sm:-mx-6 mb-6"><SeniorMilestoneStepper /></div>
         <Card className="p-6 sm:p-8">
           <div className="flex items-center gap-3 mb-6">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#c9a34e]/15 text-[#16243d]">
@@ -178,7 +180,7 @@ export default function UniPathIntroduction() {
                       {m.id}
                     </div>
                     <span
-                      className={`text-[10px] leading-none text-center ${
+                      className={`text-[11px] leading-none text-center ${
                         m.id === 1
                           ? "text-[#16243d] font-semibold"
                           : "text-[#4a566a]"
@@ -207,7 +209,7 @@ export default function UniPathIntroduction() {
           {/* Price block — prominent value proposition */}
           <div className="rounded-xl border border-[#c9a34e]/30 bg-[#c9a34e]/10 p-5 sm:p-6 mb-8">
             <div className="flex items-baseline gap-1 mb-3">
-              <span className="text-4xl font-bold text-[#16243d]">KES 100</span>
+              <span className="text-4xl font-bold text-[#16243d]">KES 199</span>
               <span className="text-sm font-medium text-[#4a566a]">
                 one-time
               </span>
@@ -264,7 +266,7 @@ export default function UniPathIntroduction() {
                 Initializing…
               </span>
             ) : (
-              "Pay KES 100 via Paystack"
+              "Pay KES 199 via Paystack"
             )}
           </Button>
 
@@ -287,3 +289,4 @@ export default function UniPathIntroduction() {
     </div>
   );
 }
+

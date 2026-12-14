@@ -184,7 +184,7 @@ export default function DashboardRoadmap() {
                     <div>
                       <Badge
                         variant="subtle"
-                        className="text-[10px] uppercase tracking-[.1em]"
+                        className="text-[11px] uppercase tracking-[.1em]"
                       >
                         {item.category}
                       </Badge>
@@ -206,7 +206,7 @@ export default function DashboardRoadmap() {
                   </div>
 
                   <div className="mt-4">
-                    <div className="mb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
+                    <div className="mb-1 flex items-center justify-between text-[11px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
                       <span>
                         {item.completedLessons} of {item.totalLessons} lessons
                       </span>
@@ -220,7 +220,7 @@ export default function DashboardRoadmap() {
                       {item.discountApplied ? (
                         <span className="font-bold text-[var(--success)]">
                           KES {item.discountedPriceKes.toLocaleString()}{" "}
-                          <span className="text-[10px] uppercase line-through text-[var(--muted-foreground)] ml-1">
+                          <span className="text-[11px] uppercase line-through text-[var(--muted-foreground)] ml-1">
                             {item.priceKes.toLocaleString()}
                           </span>
                         </span>
@@ -268,3 +268,4 @@ export default function DashboardRoadmap() {
     </DashboardLayout>
   );
 }
+

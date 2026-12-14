@@ -276,20 +276,20 @@ export function CareerPathReportInsights({
               <span className="text-4xl font-semibold tracking-tight">
                 {topPathway.score}
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-[.12em] text-slate-300">
+              <span className="text-[11px] font-semibold uppercase tracking-[.12em] text-slate-300">
                 /100
               </span>
             </div>
           </div>
           <div className="ml-4 max-w-40">
-            <p className="text-[10px] font-bold uppercase tracking-[.14em] text-slate-300">
+            <p className="text-[11px] font-bold uppercase tracking-[.14em] text-slate-300">
               Leading pathway
             </p>
             <p className="mt-1 text-lg font-semibold leading-tight text-white">
               {topPathway.label}
             </p>
             <span
-              className="mt-3 inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.08em]"
+              className="mt-3 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-[.08em]"
               style={{ borderColor: "#e8c66a99", color: "#f8e6b1" }}
             >
               CareerPath report
@@ -527,7 +527,7 @@ export function CareerPathReportInsights({
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[.13em] text-muted-foreground">
+                    <p className="text-[11px] font-bold uppercase tracking-[.13em] text-muted-foreground">
                       Exploration match {index + 1}
                     </p>
                     <CardTitle className="mt-1 text-lg">
@@ -557,7 +557,7 @@ export function CareerPathReportInsights({
                         <p className="text-sm font-medium leading-5 text-foreground">
                           {combination.subjects.join(" · ")}
                         </p>
-                        <p className="mt-1 text-[10px] text-muted-foreground">
+                        <p className="mt-1 text-[11px] text-muted-foreground">
                           Guide: page {combination.page}, row {combination.row}
                         </p>
                       </li>
@@ -604,3 +604,4 @@ function stemKey(label: string): keyof typeof pathwayColors {
   if (lower.includes("social") || lower.includes("humanity")) return "socialSciences";
   return "artsSports";
 }
+

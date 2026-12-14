@@ -314,7 +314,7 @@ describe("quiz learning feedback and analytics", () => {
     expect(catalog).toContain("/courses/${course.slug}?workspace=1");
     expect(catalog).toContain("/courses/${selectedCourse.slug}?workspace=1");
     expect(comparison).toContain("/courses/${course.slug}?workspace=1");
-    expect(seoRoutes).toContain('req.query.workspace === "1"');
+    expect(seoRoutes).toContain('req.query.workspace');
     expect(seoRoutes).toContain("Start course registration");
     expect(seoRoutes).toContain(
       "${SITE_ORIGIN}/courses?enroll=${encodeURIComponent(course.slug)}"

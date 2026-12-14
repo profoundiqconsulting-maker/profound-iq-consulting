@@ -75,7 +75,7 @@ export function SearchOverlay({
       <div className="flex-1 overflow-y-auto px-6">
         {!query && (
           <div className="py-4">
-            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[.12em] text-[#7d5e1e]">
+            <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[.12em] text-[#7d5e1e]">
               Popular topics
             </p>
             <div className="space-y-1 px-3">
@@ -87,7 +87,7 @@ export function SearchOverlay({
                   className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-[#ead9ae]"
                 >
                   <span className="min-w-0 truncate font-semibold">{item.label}</span>
-                  <span className="ml-auto text-[10px] uppercase tracking-[.12em] text-[#7d5e1e]">
+                  <span className="ml-auto text-[11px] uppercase tracking-[.12em] text-[#7d5e1e]">
                     {item.service}
                   </span>
                 </button>
@@ -111,7 +111,7 @@ export function SearchOverlay({
                   }`}
                 >
                   <span className="block font-semibold">{item.label}</span>
-                  <span className="mt-1 block text-[10px] uppercase tracking-[.12em] text-[#7d5e1e]">
+                  <span className="mt-1 block text-[11px] uppercase tracking-[.12em] text-[#7d5e1e]">
                     {item.service}
                   </span>
                 </button>
@@ -127,3 +127,4 @@ export function SearchOverlay({
     </div>
   );
 }
+

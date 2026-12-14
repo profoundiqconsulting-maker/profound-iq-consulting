@@ -40,7 +40,7 @@ import PaystackInlineModal, {
   type PaystackInlineProduct,
 } from "@/components/PaystackInlineModal";
 
-const PSYCHOMETRIC_PRICE_KES = 100;
+const PSYCHOMETRIC_PRICE_KES = 199;
 
 type Answer = { questionId: string; value: number };
 type PsychometricStage = "catalog" | "questions" | "checkout" | "report";
@@ -423,7 +423,7 @@ const questions = detail.data?.questions ?? [];
                   </div>
                   {/* Free taster badge */}
                   <div className="absolute top-4 right-4">
-                    <span className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-black uppercase tracking-[.1em] bg-[var(--success)]/10 text-[var(--success)] border border-[var(--success)] rounded-full">
+                    <span className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-black uppercase tracking-[.1em] bg-[var(--success)]/10 text-[var(--success)] border border-[var(--success)] rounded-full">
                       <Sparkles size={10} /> Free taster
                     </span>
                   </div>
@@ -537,7 +537,7 @@ const questions = detail.data?.questions ?? [];
                         </span>
                       </Link>
                       <div className="mt-4 border-t border-[var(--border)] pt-3">
-                        <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)]">
+                        <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)]">
                           Was this useful?
                         </p>
                         <div
@@ -657,13 +657,13 @@ const questions = detail.data?.questions ?? [];
             <ol className="flex items-center gap-2">
               <li
                 className={cn(
-                  "flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em]",
+                  "flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em]",
                   "text-[var(--muted-foreground)]"
                 )}
               >
                 <span
                   className={cn(
-                    "grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[10px]",
+                    "grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[11px]",
                     "border-[var(--brand)] bg-[var(--brand)] text-[var(--navy-deep)]"
                   )}
                 >
@@ -677,13 +677,13 @@ const questions = detail.data?.questions ?? [];
               />
               <li
                 className={cn(
-                  "flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em]",
+                  "flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em]",
                   "text-[var(--muted-foreground)]"
                 )}
               >
                 <span
                   className={cn(
-                    "grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[10px]",
+                    "grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[11px]",
                     "border-[var(--brand)] bg-[var(--brand)] text-[var(--navy-deep)]"
                   )}
                 >
@@ -697,13 +697,13 @@ const questions = detail.data?.questions ?? [];
               />
               <li
                 className={cn(
-                  "flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em]",
+                  "flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em]",
                   "text-[var(--foreground)]"
                 )}
               >
                 <span
                   className={cn(
-                    "grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[10px]",
+                    "grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[11px]",
                     "border-[var(--brand)] bg-[var(--brand)] text-[var(--navy-deep)]"
                   )}
                 >
@@ -717,13 +717,13 @@ const questions = detail.data?.questions ?? [];
               />
               <li
                 className={cn(
-                  "flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em]",
+                  "flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em]",
                   "text-[var(--muted-foreground)]"
                 )}
               >
                 <span
                   className={cn(
-                    "grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[10px]",
+                    "grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[11px]",
                     "border-[var(--border)]"
                   )}
                 >
@@ -937,8 +937,8 @@ const questions = detail.data?.questions ?? [];
           className="sticky top-16 z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-4 sm:px-6"
         >
           <ol className="flex items-center gap-2">
-            <li className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)]">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[10px] border-[var(--brand)] bg-[var(--brand)] text-[var(--navy-deep)]">
+            <li className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)]">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[11px] border-[var(--brand)] bg-[var(--brand)] text-[var(--navy-deep)]">
                 1
               </span>
               <span className="hidden sm:inline">Profiles</span>
@@ -947,8 +947,8 @@ const questions = detail.data?.questions ?? [];
               className="h-px flex-1 bg-[var(--border)]"
               aria-hidden="true"
             />
-            <li className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--foreground)]">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[10px] border-[var(--brand)] bg-[var(--brand)] text-[var(--navy-deep)]">
+            <li className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--foreground)]">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[11px] border-[var(--brand)] bg-[var(--brand)] text-[var(--navy-deep)]">
                 2
               </span>
               <span className="hidden sm:inline">Assessment</span>
@@ -957,8 +957,8 @@ const questions = detail.data?.questions ?? [];
               className="h-px flex-1 bg-[var(--border)]"
               aria-hidden="true"
             />
-            <li className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)]">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[10px] border-[var(--border)]">
+            <li className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)]">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[11px] border-[var(--border)]">
                 3
               </span>
               <span className="hidden sm:inline">Checkout</span>
@@ -967,8 +967,8 @@ const questions = detail.data?.questions ?? [];
               className="h-px flex-1 bg-[var(--border)]"
               aria-hidden="true"
             />
-            <li className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)]">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[10px] border-[var(--border)]">
+            <li className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)]">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[11px] border-[var(--border)]">
                 4
               </span>
               <span className="hidden sm:inline">Profile</span>
@@ -1016,7 +1016,7 @@ const questions = detail.data?.questions ?? [];
                     {current?.domainLabel}
                   </span>
                   {isTasterQuestion && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.08em] bg-[var(--success)]/10 text-[var(--success)] border border-[var(--success)] rounded-full">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[.08em] bg-[var(--success)]/10 text-[var(--success)] border border-[var(--success)] rounded-full">
                       <Sparkles size={10} /> Free taster {clampedIndex + 1} of 3
                     </span>
                   )}
@@ -1243,3 +1243,4 @@ const questions = detail.data?.questions ?? [];
     </main>
   );
 }
+

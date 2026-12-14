@@ -27,7 +27,7 @@ describe("Paystack requests", () => {
     await expect(
       paystackRequest("/transaction/initialize", {
         method: "POST",
-        body: JSON.stringify({ amount: 39900 }),
+        body: JSON.stringify({ amount: 19900 }),
       })
     ).rejects.toMatchObject({ code: "BAD_GATEWAY" });
   });

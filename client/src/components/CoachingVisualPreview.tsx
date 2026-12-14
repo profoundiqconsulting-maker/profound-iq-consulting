@@ -58,7 +58,7 @@ export function CoachingVisualPreview({
         type="button"
         variant="outline"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+        className="inline-flex items-center gap-2 border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
       >
         <Eye size={13} /> Preview visual
       </Button>
@@ -129,3 +129,4 @@ export function CoachingVisualPreview({
     </>
   );
 }
+

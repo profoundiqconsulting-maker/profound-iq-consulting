@@ -134,7 +134,7 @@ export function AdminRecentQCCertificates() {
             </Button>
           </div>
         </div>
-        <label className="flex flex-col gap-1 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="flex flex-col gap-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           <span>Search</span>
           <span className="relative">
             <Search
@@ -149,7 +149,7 @@ export function AdminRecentQCCertificates() {
             />
           </span>
         </label>
-        <label className="flex flex-col gap-1 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="flex flex-col gap-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           <span>Course</span>
           <select
             value={courseSlug}
@@ -164,7 +164,7 @@ export function AdminRecentQCCertificates() {
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="flex flex-col gap-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           <span>Status</span>
           <select
             value={status}
@@ -176,7 +176,7 @@ export function AdminRecentQCCertificates() {
             <option value="revoked">Revoked</option>
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="flex flex-col gap-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           <span>From</span>
           <span className="relative">
             <CalendarDays
@@ -191,7 +191,7 @@ export function AdminRecentQCCertificates() {
             />
           </span>
         </label>
-        <label className="flex flex-col gap-1 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="flex flex-col gap-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           <span>To</span>
           <span className="relative">
             <CalendarDays
@@ -226,7 +226,7 @@ export function AdminRecentQCCertificates() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[#16243d]/15 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+              <tr className="border-b border-[#16243d]/15 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                 <th className="px-3 py-3">Certificate</th>
                 <th className="px-3 py-3">Respondent</th>
                 <th className="px-3 py-3">Course</th>
@@ -256,7 +256,7 @@ export function AdminRecentQCCertificates() {
                   <td className="whitespace-nowrap px-3 py-3 text-[var(--fg-muted)]">
                     {new Date(row.createdAt).toLocaleString()}
                   </td>
-                  <td className="px-3 py-3 font-mono text-[10px] text-[var(--fg-muted)]">
+                  <td className="px-3 py-3 font-mono text-[11px] text-[var(--fg-muted)]">
                     {row.artifactHash
                       ? `${row.artifactHash.slice(0, 12)}…`
                       : "—"}
@@ -270,3 +270,4 @@ export function AdminRecentQCCertificates() {
     </section>
   );
 }
+

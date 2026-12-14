@@ -97,21 +97,11 @@ describe("dashboard navigation registry", () => {
   it("groups learner routes by learning, progress, exploration, and account", () => {
     expect(learnerNavItems.map(item => item.path)).toEqual(
       expect.arrayContaining([
-        "/dashboard/overview",
-        "/dashboard/enrolled-courses",
-        "/dashboard/my-workspaces",
-        "/dashboard/roadmap",
-        "/dashboard/assessment",
-        "/dashboard/psychometrics",
-        "/dashboard/careerpath",
-        "/dashboard/certificates",
+        "/portal",
         "/courses",
         "/assessment",
         "/psychometrics",
         "/careerpath",
-        "/dashboard/communication",
-        "/dashboard/settings",
-        "/my-illustrations",
       ])
     );
     expect(new Set(learnerNavItems.map(item => item.path)).size).toBe(

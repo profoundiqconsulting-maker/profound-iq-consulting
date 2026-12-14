@@ -160,7 +160,7 @@ export function LikertScale({
               })}
             </div>
             {(lowLabel || highLabel) && (
-              <div className="mt-4 flex max-w-xl items-center justify-between text-[10px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
+              <div className="mt-4 flex max-w-xl items-center justify-between text-[11px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
                 <span>{lowLabel}</span>
                 <span>{highLabel}</span>
               </div>
@@ -171,3 +171,4 @@ export function LikertScale({
     </div>
   );
 }
+

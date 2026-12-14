@@ -50,11 +50,14 @@ export const PORTAL_CONFIG: Record<PortalTier, PortalConfig> = {
     ],
     routes: [
       { path: "/portal/senior", label: "Dashboard" },
+      { path: "/portal/senior/introduction", label: "Introduction" },
+      { path: "/portal/senior/cluster-points", label: "KUCCPS Cluster Points" },
       { path: "/portal/senior/psychometric", label: "Psychometric Assessment" },
       { path: "/portal/senior/subject-matcher", label: "Subject Matcher" },
       { path: "/portal/senior/university-match", label: "University Match" },
-      { path: "/portal/senior/progress", label: "Progress" },
-      { path: "/portal/senior/ai-assistant", label: "AI Assistant" },
+      { path: "/portal/senior/analytics", label: "Reports & Analytics" },
+      { path: "/portal/senior/courses", label: "Explore Courses" },
+      { path: "/portal/senior/mentorship", label: "Mentorship Course" },
     ],
   },
   professional: {

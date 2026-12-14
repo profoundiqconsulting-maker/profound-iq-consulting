@@ -206,7 +206,7 @@ export default function AdminResourcesPanel() {
           <button
             type="button"
             onClick={cancelEdit}
-            className="inline-flex items-center gap-2 border border-[#16243d]/20 px-4 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+            className="inline-flex items-center gap-2 border border-[#16243d]/20 px-4 py-2 text-[11px] font-black uppercase tracking-[.1em]"
           >
             <X size={13} /> Cancel
           </button>
@@ -214,7 +214,7 @@ export default function AdminResourcesPanel() {
       </div>
 
       <div className="mt-8 grid gap-4 border border-[#16243d]/10 bg-[#f7f3e8] p-4 sm:grid-cols-2">
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           Title
           <input
             id="resource-title"
@@ -225,7 +225,7 @@ export default function AdminResourcesPanel() {
             className="mt-1 w-full border border-[#16243d]/20 bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal text-[var(--fg)]"
           />
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           Category
           <input
             id="resource-category"
@@ -238,7 +238,7 @@ export default function AdminResourcesPanel() {
             className="mt-1 w-full border border-[#16243d]/20 bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal text-[var(--fg)]"
           />
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           Price (KES)
           <input
             type="number"
@@ -251,7 +251,7 @@ export default function AdminResourcesPanel() {
             className="mt-1 w-full border border-[#16243d]/20 bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal text-[var(--fg)]"
           />
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           Currency
           <input
             value={form.currency}
@@ -262,7 +262,7 @@ export default function AdminResourcesPanel() {
             className="mt-1 w-full border border-[#16243d]/20 bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal text-[var(--fg)]"
           />
         </label>
-        <label className="sm:col-span-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="sm:col-span-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           Description
           <textarea
             value={form.description}
@@ -274,7 +274,7 @@ export default function AdminResourcesPanel() {
             className="mt-1 w-full border border-[#16243d]/20 bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal text-[var(--fg)]"
           />
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           File
           <input
             type="file"
@@ -289,7 +289,7 @@ export default function AdminResourcesPanel() {
             </span>
           )}
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           Cover image
           <input
             type="file"
@@ -306,7 +306,7 @@ export default function AdminResourcesPanel() {
             </span>
           )}
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           Sort order
           <input
             type="number"
@@ -317,7 +317,7 @@ export default function AdminResourcesPanel() {
             className="mt-1 w-full border border-[#16243d]/20 bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal text-[var(--fg)]"
           />
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           Status
           <select
             value={form.status}
@@ -332,7 +332,7 @@ export default function AdminResourcesPanel() {
           type="button"
           onClick={editingId ? handleUpdate : handleCreate}
           disabled={isPending}
-          className="mt-auto inline-flex items-center justify-center gap-2 bg-[#16243d] px-4 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:opacity-40"
+          className="mt-auto inline-flex items-center justify-center gap-2 bg-[#16243d] px-4 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:opacity-40"
         >
           {isPending ? (
             <RefreshCw size={13} className="animate-spin" />
@@ -359,7 +359,7 @@ export default function AdminResourcesPanel() {
               <div className="min-w-0">
                 <p className="font-bold">{resource.title}</p>
                 <p className="text-xs text-[var(--fg-muted)]">{resource.description}</p>
-                <div className="mt-1 flex flex-wrap gap-2 text-[10px] uppercase tracking-[.1em] text-[var(--brand)]">
+                <div className="mt-1 flex flex-wrap gap-2 text-[11px] uppercase tracking-[.1em] text-[var(--brand)]">
                   <span className="rounded-full border border-[#16243d]/15 px-2 py-0.5">
                     {resource.category}
                   </span>
@@ -387,14 +387,14 @@ export default function AdminResourcesPanel() {
                 <button
                   type="button"
                   onClick={() => startEdit(resource)}
-                  className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]"
+                  className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]"
                 >
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(resource.id)}
-                  className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[.1em] text-red-700"
+                  className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[.1em] text-red-700"
                 >
                   <Trash2 size={12} /> Delete
                 </button>
@@ -406,3 +406,4 @@ export default function AdminResourcesPanel() {
     </section>
   );
 }
+

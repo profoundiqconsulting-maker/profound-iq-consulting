@@ -485,7 +485,7 @@ export default function DashboardEnrolledCourses() {
 
                       <div className="grid grid-cols-3 gap-2 mb-4">
                         <div className="text-center p-2 bg-[#f7f3e8] rounded-lg transition-colors hover:bg-[#f0e8d0]">
-                          <p className="text-[10px] font-black uppercase tracking-[.08em] text-[var(--brand)]">
+                          <p className="text-[11px] font-black uppercase tracking-[.08em] text-[var(--brand)]">
                             Lessons
                           </p>
                           <p className="mt-1 text-sm font-bold text-foreground">
@@ -493,7 +493,7 @@ export default function DashboardEnrolledCourses() {
                           </p>
                         </div>
                         <div className="text-center p-2 bg-[#f7f3e8] rounded-lg transition-colors hover:bg-[#f0e8d0]">
-                          <p className="text-[10px] font-black uppercase tracking-[.08em] text-[var(--brand)]">
+                          <p className="text-[11px] font-black uppercase tracking-[.08em] text-[var(--brand)]">
                             Badges
                           </p>
                           <p className="mt-1 text-sm font-bold text-foreground">
@@ -501,7 +501,7 @@ export default function DashboardEnrolledCourses() {
                           </p>
                         </div>
                         <div className="text-center p-2 bg-[#f7f3e8] rounded-lg transition-colors hover:bg-[#f0e8d0]">
-                          <p className="text-[10px] font-black uppercase tracking-[.08em] text-[var(--brand)]">
+                          <p className="text-[11px] font-black uppercase tracking-[.08em] text-[var(--brand)]">
                             Payment
                           </p>
                           <p className="mt-1 text-sm font-bold text-foreground">
@@ -509,7 +509,7 @@ export default function DashboardEnrolledCourses() {
                           </p>
                         </div>
                         <div className="text-center p-2 bg-[#f7f3e8] rounded-lg transition-colors hover:bg-[#f0e8d0]">
-                          <p className="text-[10px] font-black uppercase tracking-[.08em] text-[var(--brand)]">
+                          <p className="text-[11px] font-black uppercase tracking-[.08em] text-[var(--brand)]">
                             Est. remaining
                           </p>
                           <p className="mt-1 text-sm font-bold text-foreground">
@@ -518,7 +518,7 @@ export default function DashboardEnrolledCourses() {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 text-[10px] mb-4">
+                      <div className="flex items-center justify-between gap-2 text-[11px] mb-4">
                         <div className="flex items-center gap-1.5 text-[var(--fg-muted)]">
                           <Calendar size={10} />
                           <span>Enrolled {enrollmentDate}</span>
@@ -647,7 +647,7 @@ export default function DashboardEnrolledCourses() {
             </div>
 
             <div className="border-t border-[var(--border)] pt-6">
-              <p className="mb-4 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+              <p className="mb-4 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                 Popular courses
               </p>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -673,12 +673,12 @@ export default function DashboardEnrolledCourses() {
                       {course.description}
                     </p>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                      <span className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                         KES {course.priceKes.toLocaleString()}
                       </span>
                       <Link
                         href={`/courses/${course.slug}`}
-                        className="inline-flex items-center gap-1 rounded border border-[var(--brand)]/20 px-2 py-1 text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)] transition-colors hover:bg-[var(--brand)]/10"
+                        className="inline-flex items-center gap-1 rounded border border-[var(--brand)]/20 px-2 py-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)] transition-colors hover:bg-[var(--brand)]/10"
                       >
                         View
                         <ChevronRight size={10} />
@@ -694,3 +694,4 @@ export default function DashboardEnrolledCourses() {
     </DashboardLayout>
   );
 }
+

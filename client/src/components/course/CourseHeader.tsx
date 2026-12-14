@@ -66,3 +66,4 @@ export function CourseHeader({ title, progress, onShare, onDownload, onAITutor }
     </header>
   );
 }
+

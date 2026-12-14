@@ -169,21 +169,21 @@ function scoreBand(score: number) {
     return {
       label: "Strength",
       bar: "bg-[var(--success)]",
-      text: "text-[var(--success-hover)]",
-      pill: "border-[var(--success)] bg-[var(--success)]/10 text-[var(--success-hover)]",
+      text: "text-[#1b4332]",
+      pill: "border-[var(--success)] bg-[var(--success)]/10 text-[#1b4332]",
     };
   if (score >= 50)
     return {
       label: "Developing",
       bar: "bg-[var(--warning)]",
-      text: "text-[var(--warning-hover)]",
-      pill: "border-[var(--warning)] bg-[var(--warning)]/10 text-[var(--warning-hover)]",
+      text: "text-[#7a4a0f]",
+      pill: "border-[var(--warning)] bg-[var(--warning)]/10 text-[#7a4a0f]",
     };
   return {
     label: "Priority",
     bar: "bg-[var(--danger)]",
-    text: "text-[var(--danger-hover)]",
-    pill: "border-[var(--danger)] bg-[var(--danger)]/10 text-[var(--danger-hover)]",
+    text: "text-[#7f1d1d]",
+    pill: "border-[var(--danger)] bg-[var(--danger)]/10 text-[#7f1d1d]",
   };
 }
 
@@ -652,17 +652,17 @@ export default function AssessmentResults({
             />
             <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
               <div className="min-w-0">
-                <p className="eyebrow text-[#e8c97a]">
+                <p className="eyebrow text-[#f7f3e8]">
                   Assessment Results - Free Report
                 </p>
                 <h1 className="text-display mt-3 text-3xl font-semibold sm:text-4xl">
                   Your Capability Snapshot
                 </h1>
-                <p className="mt-3 text-sm text-white/75">
+                <p className="mt-3 text-sm text-white">
                   {[name, email].filter(Boolean).join(" - ")}
                   {name || email ? " - " : ""}Completed {completedDate}
                 </p>
-                <p className="mt-5 max-w-2xl text-base leading-7 text-white/85">
+                <p className="mt-5 max-w-2xl text-base leading-7 text-white">
                   {summaryHeadline}
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -734,11 +734,11 @@ export default function AssessmentResults({
                   <span className="text-display text-4xl font-semibold text-white">
                     {report.overallScore}
                   </span>
-                  <span className="text-xs font-bold uppercase tracking-[.14em] text-white/80">
+                  <span className="text-xs font-bold uppercase tracking-[.14em] text-white">
                     / 100 overall
                   </span>
                 </ProgressRing>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand)]/50 bg-white/10 px-3 py-1.5 text-xs font-black uppercase tracking-[.14em] text-[var(--brand)]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand)]/50 bg-white/10 px-3 py-1.5 text-xs font-black uppercase tracking-[.14em] text-[#16243d]">
                   <Award className="h-3.5 w-3.5" aria-hidden="true" />
                   {report.overallBand}
                 </span>
@@ -980,12 +980,12 @@ export default function AssessmentResults({
                                     {dimension.label}
                                   </span>
                                   {i === 0 && (
-                                    <span className="rounded-full bg-[var(--brand)] px-2 py-0.5 text-[10px] font-black uppercase tracking-[.1em] text-[var(--foreground)]">
+                                    <span className="rounded-full bg-[var(--brand)] px-2 py-0.5 text-[11px] font-black uppercase tracking-[.1em] text-[var(--foreground)]">
                                       Strongest
                                     </span>
                                   )}
                                   {focusKeys.has(dimension.key) && (
-                                    <span className="rounded-full border border-[var(--danger)] bg-[var(--danger)]/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-[.1em] text-[var(--danger)]">
+                                    <span className="rounded-full border border-[var(--danger)] bg-[var(--danger)]/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-[.1em] text-[#7f1d1d]">
                                       Focus area
                                     </span>
                                   )}
@@ -1006,7 +1006,7 @@ export default function AssessmentResults({
                               </div>
                               <span
                                 className={cn(
-                                  "hidden shrink-0 rounded-full border px-2 py-1 text-[10px] font-black uppercase tracking-[.1em] md:inline-flex",
+                                  "hidden shrink-0 rounded-full border px-2 py-1 text-[11px] font-black uppercase tracking-[.1em] md:inline-flex",
                                   band.pill
                                 )}
                               >
@@ -1136,19 +1136,19 @@ export default function AssessmentResults({
                                 <div className="mt-3 flex flex-wrap gap-1.5">
                                   <span
                                     className={cn(
-                                      "inline-flex rounded-full border px-2 py-0.5 text-[10px] font-black uppercase tracking-[.1em]",
+                                      "inline-flex rounded-full border px-2 py-0.5 text-[11px] font-black uppercase tracking-[.1em]",
                                       band.pill
                                     )}
                                   >
                                     {band.label}
                                   </span>
                                   {topKeys.has(dimension.key) && (
-                                    <span className="inline-flex rounded-full bg-[var(--brand)] px-2 py-0.5 text-[10px] font-black uppercase tracking-[.1em] text-[var(--foreground)]">
+                                    <span className="inline-flex rounded-full bg-[var(--brand)] px-2 py-0.5 text-[11px] font-black uppercase tracking-[.1em] text-[var(--foreground)]">
                                       Top strength
                                     </span>
                                   )}
                                   {focusKeys.has(dimension.key) && (
-                                    <span className="inline-flex rounded-full border border-[var(--danger)] bg-[var(--danger)]/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-[.1em] text-[var(--danger)]">
+                                    <span className="inline-flex rounded-full border border-[var(--danger)] bg-[var(--danger)]/10 px-2 py-0.5 text-[11px] font-black uppercase tracking-[.1em] text-[var(--danger)]">
                                       Focus area
                                     </span>
                                   )}
@@ -1449,7 +1449,7 @@ export default function AssessmentResults({
                           <div>
                             <span
                               className={cn(
-                                "inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-[.12em]",
+                                "inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold uppercase tracking-[.12em]",
                                 getPriorityColor(rec.priority)
                               )}
                             >
@@ -1504,13 +1504,13 @@ export default function AssessmentResults({
                           {rec.course.modules.slice(0, 3).map((module: any) => (
                             <span
                               key={module.id}
-                              className="px-2 py-1 text-[10px] font-medium uppercase tracking-[.1em] bg-[var(--muted)] text-[var(--muted-foreground)] rounded"
+                              className="px-2 py-1 text-[11px] font-medium uppercase tracking-[.1em] bg-[var(--muted)] text-[var(--muted-foreground)] rounded"
                             >
                               {module.title}
                             </span>
                           ))}
                           {rec.course.modules.length > 3 && (
-                            <span className="px-2 py-1 text-[10px] font-medium uppercase tracking-[.1em] bg-[var(--muted)] text-[var(--muted-foreground)] rounded">
+                            <span className="px-2 py-1 text-[11px] font-medium uppercase tracking-[.1em] bg-[var(--muted)] text-[var(--muted-foreground)] rounded">
                               +{rec.course.modules.length - 3} more
                             </span>
                           )}
@@ -1577,7 +1577,7 @@ export default function AssessmentResults({
                           <div>
                             <span
                               className={cn(
-                                "inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-[.12em]",
+                                "inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold uppercase tracking-[.12em]",
                                 getPriorityColor(rec.priority)
                               )}
                             >
@@ -1703,7 +1703,7 @@ export default function AssessmentResults({
                             </div>
                             <span
                               className={cn(
-                                "inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-[.12em]",
+                                "inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold uppercase tracking-[.12em]",
                                 getPriorityColor(rec.priority)
                               )}
                             >
@@ -1862,3 +1862,4 @@ export default function AssessmentResults({
     </div>
   );
 }
+

@@ -102,7 +102,7 @@ export function ModuleSidebar({
       {/* Stats footer */}
       {!collapsed && (
         <div className="border-t border-[#16243d]/10 px-4 py-3">
-          <div className="flex items-center justify-between text-[10px] text-[#4a566a]">
+          <div className="flex items-center justify-between text-[11px] text-[#4a566a]">
             <span>XP: {xp.toLocaleString()}</span>
             <span>🔥 {streak}d</span>
           </div>
@@ -114,3 +114,4 @@ export function ModuleSidebar({
     </aside>
   );
 }
+

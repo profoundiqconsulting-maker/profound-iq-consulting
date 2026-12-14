@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { SeniorHomeButton } from "@/components/portal/SeniorHomeButton";
+import { SeniorMilestoneStepper } from "@/components/SeniorMilestoneStepper";
 import {
   Award,
   ArrowRight,
@@ -14,8 +15,6 @@ import {
   ClipboardCheck,
   Layers,
   ShieldAlert,
-  UserPlus,
-  Users,
 } from "lucide-react";
 
 const MODULES = [
@@ -281,7 +280,7 @@ export default function UniPathMentorship() {
               Certificate Awarded
             </h1>
             <p className="mx-auto mb-8 max-w-md text-base leading-relaxed text-[#33415c]">
-              You have completed the Mentoring Course: Essential Life Skills
+              You have completed the Essential Life Skills for Success
               programme. Your certificate has been issued.
             </p>
             <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -305,7 +304,6 @@ export default function UniPathMentorship() {
   }
 
   const primaryActionClass = `group flex min-h-14 items-center gap-3 rounded-2xl border-2 border-[#16243d] bg-[#16243d] p-4 text-left text-white shadow-sm transition-colors hover:bg-[#22365a] motion-safe:hover:-translate-y-0.5 ${FOCUS_RING}`;
-  const secondaryActionClass = `group flex min-h-14 items-center gap-3 rounded-2xl border-2 border-[#16243d]/20 bg-white p-4 text-left text-[#16243d] transition-colors hover:border-[#16243d]/45 hover:bg-[#f7f3e8] motion-safe:hover:-translate-y-0.5 ${FOCUS_RING}`;
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
@@ -327,6 +325,7 @@ export default function UniPathMentorship() {
           <SeniorHomeButton />
         </div>
 
+        <div className="-mx-4 sm:-mx-6 mb-6"><SeniorMilestoneStepper /></div>
         {/* Hero */}
         <Card className="rounded-2xl p-6 shadow-sm sm:p-10">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#16243d] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#f0d48a]">
@@ -334,7 +333,7 @@ export default function UniPathMentorship() {
             Milestone 7 of 7 · Certificate programme
           </p>
           <h1 className="text-3xl font-extrabold leading-tight text-[#16243d] sm:text-4xl">
-            Mentoring Course: Essential Life Skills
+            Essential Life Skills for Success
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#33415c] sm:text-lg sm:leading-relaxed">
             A seven-module mentoring course in the essential life skills
@@ -385,36 +384,13 @@ export default function UniPathMentorship() {
           <h2 id="mentorship-actions-heading" className="text-lg font-bold text-[#16243d]">
             Start here
           </h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div className="mt-3 grid gap-3">
             <Link href="/courses/pre-university-mentorship" className={primaryActionClass}>
               <BookOpen className="h-6 w-6 shrink-0 text-[#f0d48a]" aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 <span className="block text-base font-bold">Browse the programme</span>
                 <span className="block text-sm text-white/80">
                   Modules, fees &amp; enrolment · KES 3,999
-                </span>
-              </span>
-              <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/courses/pre-university-mentorship?workspace=1&lesson=pre-university-mentorship-module-7-lesson-2"
-              className={secondaryActionClass}
-            >
-              <Users className="h-6 w-6 shrink-0 text-[#8b5e14]" aria-hidden="true" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-base font-bold">Find a mentor</span>
-                <span className="block text-sm text-[#33415c]">
-                  Module 7 · Finding &amp; approaching your mentor
-                </span>
-              </span>
-              <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
-            <Link href="/contact" className={secondaryActionClass}>
-              <UserPlus className="h-6 w-6 shrink-0 text-[#8b5e14]" aria-hidden="true" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-base font-bold">Become a mentor</span>
-                <span className="block text-sm text-[#33415c]">
-                  Register interest — mentors onboard per cohort
                 </span>
               </span>
               <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -558,3 +534,4 @@ export default function UniPathMentorship() {
     </div>
   );
 }
+

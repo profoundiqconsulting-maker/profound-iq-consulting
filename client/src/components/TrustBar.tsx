@@ -60,3 +60,4 @@ export function TrustBar() {
     </section>
   );
 }
+

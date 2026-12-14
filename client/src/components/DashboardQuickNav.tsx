@@ -18,3 +18,4 @@ export function DashboardQuickNav({ role }: { role?: string }) {
     </nav>
   );
 }
+

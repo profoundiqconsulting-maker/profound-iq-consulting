@@ -1,10 +1,11 @@
 /* Profound IQ Consulting — server-backed editorial detail page with honest draft/published status. */
-import { ArrowLeft, ArrowUpRight, Clock3, FileText } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Clock3, FileText, UserRound } from "lucide-react";
 import { Link, useRoute } from "wouter";
 import { PublicPageShell } from "@/components/PublicPageShell";
 import { ScrollReveal, ScrollRevealGroup } from "@/components/ScrollReveal";
 import { SocialSharing, type SocialPlatform } from "@/components/SocialSharing";
 import { trpc } from "@/lib/trpc";
+import { insightArticles } from "@shared/insightsArticles";
 
 export default function InsightArticle() {
   const [, params] = useRoute("/blog/:slug");
@@ -35,6 +36,7 @@ export default function InsightArticle() {
         </section>
       </PublicPageShell>
     );
+
   if (!article || articleQuery.isError)
     return (
       <PublicPageShell
@@ -61,6 +63,15 @@ export default function InsightArticle() {
       </PublicPageShell>
     );
 
+  const relatedArticles = insightArticles
+    .filter(candidate => candidate.slug !== article.slug)
+    .sort(
+      (a, b) =>
+        Number(b.category === article.category) -
+        Number(a.category === article.category)
+    )
+    .slice(0, 3);
+
   return (
     <PublicPageShell
       eyebrow={`${article.index} / ${article.category}`}
@@ -76,12 +87,16 @@ export default function InsightArticle() {
       <section className="bg-[#f7f3e8] py-12 lg:py-16">
         <div className="container">
           <ScrollReveal>
-            <div className="flex flex-wrap items-center gap-5 text-[10px] font-black uppercase tracking-[.14em] text-[#657084]">
+            <div className="flex flex-wrap items-center gap-5 text-[11px] font-black uppercase tracking-[.14em] text-[#657084]">
               <span className="inline-flex items-center gap-2 text-[var(--brand)]">
                 <FileText size={15} /> {article.status}
               </span>
               <span className="inline-flex items-center gap-2">
-                <Clock3 size={15} /> {article.readTime}
+                <UserRound size={15} aria-hidden="true" /> Profound IQ
+                Editorial
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Clock3 size={15} aria-hidden="true" /> {article.readTime}
               </span>
               <Link
                 href="/blog"
@@ -153,13 +168,13 @@ export default function InsightArticle() {
               />
               <Link
                 href="/contact"
-                className="inline-flex min-h-12 items-center justify-center gap-3 bg-[#16243d] px-6 text-[10px] font-black uppercase tracking-[.14em] text-[#f7f3e8] transition-all hover:shadow-lg"
+                className="inline-flex min-h-12 items-center justify-center gap-3 bg-[#16243d] px-6 text-[11px] font-black uppercase tracking-[.14em] text-[#f7f3e8] transition-all hover:shadow-lg"
               >
                 Discuss this topic <ArrowUpRight size={15} />
               </Link>
               <Link
                 href="/courses"
-                className="inline-flex min-h-12 items-center justify-center gap-3 border border-[#16243d]/20 px-6 text-[10px] font-black uppercase tracking-[.14em] text-[#16243d] transition-all hover:border-[var(--brand)] hover:text-[var(--brand)]"
+                className="inline-flex min-h-12 items-center justify-center gap-3 border border-[#16243d]/20 px-6 text-[11px] font-black uppercase tracking-[.14em] text-[#16243d] transition-all hover:border-[var(--brand)] hover:text-[var(--brand)]"
               >
                 Explore courses <ArrowUpRight size={15} />
               </Link>
@@ -167,6 +182,52 @@ export default function InsightArticle() {
           </article>
         </div>
       </section>
+      {relatedArticles.length > 0 && (
+        <section
+          className="bg-[#f7f3e8] py-20 lg:py-24"
+          aria-labelledby="related-insights-heading"
+        >
+          <div className="container">
+            <p className="eyebrow text-[var(--brand)]">Keep exploring</p>
+            <h2
+              id="related-insights-heading"
+              className="display mt-4 max-w-2xl text-4xl leading-tight text-[#16243d] sm:text-5xl"
+            >
+              Related Insights
+            </h2>
+            <ScrollRevealGroup className="mt-10 grid gap-5 md:grid-cols-3">
+              {relatedArticles.map(related => (
+                <Link
+                  key={related.slug}
+                  href={`/blog/${related.slug}`}
+                  aria-label={`Read related insight: ${related.title}`}
+                  className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f3e8]"
+                >
+                  <article className="flex h-full flex-col border border-[#16243d]/15 bg-white/70 p-7 transition-all hover:border-[var(--brand)] hover:shadow-lg">
+                    <p className="text-[11px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
+                      {related.category}
+                    </p>
+                    <h3 className="mt-4 text-xl font-semibold leading-tight text-[var(--fg)]">
+                      {related.title}
+                    </h3>
+                    <p className="mt-3 flex-1 text-sm leading-7 text-muted-foreground">
+                      {related.excerpt}
+                    </p>
+                    <div className="mt-6 flex items-center justify-between border-t border-[#16243d]/10 pt-4 text-[11px] font-black uppercase tracking-[.13em] text-muted-foreground">
+                      <span>Profound IQ Editorial</span>
+                      <span className="inline-flex items-center gap-2">
+                        <Clock3 size={14} aria-hidden="true" />{" "}
+                        {related.readTime}
+                      </span>
+                    </div>
+                  </article>
+                </Link>
+              ))}
+            </ScrollRevealGroup>
+          </div>
+        </section>
+      )}
     </PublicPageShell>
   );
 }
+

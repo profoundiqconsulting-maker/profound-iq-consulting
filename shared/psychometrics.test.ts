@@ -19,8 +19,8 @@ describe("psychometric assessment suite", () => {
     }
   });
 
-  it("uses KES 699 as the canonical suite price", () => {
-    expect(PSYCHOMETRIC_PRICE_KES).toBe(699);
+  it("uses KES 199 as the canonical suite price", () => {
+    expect(PSYCHOMETRIC_PRICE_KES).toBe(199);
   });
 
   it("scores Likert responses into domain and overall results", () => {

@@ -14,3 +14,4 @@ interface ExecutiveHeaderProps {
 export function ExecutiveHeader(props: ExecutiveHeaderProps) {
   return <SiteNavigation variant="workspace" {...props} />;
 }
+

@@ -47,7 +47,7 @@ export function ProgressMotionBar({
         />
       </div>
       {showLabel && (
-        <p className="mt-1 text-right text-[10px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
+        <p className="mt-1 text-right text-[11px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
           {clamped}%
         </p>
       )}
@@ -105,7 +105,7 @@ export function ProgressMotionRing({
           transition={{ duration: reduce ? 0 : 0.8, ease: EASE }}
         />
       </svg>
-      <span className="absolute text-[10px] font-bold text-[var(--foreground)]">
+      <span className="absolute text-[11px] font-bold text-[var(--foreground)]">
         {label ?? `${clamped}%`}
       </span>
     </div>
@@ -280,7 +280,7 @@ export function AchievementBadge({
           exit={{ opacity: 0, scale: 0.9 }}
           transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full bg-[var(--gold)]/15 px-3 py-1 text-[10px] font-black uppercase tracking-[.12em] text-[var(--gold)]",
+            "inline-flex items-center gap-1.5 rounded-full bg-[var(--gold)]/15 px-3 py-1 text-[11px] font-black uppercase tracking-[.12em] text-[var(--gold)]",
             className
           )}
         >

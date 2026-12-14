@@ -24,7 +24,10 @@ export function PortalDashboard({ portal }: PortalDashboardProps) {
           </h1>
           <p className="mt-2 text-[#4a566a]">{config.subheadline}</p>
           <div className="mt-4">
-            <Button className="bg-[#c9a34e] text-[#16243d] hover:bg-[#b8923f]">
+            <Button
+              textFit="fluid"
+              className="bg-[#c9a34e] text-[#16243d] hover:bg-[#b8923f]"
+            >
               {config.cta}
             </Button>
           </div>
@@ -33,6 +36,7 @@ export function PortalDashboard({ portal }: PortalDashboardProps) {
               <Button
                 asChild
                 variant="outline"
+                textFit="fluid"
                 className="border-[#c9a34e] text-[#5d4613] hover:bg-[#f7f3e8]"
               >
                 <Link href="/portal/junior/KJSEASubjects">
@@ -87,3 +91,4 @@ export function PortalDashboard({ portal }: PortalDashboardProps) {
     </div>
   );
 }
+

@@ -1,4 +1,4 @@
-# Mentoring Course: Essential Life Skills — Content Specification
+# Essential Life Skills for Success — Content Specification
 
 **Status:** Implemented curriculum specification.
 **Source of truth:** `shared/preUniversityMentorshipCourse.ts` (`getPreUniCourse()`), serving the

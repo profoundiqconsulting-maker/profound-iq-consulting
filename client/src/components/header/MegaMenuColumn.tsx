@@ -13,7 +13,7 @@ export function MegaMenuColumn({ title, description, links, icon }: MegaMenuColu
   return (
     <div className="flex flex-col gap-3">
       {title && (
-        <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[.12em] text-[#7d5e1e]">
+        <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[.12em] text-[#7d5e1e]">
           {title}
         </p>
       )}
@@ -42,3 +42,4 @@ export function MegaMenuColumn({ title, description, links, icon }: MegaMenuColu
     </div>
   );
 }
+

@@ -36,7 +36,7 @@ export default function AdminUsers() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <label className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+            <label className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
               User level
               <select
                 id="user-level-filter"
@@ -104,7 +104,7 @@ export default function AdminUsers() {
                       <td className="text-[var(--fg-muted)]">{user.email}</td>
                       <td>
                         <span
-                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
                             user.role === "admin"
                               ? "bg-[var(--brand)]/15 text-[var(--brand)]"
                               : user.role === "staff"
@@ -129,3 +129,4 @@ export default function AdminUsers() {
     </DashboardLayout>
   );
 }
+

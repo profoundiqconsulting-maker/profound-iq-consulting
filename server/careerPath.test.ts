@@ -6,8 +6,8 @@ import {
 } from "../shared/careerPath";
 
 describe("CareerPath assessment", () => {
-  it("uses the requested KES 100 price", () => {
-    expect(CAREER_PATH_PRICE_KES).toBe(100);
+  it("uses the requested KES 199 price", () => {
+    expect(CAREER_PATH_PRICE_KES).toBe(199);
   });
 
   it("exposes the documented 180-item architecture", () => {

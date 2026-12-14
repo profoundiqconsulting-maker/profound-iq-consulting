@@ -67,3 +67,4 @@ root?.render(
 // WebMCP (Web Model Context Protocol) progressive enhancement — feature
 // detected and no-op where unsupported. See lib/webMcp.ts.
 registerWebMcpTools();
+

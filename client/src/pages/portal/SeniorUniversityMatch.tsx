@@ -4,6 +4,7 @@ import { Link, useLocation } from "wouter";
 import { useSeniorNextCompletion } from "@/lib/seniorNextCompletion";
 import { ArrowRight } from "lucide-react";
 import { SeniorHomeButton } from "@/components/portal/SeniorHomeButton";
+import { SeniorMilestoneStepper } from "@/components/SeniorMilestoneStepper";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,6 +60,7 @@ export default function SeniorUniversityMatch() {
         <div className="mb-4">
           <SeniorHomeButton />
         </div>
+        <div className="-mx-4 sm:-mx-6 mb-6"><SeniorMilestoneStepper /></div>
         <h1 className="text-3xl font-bold text-[#16243d]">🏛️ University Match</h1>
         <p className="mt-2 text-[#4a566a]">
           All degree programmes from KUCCPS, mapped by cluster. Filter by cluster number.
@@ -126,3 +128,4 @@ export default function SeniorUniversityMatch() {
     </div>
   );
 }
+

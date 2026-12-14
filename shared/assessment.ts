@@ -1,4 +1,4 @@
-export const ASSESSMENT_PRICE_KES = 399;
+export const ASSESSMENT_PRICE_KES = 199;
 
 export const dimensions = [
   { key: "clarity", label: "Clarity of direction", description: "How confidently you define priorities and make sense of competing demands." },

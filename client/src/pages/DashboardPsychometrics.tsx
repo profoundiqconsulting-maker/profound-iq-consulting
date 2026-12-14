@@ -197,7 +197,7 @@ export default function DashboardPsychometrics() {
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-[.14em] text-muted-foreground">
+                      <p className="text-[11px] font-bold uppercase tracking-[.14em] text-muted-foreground">
                         Repeat profile
                       </p>
                       <h3 className="mt-1 text-base font-semibold text-foreground">
@@ -280,7 +280,7 @@ export default function DashboardPsychometrics() {
                   <BrainCircuit size={21} aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[.14em] text-accent">
+                  <p className="text-[11px] font-bold uppercase tracking-[.14em] text-accent">
                     Your baseline comes first
                   </p>
                   <h3 className="mt-1 text-base font-semibold text-foreground">
@@ -340,7 +340,7 @@ export default function DashboardPsychometrics() {
                         {report?.title ?? attempt.testSlug.replaceAll("-", " ")}
                       </h3>
                       <span
-                        className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[.1em] ${
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[.1em] ${
                           attempt.paymentStatus === "paid"
                             ? "bg-emerald-100 text-emerald-700"
                             : "border border-border text-muted-foreground"
@@ -360,7 +360,7 @@ export default function DashboardPsychometrics() {
                             /100
                           </span>
                         </span>
-                        <span className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-[10px] font-semibold text-foreground">
+                        <span className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-[11px] font-semibold text-foreground">
                           {report.overallBand}
                         </span>
                       </div>
@@ -398,7 +398,7 @@ export default function DashboardPsychometrics() {
                             // handled by mutation onError
                           }
                         }}
-                        className="text-[10px] font-black uppercase tracking-[.08em]"
+                        className="text-[11px] font-black uppercase tracking-[.08em]"
                       >
                         <Download size={13} className="mr-1.5" />
                         PDF
@@ -412,7 +412,7 @@ export default function DashboardPsychometrics() {
                         onClick={() =>
                           resendEmail.mutate({ attemptId: attempt.id })
                         }
-                        className="text-[10px] font-black uppercase tracking-[.08em]"
+                        className="text-[11px] font-black uppercase tracking-[.08em]"
                       >
                         <Share2 size={13} className="mr-1.5" />
                         Resend
@@ -436,3 +436,4 @@ export default function DashboardPsychometrics() {
     </DashboardLayout>
   );
 }
+

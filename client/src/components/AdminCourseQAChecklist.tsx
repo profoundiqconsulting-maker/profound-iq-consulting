@@ -111,7 +111,7 @@ export function AdminCourseQAChecklist({
         <button
           type="button"
           onClick={reset}
-          className="inline-flex items-center gap-2 border border-[var(--brand)]/40 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)] hover:bg-white/60"
+          className="inline-flex items-center gap-2 border border-[var(--brand)]/40 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)] hover:bg-white/60"
         >
           <RotateCcw size={13} /> Reset checklist
         </button>
@@ -156,3 +156,4 @@ export function AdminCourseQAChecklist({
     </section>
   );
 }
+

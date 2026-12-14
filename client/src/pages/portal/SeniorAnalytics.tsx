@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { SeniorHomeButton } from "@/components/portal/SeniorHomeButton";
+import { SeniorMilestoneStepper } from "@/components/SeniorMilestoneStepper";
 import { SENIOR_MILESTONE_ROUTES } from "@/lib/seniorResume";
 
 type SavedAttempt = {
@@ -241,14 +242,12 @@ export default function SeniorAnalytics() {
     enabled: Boolean(user),
     retry: false,
     refetchOnWindowFocus: true,
-    refetchInterval: 30_000,
   });
 
   const milestonesQuery = trpc.unipath.list.useQuery(undefined, {
     enabled: Boolean(user),
     retry: false,
     refetchOnWindowFocus: true,
-    refetchInterval: 30_000,
   });
 
   const courseStateQuery = trpc.course.state.useQuery(undefined, {
@@ -639,6 +638,7 @@ export default function SeniorAnalytics() {
         <div className="mb-4">
           <SeniorHomeButton />
         </div>
+        <div className="-mx-4 sm:-mx-6 mb-6"><SeniorMilestoneStepper /></div>
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold text-[#16243d]">
@@ -1146,6 +1146,29 @@ export default function SeniorAnalytics() {
                       </RadarChart>
                     )}
                   </MeasuredChartBox>
+                  <div className="sr-only">
+                    <table>
+                      <caption>Domain profile: latest result versus historical average</caption>
+                      <thead><tr><th>Domain</th><th>Latest</th><th>Historical average</th></tr></thead>
+                      <tbody>
+                        {radarData.map(row => (
+                          <tr key={row.domain}>
+                            <th>{row.domain}</th>
+                            <td>{row.latest}</td>
+                            <td>{row.average}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <ul className="mt-3 space-y-1 text-xs text-[#4a566a]" aria-label="Domain scores in text form">
+                    {radarData.map(row => (
+                      <li key={row.domain} className="flex justify-between gap-3">
+                        <span>{row.domain}</span>
+                        <span>Latest {row.latest} · Average {row.average}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </Card>
               )}
             </div>
@@ -1383,7 +1406,7 @@ export default function SeniorAnalytics() {
           <Card className="border-[#16243d]/10 bg-white/80 p-6 shadow-lg sm:p-8" data-below-fold>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.16em] text-[#8b5e14]">
+                <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.16em] text-[#8b5e14]">
                   <Award className="h-4 w-4 text-[#c9a34e]" /> Certificates
                 </p>
                 <h2 className="display mt-2 text-2xl text-[#16243d]">
@@ -1528,3 +1551,4 @@ export default function SeniorAnalytics() {
     </div>
   );
 }
+

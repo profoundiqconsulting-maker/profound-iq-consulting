@@ -3,6 +3,7 @@ import type { NavSection, NavSectionKey } from "./types";
 export const NAV_PRIMARY_ITEMS: { label: string; href: string; section?: NavSectionKey }[] = [
   { label: "Career Path", href: "/portal/junior", section: "careerpath" },
   { label: "Uni Path", href: "/portal/senior", section: "portals" },
+  { label: "Academy", href: "/academy", section: "courses" },
   { label: "Best Fit", href: "/assessment", section: "assessment" },
   { label: "About", href: "/about" },
 ];
@@ -10,6 +11,7 @@ export const NAV_PRIMARY_ITEMS: { label: string; href: string; section?: NavSect
 export const PRIMARY_NAV_HREFS = [
   "/portal/junior",
   "/portal/senior",
+  "/academy",
   "/assessment",
   "/about",
 ];
@@ -108,6 +110,23 @@ export const NAV_SECTIONS: NavSection[] = [
       href: "/",
       ctaLabel: "Get started",
       ctaHref: "/auth?mode=signup",
+    },
+  },
+  {
+    key: "academy",
+    label: "Academy",
+    links: [
+      { label: "Academy overview", href: "/academy" },
+      { label: "Junior Academy", href: "/academy/junior" },
+      { label: "Senior Academy", href: "/academy/senior" },
+      { label: "Professional Academy", href: "/academy/professional" },
+      { label: "Browse all courses", href: "/courses" },
+    ],
+    promo: {
+      label: "Profound IQ Academy",
+      href: "/academy",
+      ctaLabel: "Explore the Academy",
+      ctaHref: "/academy",
     },
   },
   {

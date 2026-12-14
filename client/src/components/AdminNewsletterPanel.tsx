@@ -153,7 +153,7 @@ export default function AdminNewsletterPanel() {
           type="button"
           onClick={downloadCsv}
           disabled={exportCsv.isFetching}
-          className="inline-flex min-h-10 items-center justify-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg)] transition-colors hover:border-[var(--brand)] hover:bg-white disabled:cursor-wait disabled:opacity-50"
+          className="inline-flex min-h-10 items-center justify-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg)] transition-colors hover:border-[var(--brand)] hover:bg-white disabled:cursor-wait disabled:opacity-50"
         >
           {exportCsv.isFetching ? (
             <RefreshCw size={14} className="animate-spin" />
@@ -165,7 +165,7 @@ export default function AdminNewsletterPanel() {
       </div>
       <div className="dark mt-5 flex flex-col gap-3 border border-[var(--brand)]/35 bg-[#16243d] p-4 text-[var(--fg)] sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand-light)]">
+          <p className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand-light)]">
             Delivery / bi-weekly newsletter
           </p>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
@@ -186,7 +186,7 @@ export default function AdminNewsletterPanel() {
             Boolean(schedule.data?.config?.scheduleTaskUid) ||
             enableSchedule.isPending
           }
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 border border-[var(--brand)] px-4 py-3 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg)] hover:bg-[var(--brand)] hover:text-[var(--brand-fg)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 border border-[var(--brand)] px-4 py-3 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg)] hover:bg-[var(--brand)] hover:text-[var(--brand-fg)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RefreshCw
             size={14}
@@ -265,7 +265,7 @@ export default function AdminNewsletterPanel() {
           type="button"
           onClick={clearFilters}
           disabled={!hasFilters}
-          className="inline-flex min-h-11 items-center justify-center gap-2 border border-[#16243d]/20 px-3 text-[10px] font-black uppercase tracking-[.08em] text-[var(--fg-muted)] hover:border-[var(--brand)] hover:text-[var(--fg)] disabled:opacity-40"
+          className="inline-flex min-h-11 items-center justify-center gap-2 border border-[#16243d]/20 px-3 text-[11px] font-black uppercase tracking-[.08em] text-[var(--fg-muted)] hover:border-[var(--brand)] hover:text-[var(--fg)] disabled:opacity-40"
         >
           <SlidersHorizontal size={14} /> Clear
         </button>
@@ -299,7 +299,7 @@ export default function AdminNewsletterPanel() {
           ) : (
             <div className="mt-5 overflow-x-auto">
               <table className="w-full min-w-[650px] text-left text-sm">
-                <thead className="border-b border-[#16243d]/15 text-[10px] uppercase tracking-[.12em] text-[var(--fg-muted)]">
+                <thead className="border-b border-[#16243d]/15 text-[11px] uppercase tracking-[.12em] text-[var(--fg-muted)]">
                   <tr>
                     <th className="py-3 pr-4">Email</th>
                     <th className="py-3 pr-4">Source</th>
@@ -361,3 +361,4 @@ export default function AdminNewsletterPanel() {
     </section>
   );
 }
+

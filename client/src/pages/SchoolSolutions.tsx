@@ -102,7 +102,7 @@ export default function SchoolSolutions() {
                 <article className="public-card-link group border-t-4 border-[#c9a34e] bg-white/70 p-8 transition-all duration-200 hover:bg-white hover:shadow-lg sm:p-9">
                   <div className="flex items-start justify-between gap-5">
                     <Icon size={26} className="text-[#7d5e1e]" />
-                    <span className="text-[10px] font-black tracking-[.16em] text-[#657084]">
+                    <span className="text-[11px] font-black tracking-[.16em] text-[#657084]">
                       0{index + 1}
                     </span>
                   </div>
@@ -161,7 +161,7 @@ export default function SchoolSolutions() {
             </div>
             <Link
               href="/contact"
-              className="inline-flex shrink-0 items-center justify-center gap-3 bg-[#16243d] px-6 py-4 text-[10px] font-black uppercase tracking-[.14em] text-[#f7f3e8] transition-all hover:shadow-lg"
+              className="inline-flex shrink-0 items-center justify-center gap-3 bg-[#16243d] px-6 py-4 text-[11px] font-black uppercase tracking-[.14em] text-[#f7f3e8] transition-all hover:shadow-lg"
             >
               Request a consultation <ArrowUpRight size={15} />
             </Link>
@@ -171,3 +171,4 @@ export default function SchoolSolutions() {
     </PublicPageShell>
   );
 }
+

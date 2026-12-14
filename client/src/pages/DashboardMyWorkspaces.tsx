@@ -108,7 +108,7 @@ export default function DashboardMyWorkspaces() {
                 >
                   <div className="flex items-start justify-between gap-3 mb-4">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                      <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                         {course.duration}
                       </p>
                       <h3 className="mt-1 display text-xl leading-tight text-[var(--fg)]">
@@ -117,7 +117,7 @@ export default function DashboardMyWorkspaces() {
                       <p className="mt-2 text-xs leading-5 text-[var(--fg-muted)]">
                         {course.description}
                       </p>
-                      <div className="mt-3 flex flex-wrap gap-2 gap-y-1 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                      <div className="mt-3 flex flex-wrap gap-2 gap-y-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                         <span>{course.modules.length} modules</span>
                         <span>
                           {course.modules.reduce(
@@ -129,7 +129,7 @@ export default function DashboardMyWorkspaces() {
                         <span>KES {course.priceKes.toLocaleString()}</span>
                       </div>
                       {enrolled && record?.accessGrant && progress > 0 && (
-                        <div className="mt-3 mb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
+                        <div className="mt-3 mb-1 flex items-center justify-between text-[11px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
                           <span>
                             {completedLessons} of {totalLessons} lessons
                           </span>
@@ -183,3 +183,4 @@ export default function DashboardMyWorkspaces() {
     </DashboardLayout>
   );
 }
+

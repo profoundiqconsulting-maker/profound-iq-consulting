@@ -528,13 +528,13 @@ export function AdminCertificatePreview() {
         </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2 border border-[#16243d]/15 bg-white p-3">
-        <span className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+        <span className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
           Design versions
         </span>
         <button
           type="button"
           onClick={saveSnapshot}
-          className="border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+          className="border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
         >
           Save snapshot
         </button>
@@ -543,7 +543,7 @@ export function AdminCertificatePreview() {
             key={snapshot.id}
             type="button"
             onClick={() => restoreSnapshot(snapshot)}
-            className="border border-[#16243d]/20 px-3 py-2 text-[10px] text-[var(--fg-muted)]"
+            className="border border-[#16243d]/20 px-3 py-2 text-[11px] text-[var(--fg-muted)]"
           >
             <span className="flex items-center gap-2">
               <img
@@ -562,7 +562,7 @@ export function AdminCertificatePreview() {
         ))}
       </div>
       <div className="mt-5 grid gap-4 md:grid-cols-2">
-        <label className="block text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
+        <label className="block text-[11px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
           Trainer name
           <input
             value={trainerName}
@@ -571,7 +571,7 @@ export function AdminCertificatePreview() {
             maxLength={160}
           />
         </label>
-        <label className="block text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
+        <label className="block text-[11px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
           Trainer title
           <input
             value={trainerTitle}
@@ -582,7 +582,7 @@ export function AdminCertificatePreview() {
         </label>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <label className="inline-flex cursor-pointer items-center gap-2 border border-[#16243d]/25 bg-white px-4 py-3 text-[10px] font-black uppercase tracking-[.12em]">
+        <label className="inline-flex cursor-pointer items-center gap-2 border border-[#16243d]/25 bg-white px-4 py-3 text-[11px] font-black uppercase tracking-[.12em]">
           <Upload size={14} /> Add custom SVG/image
           <input
             type="file"
@@ -630,12 +630,12 @@ export function AdminCertificatePreview() {
                 onPointerCancel={endAssetPointer}
               />
             </div>
-            <span className="text-[10px] font-black uppercase tracking-[.08em] text-[var(--fg-muted)]">
+            <span className="text-[11px] font-black uppercase tracking-[.08em] text-[var(--fg-muted)]">
               Drag / resize
             </span>
           </div>
         ))}
-        <label className="inline-flex cursor-pointer items-center gap-2 border border-[#16243d]/25 bg-white px-4 py-3 text-[10px] font-black uppercase tracking-[.12em]">
+        <label className="inline-flex cursor-pointer items-center gap-2 border border-[#16243d]/25 bg-white px-4 py-3 text-[11px] font-black uppercase tracking-[.12em]">
           <Upload size={14} /> Replace signature
           <input
             type="file"
@@ -672,7 +672,7 @@ export function AdminCertificatePreview() {
             !trainerTitle.trim() ||
             !(signatureDataUri || settings.data?.signatureDataUri)
           }
-          className="inline-flex items-center gap-2 bg-[#16243d] px-4 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#f7f3e8] disabled:opacity-50"
+          className="inline-flex items-center gap-2 bg-[#16243d] px-4 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8] disabled:opacity-50"
         >
           <Save size={14} />{" "}
           {saveSettings.isPending ? "Saving…" : "Save settings"}
@@ -680,7 +680,7 @@ export function AdminCertificatePreview() {
       </div>
       <div className="mt-5 grid gap-4 lg:grid-cols-[210px_1fr]">
         <div className="border border-[#16243d]/15 bg-white p-3">
-          <p className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
+          <p className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
             Certificate fields
           </p>
           <div className="mt-3 space-y-2">
@@ -694,7 +694,7 @@ export function AdminCertificatePreview() {
                 className={`flex w-full items-center justify-between border px-3 py-2 text-left text-xs ${selectedField === field ? "border-[var(--brand)] bg-[#fff5cf]" : "border-[#16243d]/10 bg-[#f7f3e8]"}`}
               >
                 <span>{fieldLabels[field]}</span>
-                <span className="text-[10px] text-[var(--fg-muted)]">
+                <span className="text-[11px] text-[var(--fg-muted)]">
                   {fieldLayout[field]?.visible === false ? "Hidden" : "Visible"}
                 </span>
               </button>
@@ -704,7 +704,7 @@ export function AdminCertificatePreview() {
         <div className="border border-[#16243d]/15 bg-[#f7f3e8] p-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
+              <p className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
                 Edit selected field
               </p>
               <h3 className="mt-1 text-lg font-bold">
@@ -716,7 +716,7 @@ export function AdminCertificatePreview() {
                 type="button"
                 onClick={undoLayout}
                 disabled={!layoutHistory.length}
-                className="inline-flex items-center gap-1 border border-[#16243d]/20 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] disabled:opacity-40"
+                className="inline-flex items-center gap-1 border border-[#16243d]/20 bg-white px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] disabled:opacity-40"
               >
                 <Undo2 size={13} /> Undo
               </button>
@@ -724,28 +724,28 @@ export function AdminCertificatePreview() {
                 type="button"
                 onClick={redoLayout}
                 disabled={!layoutFuture.length}
-                className="inline-flex items-center gap-1 border border-[#16243d]/20 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] disabled:opacity-40"
+                className="inline-flex items-center gap-1 border border-[#16243d]/20 bg-white px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] disabled:opacity-40"
               >
                 <Redo2 size={13} /> Redo
               </button>
               <button
                 type="button"
                 onClick={resetLayout}
-                className="inline-flex items-center gap-1 border border-[#16243d]/20 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+                className="inline-flex items-center gap-1 border border-[#16243d]/20 bg-white px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
               >
                 <RotateCcw size={13} /> Reset layout
               </button>
               <button
                 type="button"
                 onClick={removeField}
-                className="inline-flex items-center gap-1 border border-red-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-red-700"
+                className="inline-flex items-center gap-1 border border-red-200 bg-white px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-red-700"
               >
                 <Trash2 size={13} /> Hide field
               </button>
             </div>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+            <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
               Horizontal position
               <input
                 type="range"
@@ -761,7 +761,7 @@ export function AdminCertificatePreview() {
                 {selected.x ?? 0}
               </span>
             </label>
-            <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+            <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
               Vertical position
               <input
                 type="range"
@@ -795,7 +795,7 @@ export function AdminCertificatePreview() {
             "logo",
             "signature",
           ].includes(selectedField) && (
-            <label className="mt-3 block text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+            <label className="mt-3 block text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
               Custom display text
               <input
                 value={selected.text ?? ""}
@@ -809,7 +809,7 @@ export function AdminCertificatePreview() {
         </div>
       </div>
       <div className="mt-5 grid gap-4 md:grid-cols-2">
-        <label className="block text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
+        <label className="block text-[11px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
           Course title
           <select
             value={courseTitle}
@@ -823,7 +823,7 @@ export function AdminCertificatePreview() {
             ))}
           </select>
         </label>
-        <label className="block text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
+        <label className="block text-[11px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
           Print paper size
           <select
             value={pageSize}
@@ -850,7 +850,7 @@ export function AdminCertificatePreview() {
               : "Mismatch"
             : "Checking…"}
         </span>
-        <span className="break-all font-mono text-[10px] text-[var(--fg-muted)]">
+        <span className="break-all font-mono text-[11px] text-[var(--fg-muted)]">
           {previewHash || "Calculating…"}
         </span>
       </div>
@@ -864,7 +864,7 @@ export function AdminCertificatePreview() {
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex items-center gap-1 border border-[#16243d]/20 bg-white px-2 py-1">
-          <span className="px-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+          <span className="px-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
             Preview {Math.round(zoom * 100)}%
           </span>
           <button
@@ -884,7 +884,7 @@ export function AdminCertificatePreview() {
             type="button"
             aria-label="Reset zoom"
             onClick={() => setZoom(1)}
-            className="px-2 text-[10px] font-black uppercase tracking-[.1em]"
+            className="px-2 text-[11px] font-black uppercase tracking-[.1em]"
           >
             Reset
           </button>
@@ -907,7 +907,7 @@ export function AdminCertificatePreview() {
             type="button"
             disabled={!liveSvgData}
             onClick={downloadSvg}
-            className="inline-flex items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[10px] font-black uppercase tracking-[.12em] disabled:opacity-50"
+            className="inline-flex items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[11px] font-black uppercase tracking-[.12em] disabled:opacity-50"
           >
             <Download size={14} /> Download SVG
           </button>
@@ -915,7 +915,7 @@ export function AdminCertificatePreview() {
             type="button"
             disabled={!liveSvgData || downloading}
             onClick={() => void downloadPng()}
-            className="inline-flex items-center gap-2 bg-[var(--brand)] px-4 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand-fg)] disabled:opacity-50"
+            className="inline-flex items-center gap-2 bg-[var(--brand)] px-4 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand-fg)] disabled:opacity-50"
           >
             <ImageDown size={14} />{" "}
             {downloading ? "Rendering PNG…" : "Download PNG"}
@@ -924,7 +924,7 @@ export function AdminCertificatePreview() {
             type="button"
             disabled={!liveSvgData || pdfDownloading}
             onClick={() => void downloadPdf()}
-            className="inline-flex items-center gap-2 bg-[#16243d] px-4 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#f7f3e8] disabled:opacity-50"
+            className="inline-flex items-center gap-2 bg-[#16243d] px-4 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8] disabled:opacity-50"
           >
             {pdfDownloading ? (
               <Loader2 size={14} className="animate-spin" />
@@ -937,7 +937,7 @@ export function AdminCertificatePreview() {
             type="button"
             disabled={!liveSvgData}
             onClick={printPreview}
-            className="inline-flex items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[10px] font-black uppercase tracking-[.12em] disabled:opacity-50"
+            className="inline-flex items-center gap-2 border border-[#16243d]/25 px-4 py-3 text-[11px] font-black uppercase tracking-[.12em] disabled:opacity-50"
           >
             <Printer size={14} /> Print
           </button>
@@ -948,7 +948,7 @@ export function AdminCertificatePreview() {
           <div>
             <div className="flex items-center gap-2">
               <BarChart3 size={15} className="text-[var(--brand)]" />
-              <p className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
+              <p className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
                 Certificate usage observatory
               </p>
             </div>
@@ -1135,7 +1135,7 @@ export function AdminCertificatePreview() {
               {publicShares.data.byPlatform.map(item => (
                 <span
                   key={item.platform}
-                  className="border border-[#16243d]/15 bg-[#fffaf0] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]"
+                  className="border border-[#16243d]/15 bg-[#fffaf0] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]"
                 >
                   {item.platform}: {item.count}
                 </span>
@@ -1153,3 +1153,4 @@ export function AdminCertificatePreview() {
 }
 
 /* Admin certificate preview contract: "beginAssetPointer" "mode: \"move\" | \"resize\"" "drag.mode === \"resize\"" "setPointerCapture" "Resize custom asset" "Saved certificate layout thumbnail" "window.confirm" "Unsaved layout changes will be replaced" */
+

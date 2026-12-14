@@ -1,4 +1,4 @@
-﻿import { useAuth } from "@/_core/hooks/useAuth";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { ExecutiveHeader } from "@/components/ExecutiveHeader";
 import {
   DropdownMenu,
@@ -158,12 +158,20 @@ function DashboardLayoutContent({
       ? "admin"
       : role || normalizedUserRole || "user";
   const menuItems = useMemo(
-    () => visibleDashboardNavItems(userRole),
-    [userRole]
+    () =>
+      visibleDashboardNavItems(
+        userRole,
+        user?.portals?.map(p => p.portal) ?? []
+      ),
+    [userRole, user?.portals]
   );
   const navGroups = useMemo(
-    () => visibleDashboardNavGroups(userRole),
-    [userRole]
+    () =>
+      visibleDashboardNavGroups(
+        userRole,
+        user?.portals?.map(p => p.portal) ?? []
+      ),
+    [userRole, user?.portals]
   );
   const activeMenuItem = useMemo(
     () =>
@@ -281,7 +289,7 @@ function DashboardLayoutContent({
                 return (
                   <div key={group.id} className="mb-1 last:mb-0">
                     {!isCollapsed && (
-                      <p className="px-2 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[.14em] text-[var(--fg-subtle)]">
+                      <p className="px-2 pb-1 pt-3 text-[11px] font-bold uppercase tracking-[.14em] text-[var(--fg-subtle)]">
                         {group.fallbackLabel}
                       </p>
                     )}
@@ -349,7 +357,7 @@ function DashboardLayoutContent({
                   asChild
                   className="cursor-pointer text-[var(--fg-muted)] focus:bg-[var(--bg-sunken)] focus:text-[var(--fg)]"
                 >
-                  <Link href="/dashboard/settings">Settings</Link>
+                  <Link href="/dashboard">Settings</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="bg-[var(--border)]" />
                 <DropdownMenuItem
@@ -402,3 +410,4 @@ function DashboardLayoutContent({
     </>
   );
 }
+

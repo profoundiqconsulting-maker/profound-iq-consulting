@@ -7,6 +7,7 @@ import { Link, useLocation } from "wouter";
 import { useSeniorNextCompletion } from "@/lib/seniorNextCompletion";
 import { KuccpsCalculator } from "@/components/portal/KuccpsCalculator";
 import { SeniorHomeButton } from "@/components/portal/SeniorHomeButton";
+import { SeniorMilestoneStepper } from "@/components/SeniorMilestoneStepper";
 
 export default function SeniorClusterPoints() {
   const [, navigate] = useLocation();
@@ -54,6 +55,7 @@ export default function SeniorClusterPoints() {
           <SeniorHomeButton />
         </div>
 
+        <div className="-mx-4 sm:-mx-6 mb-6"><SeniorMilestoneStepper /></div>
         <Card className="p-6 sm:p-8">
           <div className="flex items-center gap-3 mb-6">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#c9a34e]/15 text-[#16243d]">
@@ -97,4 +99,5 @@ export default function SeniorClusterPoints() {
     </div>
   );
 }
+
 

@@ -477,7 +477,7 @@ function TicketManager() {
                     </div>
 
                     <div className="mt-3">
-                      <label className="text-[10px] font-bold uppercase tracking-[.1em] text-slate-500">
+                      <label className="text-[11px] font-bold uppercase tracking-[.1em] text-slate-500">
                         Follow-up
                       </label>
                       <Textarea
@@ -500,7 +500,7 @@ function TicketManager() {
                           onClick={() =>
                             handleFollowUpSave(ticket.id, followUpText)
                           }
-                          className="text-[10px] font-black uppercase tracking-[.08em]"
+                          className="text-[11px] font-black uppercase tracking-[.08em]"
                         >
                           {savingFollowUpId === ticket.id
                             ? "Saving…"
@@ -518,3 +518,4 @@ function TicketManager() {
     </div>
   );
 }
+

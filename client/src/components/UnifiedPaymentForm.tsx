@@ -535,7 +535,7 @@ export function UnifiedPaymentForm({
                       Contact Support
                     </a>
                     <a
-                      href="/privacy-policy"
+                      href="/privacy"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] hover:text-[var(--gold)] transition-colors"
@@ -544,7 +544,7 @@ export function UnifiedPaymentForm({
                       Privacy Policy
                     </a>
                     <a
-                      href="/terms-of-service"
+                      href="/terms"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] hover:text-[var(--gold)] transition-colors"
@@ -656,7 +656,7 @@ export function UnifiedPaymentForm({
                       >
                         I agree to the{" "}
                         <a
-                          href="/terms-of-service"
+                          href="/terms"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="underline underline-offset-2 hover:text-[var(--gold)]"
@@ -665,7 +665,7 @@ export function UnifiedPaymentForm({
                         </a>{" "}
                         and{" "}
                         <a
-                          href="/privacy-policy"
+                          href="/privacy"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="underline underline-offset-2 hover:text-[var(--gold)]"
@@ -792,3 +792,4 @@ export function UnifiedPaymentForm({
     </>
   );
 }
+

@@ -75,7 +75,7 @@ describe("course SEO server routes", () => {
     );
     expect(xml).not.toContain("?lang=");
     expect(xml).not.toContain("hreflang");
-    expect(xml.match(/<url>/g)?.length).toBe(21);
+    expect(xml.match(/<url>/g)?.length).toBe(23);
   });
 
   it("generates a course-specific absolute PNG preview image", async () => {

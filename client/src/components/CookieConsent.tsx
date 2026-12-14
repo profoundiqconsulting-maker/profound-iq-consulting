@@ -91,7 +91,7 @@ export function CookieConsent() {
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[.15em] text-[var(--brand)]">
+                <p className="text-[11px] font-black uppercase tracking-[.15em] text-[var(--brand)]">
                   {"Your privacy choices"}
                 </p>
                 <h2 className="mt-1 text-base font-semibold" id="cookie-consent-heading">
@@ -120,20 +120,20 @@ export function CookieConsent() {
                   <button
                     type="button"
                     onClick={() => save({ essential: true, analytics: true })}
-                    className="inline-flex items-center gap-2 bg-[var(--brand)] px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand-fg)] transition-transform active:scale-95"
+                    className="inline-flex items-center gap-2 bg-[var(--brand)] px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand-fg)] transition-transform active:scale-95"
                   >
                     <Check size={13} /> {"Accept all"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setCustomizing(true)}
-                    className="inline-flex items-center gap-2 border border-[#aab5c6]/40 px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
+                    className="inline-flex items-center gap-2 border border-[#aab5c6]/40 px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
                   >
                     <Settings2 size={13} /> {"Customize"}
                   </button>
                   <a
-                    href="/privacy-policy"
-                    className="inline-flex items-center px-2 py-2 text-[10px] font-bold uppercase tracking-[.12em] text-[var(--brand)] underline underline-offset-4"
+                    href="/privacy"
+                    className="inline-flex items-center px-2 py-2 text-[11px] font-bold uppercase tracking-[.12em] text-[var(--brand)] underline underline-offset-4"
                   >
                     {"Privacy Policy"}
                   </a>
@@ -150,7 +150,7 @@ export function CookieConsent() {
                       Required for sessions, security, and saved progress.
                     </p>
                   </div>
-                  <span className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
+                  <span className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
                     {"Always active"}
                   </span>
                 </div>
@@ -176,7 +176,7 @@ export function CookieConsent() {
                 <button
                   type="button"
                   onClick={() => save({ essential: true, analytics })}
-                  className="inline-flex items-center gap-2 bg-[var(--brand)] px-3 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand-fg)] transition-transform active:scale-95"
+                  className="inline-flex items-center gap-2 bg-[var(--brand)] px-3 py-2 text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand-fg)] transition-transform active:scale-95"
                 >
                   {"Save preferences"}
                 </button>
@@ -190,3 +190,4 @@ export function CookieConsent() {
 }
 
 export { CONSENT_KEY };
+

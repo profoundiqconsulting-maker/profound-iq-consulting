@@ -106,12 +106,12 @@ describe("course enrollment access flow", () => {
   });
 
   it("connects sitewide signup links to registration and preserves the current page", () => {
-    const headerSource = readFileSync(
-      resolve(process.cwd(), "client/src/components/header/Header.tsx"),
+    const enrollmentFormSource = readFileSync(
+      resolve(process.cwd(), "client/src/components/CourseEnrollmentForm.tsx"),
       "utf8"
     );
-    expect(headerSource).toContain(
-      "`/auth?mode=register&returnTo=${encodeURIComponent(signupReturnTo)}`"
+    expect(enrollmentFormSource).toContain(
+      "`/auth?mode=register&course=${courseSlug}&returnTo=${encodeURIComponent("
     );
   });
 

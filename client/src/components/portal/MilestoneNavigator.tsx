@@ -292,7 +292,7 @@ export function MilestoneNavigatorUI({
                     {(m.priceKes ?? 0) > 0
                       ? `🔒 Pay KES ${m.priceKes}`
                       : "🔒 Locked"}
-                    <span className="text-[10px] ml-1">{m.lockedReason}</span>
+                    <span className="text-[11px] ml-1">{m.lockedReason}</span>
                   </Button>
                 ) : null}
               </div>
@@ -315,3 +315,4 @@ export function MilestoneNavigatorUI({
 }
 
 export default MilestoneNavigatorUI;
+

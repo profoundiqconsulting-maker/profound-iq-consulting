@@ -157,7 +157,7 @@ export function WhatsAppSupportWidget() {
           >
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[.16em] text-[#d7b45a]">
+                <p className="text-[11px] font-black uppercase tracking-[.16em] text-[#d7b45a]">
                   Leave a message
                 </p>
                 <p className="mt-1 text-xs leading-5 text-[#d9e0eb]">
@@ -175,7 +175,7 @@ export function WhatsAppSupportWidget() {
             </div>
             <form onSubmit={submitFallback} className="space-y-2.5">
               <label
-                className="block text-[10px] font-bold uppercase tracking-[.12em] text-[#b6c1d2]"
+                className="block text-[11px] font-bold uppercase tracking-[.12em] text-[#b6c1d2]"
                 htmlFor="whatsapp-email"
               >
                 {"Email address"}
@@ -190,7 +190,7 @@ export function WhatsAppSupportWidget() {
                 className="w-full rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-sm text-white outline-none placeholder:text-[#9ca8b9] focus:border-[#d7b45a]"
               />
               <label
-                className="block text-[10px] font-bold uppercase tracking-[.12em] text-[#b6c1d2]"
+                className="block text-[11px] font-bold uppercase tracking-[.12em] text-[#b6c1d2]"
                 htmlFor="whatsapp-message"
               >
                 What can we help with?{" "}
@@ -207,7 +207,7 @@ export function WhatsAppSupportWidget() {
                 className="w-full resize-none rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-sm text-white outline-none placeholder:text-[#9ca8b9] focus:border-[#d7b45a]"
               />
               <label
-                className="block text-[10px] font-bold uppercase tracking-[.12em] text-[#b6c1d2]"
+                className="block text-[11px] font-bold uppercase tracking-[.12em] text-[#b6c1d2]"
                 htmlFor="whatsapp-math"
               >
                 Quick check: {verification.a} + {verification.b} = ?
@@ -252,7 +252,7 @@ export function WhatsAppSupportWidget() {
                 <strong className="block text-[11px] font-black uppercase tracking-[.12em]">
                   Quick support
                 </strong>
-                <span className="mt-0.5 flex items-center gap-1.5 text-[10px] font-semibold">
+                <span className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-[#0b8f43]" />
                   <span className="hidden sm:inline">
                     Online now · reply within 15 min
@@ -279,3 +279,4 @@ export function WhatsAppSupportWidget() {
     </>
   );
 }
+

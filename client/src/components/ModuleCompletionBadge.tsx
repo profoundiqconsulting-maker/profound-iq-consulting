@@ -28,7 +28,7 @@ export function ModuleCompletionBadge({
         )}
       </span>
       <span className="min-w-0">
-        <span className="block text-[10px] font-black uppercase tracking-[.11em] text-[var(--brand)]">
+        <span className="block text-[11px] font-black uppercase tracking-[.11em] text-[var(--brand)]">
           Module {badge.moduleIndex + 1} · {badge.label}
         </span>
         {!compact && (
@@ -36,7 +36,7 @@ export function ModuleCompletionBadge({
             {badge.title}
           </span>
         )}
-        <span className="mt-1 block text-[10px] text-[#657084]">
+        <span className="mt-1 block text-[11px] text-[#657084]">
           {badge.completedLessons}/{badge.totalLessons} lessons ·{" "}
           {badge.quizPassed ? "Quiz passed" : "Quiz pending"}
         </span>
@@ -62,3 +62,4 @@ export function ModuleCompletionBadge({
     content
   );
 }
+

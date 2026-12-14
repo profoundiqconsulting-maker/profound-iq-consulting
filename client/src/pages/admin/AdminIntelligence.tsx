@@ -5,3 +5,4 @@ export default function AdminIntelligence() {
     <AdminDashboard defaultTab="intelligence" hideTabs title="Intelligence" />
   );
 }
+

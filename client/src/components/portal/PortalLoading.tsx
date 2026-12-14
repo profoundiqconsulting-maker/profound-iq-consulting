@@ -29,3 +29,4 @@ export function PortalProgressBar({ value, max = 100 }: { value: number; max?: n
     </div>
   );
 }
+

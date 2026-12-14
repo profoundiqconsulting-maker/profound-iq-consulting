@@ -321,7 +321,7 @@ export default function AdminInsightsPanel() {
               >
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
                       <span>{article.category}</span>
                       <span
                         className={`inline-flex items-center gap-1 border px-2 py-1 ${published ? "border-emerald-800/30 text-emerald-800" : "border-[var(--brand)]/30 text-[var(--brand)]"}`}
@@ -357,7 +357,7 @@ export default function AdminInsightsPanel() {
                         })
                       }
                       disabled={setStatus.isPending}
-                      className="inline-flex min-h-10 items-center gap-2 bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8] transition hover:shadow-sm hover:bg-[var(--brand)] hover:text-[var(--brand-fg)] disabled:opacity-50"
+                      className="inline-flex min-h-10 items-center gap-2 bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8] transition hover:shadow-sm hover:bg-[var(--brand)] hover:text-[var(--brand-fg)] disabled:opacity-50"
                     >
                       {published ? <Undo2 size={13} /> : <Send size={13} />}
                       {published ? "Move to draft" : "Publish article"}
@@ -404,3 +404,4 @@ export default function AdminInsightsPanel() {
     </section>
   );
 }
+

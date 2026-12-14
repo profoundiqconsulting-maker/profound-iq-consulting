@@ -24,3 +24,4 @@ export function CollapsibleSection({ title, children, defaultOpen = false }: { t
     </Card>
   );
 }
+

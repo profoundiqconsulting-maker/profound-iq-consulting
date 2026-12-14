@@ -121,7 +121,7 @@ export function ModuleQuiz({
                 <p className="max-w-2xl text-sm font-bold leading-6 text-[#16243d]" aria-hidden="true">
                   {idx + 1}. {question.prompt}
                 </p>
-                <span className="shrink-0 rounded-full border border-[#16243d]/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-[.1em] text-[#4a566a]">
+                <span className="shrink-0 rounded-full border border-[#16243d]/20 px-2 py-0.5 text-[11px] font-black uppercase tracking-[.1em] text-[#4a566a]">
                   {format === "mcq" ? "Multiple choice" : "True or false"}
                 </span>
               </div>
@@ -245,3 +245,4 @@ export function ModuleQuiz({
     </div>
   );
 }
+

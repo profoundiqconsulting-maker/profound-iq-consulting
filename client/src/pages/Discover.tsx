@@ -53,7 +53,7 @@ function MatchCard({
         </div>
         <div className="text-right text-white">
           <div className="text-2xl font-extrabold leading-none">{card.percent}%</div>
-          <div className="text-[10px] uppercase tracking-wide text-white/70">match</div>
+          <div className="text-[11px] uppercase tracking-wide text-white/70">match</div>
         </div>
       </div>
 
@@ -395,3 +395,4 @@ export default function Discover() {
     </div>
   );
 }
+

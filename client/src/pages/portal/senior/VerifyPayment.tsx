@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Card } from "@/components/ui/card";
+import { UNIPATH_HOME_ROUTE, unipathMilestoneById } from "@shared/unipathMilestones";
 
-const MILESTONE_ROUTES: Record<number, string> = {
-  1: "/portal/senior/cluster-points",
-  2: "/portal/senior/subject-matcher",
-  3: "/portal/senior/psychometric",
-  4: "/portal/senior/university-match",
-  5: "/portal/senior/progress",
-  6: "/portal/senior/mentorship",
-};
+/** Payment marks the milestone "paid" — land back on that milestone's own page so the learner finishes it (its Next step records completion and unlocks the following milestone). */
+const MILESTONE_ROUTES: Record<number, string> = Object.fromEntries(
+  [1, 2, 3, 4, 5, 6, 7].map(id => [
+    id,
+    unipathMilestoneById(id)?.route ?? UNIPATH_HOME_ROUTE,
+  ])
+);
 
 export default function VerifyPayment() {
   const params = new URLSearchParams(window.location.search);
@@ -71,3 +71,4 @@ export default function VerifyPayment() {
     </div>
   );
 }
+

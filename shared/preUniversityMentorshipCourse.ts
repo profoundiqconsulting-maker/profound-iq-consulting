@@ -1,5 +1,5 @@
 /**
- * Mentoring Course: Essential Life Skills — single source of truth.
+ * Essential Life Skills for Success — single source of truth.
  *
  * Curriculum: 7 modules x 7 lessons = 49 lessons, 10 sections per lesson,
  * 10-question end-of-module quiz per module (70 questions total: 7 MCQ
@@ -2361,7 +2361,7 @@ function buildPreUniModules(): PreUniCourseModule[] {
 
 export const preUniversityMentorshipCourse: PreUniCourseDefinition = {
   slug: "pre-university-mentorship",
-  title: "Mentoring Course: Essential Life Skills",
+  title: "Essential Life Skills for Success",
   strapline: "Money, health, manners, order, communication, emotions, and problem-solving — the capabilities adulthood demands.",
   description:
     "A seven-module mentoring course in the essential life skills every Kenyan teenager needs: budgeting and saving money wisely; personal healthcare and basic first aid; social skills and manners; organization and personal presentation; communication and behavioural skills; coping with emotions; and problem-solving. Each module pairs practical concepts with worked Kenyan examples, a guided practice, and a portfolio artifact the learner builds across seven lessons.",

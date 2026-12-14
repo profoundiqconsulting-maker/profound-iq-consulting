@@ -207,7 +207,7 @@ export default function AdminCourseChronologyPanel() {
               grants.refetch();
               certificates.refetch();
             }}
-            className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] hover:border-[var(--brand)]"
+            className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] hover:border-[var(--brand)]"
           >
             <RefreshCw size={13} className={busy ? "animate-spin" : ""} />{" "}
             Refresh
@@ -215,7 +215,7 @@ export default function AdminCourseChronologyPanel() {
           <button
             type="button"
             onClick={print}
-            className="inline-flex items-center gap-2 border border-[#16243d]/25 bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8] hover:bg-[#16243d]/90"
+            className="inline-flex items-center gap-2 border border-[#16243d]/25 bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8] hover:bg-[#16243d]/90"
           >
             <Printer size={13} /> Print / PDF
           </button>
@@ -226,7 +226,7 @@ export default function AdminCourseChronologyPanel() {
         <div className="rounded-xl border border-[#16243d]/15 bg-white/55 p-4">
           <div className="flex items-center gap-2 text-[var(--brand)]">
             <Package size={16} />
-            <p className="text-[10px] font-black uppercase tracking-[.12em]">
+            <p className="text-[11px] font-black uppercase tracking-[.12em]">
               Deliveries
             </p>
           </div>
@@ -235,7 +235,7 @@ export default function AdminCourseChronologyPanel() {
         <div className="rounded-xl border border-[#16243d]/15 bg-white/55 p-4">
           <div className="flex items-center gap-2 text-[var(--brand)]">
             <CreditCard size={16} />
-            <p className="text-[10px] font-black uppercase tracking-[.12em]">
+            <p className="text-[11px] font-black uppercase tracking-[.12em]">
               Payments
             </p>
           </div>
@@ -257,7 +257,7 @@ export default function AdminCourseChronologyPanel() {
         <div className="rounded-xl border border-[#16243d]/15 bg-white/55 p-4">
           <div className="flex items-center gap-2 text-[var(--brand)]">
             <UserCheck size={16} />
-            <p className="text-[10px] font-black uppercase tracking-[.12em]">
+            <p className="text-[11px] font-black uppercase tracking-[.12em]">
               Enrollments
             </p>
           </div>
@@ -266,7 +266,7 @@ export default function AdminCourseChronologyPanel() {
         <div className="rounded-xl border border-[#16243d]/15 bg-white/55 p-4">
           <div className="flex items-center gap-2 text-[var(--brand)]">
             <Award size={16} />
-            <p className="text-[10px] font-black uppercase tracking-[.12em]">
+            <p className="text-[11px] font-black uppercase tracking-[.12em]">
               Certificates
             </p>
           </div>
@@ -275,7 +275,7 @@ export default function AdminCourseChronologyPanel() {
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
           From
           <input
             id="course-chronology-from"
@@ -287,7 +287,7 @@ export default function AdminCourseChronologyPanel() {
             className="mt-2 w-full border border-[#16243d]/20 bg-[#f7f3e8] px-3 py-2 text-xs"
           />
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
           To
           <input
             id="course-chronology-to"
@@ -299,7 +299,7 @@ export default function AdminCourseChronologyPanel() {
             className="mt-2 w-full border border-[#16243d]/20 bg-[#f7f3e8] px-3 py-2 text-xs"
           />
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
           Sort
           <select
             value={sort.key}
@@ -313,7 +313,7 @@ export default function AdminCourseChronologyPanel() {
             <option value="type">Type</option>
           </select>
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
           Direction
           <select
             value={sort.dir}
@@ -340,7 +340,7 @@ export default function AdminCourseChronologyPanel() {
         <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[860px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[#16243d]/15 text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+              <tr className="border-b border-[#16243d]/15 text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
                 <th className="px-3 py-3">
                   <button
                     type="button"
@@ -410,3 +410,4 @@ export default function AdminCourseChronologyPanel() {
     </section>
   );
 }
+

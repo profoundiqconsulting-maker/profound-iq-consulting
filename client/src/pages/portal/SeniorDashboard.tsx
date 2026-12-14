@@ -97,7 +97,7 @@ export default function SeniorDashboard() {
                   {user?.email || "-"}
                 </p>
                 <Link
-                  href="/dashboard/settings"
+                  href="/dashboard"
                   className="block w-full rounded px-3 py-2 text-left text-sm text-[#16243d] hover:bg-[#f7f3e8]"
                   role="menuitem"
                 >
@@ -313,3 +313,4 @@ export default function SeniorDashboard() {
     </div>
   );
 }
+

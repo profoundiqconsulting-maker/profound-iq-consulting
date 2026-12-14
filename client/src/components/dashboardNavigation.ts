@@ -92,7 +92,7 @@ export const adminNavItems: RoleNavItem[] = [
     id: "admin-portals",
     labelKey: "organization",
     fallbackLabel: "Portals",
-    path: "/portal",
+    path: "/admin/organization",
     icon: Building2,
     group: "platform",
   },
@@ -236,6 +236,14 @@ export const staffNavItems: RoleNavItem[] = [
     group: "workspace",
   },
   {
+    id: "staff-workspace",
+    labelKey: "staffWorkspace",
+    fallbackLabel: "Staff Workspace",
+    path: "/staff/dashboard",
+    icon: LayoutDashboard,
+    group: "workspace",
+  },
+  {
     id: "staff-psychometrics",
     labelKey: "psychometrics",
     fallbackLabel: "Psychometrics",
@@ -269,85 +277,119 @@ export const staffNavItems: RoleNavItem[] = [
   },
 ];
 
-export const learnerNavItems: RoleNavItem[] = [
+// Junior Academy navigation — scoped exclusively to portal/junior/dashboard
+export const juniorNavItems: RoleNavItem[] = [
   {
-    id: "learner-space",
+    id: "junior-dashboard",
     labelKey: "overview",
-    fallbackLabel: "Overview",
-    path: "/dashboard/overview",
+    fallbackLabel: "Dashboard",
+    path: "/portal/junior/dashboard",
     icon: LayoutDashboard,
     group: "myLearning",
   },
   {
-    id: "learner-certificates",
-    labelKey: "certificates",
-    fallbackLabel: "Certificates",
-    path: "/dashboard/certificates",
-    icon: Award,
-    group: "progress",
-  },
-  {
-    id: "learner-illustrations",
-    labelKey: "myIllustrations",
-    fallbackLabel: "Saved Illustrations",
-    path: "/my-illustrations",
-    icon: Bookmark,
-    group: "myLearning",
-  },
-  {
-    id: "learner-workspaces",
-    labelKey: "myWorkspace",
-    fallbackLabel: "Course Workspaces",
-    path: "/dashboard/my-workspaces",
-    icon: BookOpen,
-    group: "myLearning",
-  },
-  {
-    id: "learner-enrolled",
-    labelKey: "enrolledCourses",
-    fallbackLabel: "My Courses",
-    path: "/dashboard/enrolled-courses",
-    icon: BookOpen,
-    group: "myLearning",
-  },
-  {
-    id: "learner-roadmap",
-    labelKey: "myRoadmap",
-    fallbackLabel: "Learning Roadmap",
-    path: "/dashboard/roadmap",
-    icon: Route,
-    group: "myLearning",
-  },
-  {
-    id: "learner-assessment",
-    labelKey: "selfAssessmentReports",
-    fallbackLabel: "Assessment Reports",
-    path: "/dashboard/assessment",
+    id: "junior-kjsea",
+    labelKey: "selfAssessment",
+    fallbackLabel: "KJSEA Subjects",
+    path: "/portal/junior/KJSEASubjects",
     icon: ClipboardCheck,
+    group: "myLearning",
+  },
+  {
+    id: "junior-careerpath",
+    labelKey: "careerPath",
+    fallbackLabel: "Career Path",
+    path: "/portal/junior/careerpath",
+    icon: Users,
+    group: "explore",
+  },
+];
+
+// Senior Academy navigation — scoped exclusively to portal/senior
+export const seniorNavItems: RoleNavItem[] = [
+  {
+    id: "senior-dashboard",
+    labelKey: "overview",
+    fallbackLabel: "Dashboard",
+    path: "/portal/senior",
+    icon: LayoutDashboard,
+    group: "myLearning",
+  },
+  {
+    id: "senior-introduction",
+    labelKey: "overview",
+    fallbackLabel: "Introduction",
+    path: "/portal/senior/introduction",
+    icon: LayoutDashboard,
+    group: "myLearning",
+  },
+  {
+    id: "senior-cluster-points",
+    labelKey: "selfAssessment",
+    fallbackLabel: "Cluster Points",
+    path: "/portal/senior/cluster-points",
+    icon: BarChart3,
     group: "progress",
   },
   {
-    id: "learner-psychometrics",
-    labelKey: "psychometricReports",
-    fallbackLabel: "Psychometric Reports",
-    path: "/dashboard/psychometrics",
+    id: "senior-subject-matcher",
+    labelKey: "careerPath",
+    fallbackLabel: "Subject Matcher",
+    path: "/portal/senior/subject-matcher",
+    icon: Users,
+    group: "explore",
+  },
+  {
+    id: "senior-university-match",
+    labelKey: "careerPath",
+    fallbackLabel: "University Match",
+    path: "/portal/senior/university-match",
+    icon: Building2,
+    group: "explore",
+  },
+  {
+    id: "senior-psychometric",
+    labelKey: "psychometrics",
+    fallbackLabel: "Psychometric Assessment",
+    path: "/portal/senior/psychometric",
     icon: BrainCircuit,
     group: "progress",
   },
   {
-    id: "learner-careerpath",
-    labelKey: "careerPathReports",
-    fallbackLabel: "CareerPath Reports",
-    path: "/dashboard/careerpath",
-    icon: Users,
+    id: "senior-analytics",
+    labelKey: "reports",
+    fallbackLabel: "Analytics",
+    path: "/portal/senior/analytics",
+    icon: BarChart3,
     group: "progress",
   },
+  {
+    id: "senior-mentorship",
+    labelKey: "courses",
+    fallbackLabel: "Mentorship",
+    path: "/portal/senior/mentorship",
+    icon: BookOpen,
+    group: "courses",
+  },
+];
+
+// General learner navigation (for portals without dedicated scoping)
+// Only points to routes that still exist.
+export const learnerNavItems: RoleNavItem[] = [
   {
     id: "learner-portals",
     labelKey: "courses",
     fallbackLabel: "My Portals",
     path: "/portal",
     icon: Building2,
+    group: "explore",
+  },
+  {
+    id: "learner-courses",
+    labelKey: "courses",
+    fallbackLabel: "Courses",
+    path: "/courses",
+    icon: BookOpen,
     group: "explore",
   },
   {
@@ -374,22 +416,6 @@ export const learnerNavItems: RoleNavItem[] = [
     icon: Users,
     group: "explore",
   },
-  {
-    id: "learner-messages",
-    labelKey: "messages",
-    fallbackLabel: "Messages",
-    path: "/dashboard/communication",
-    icon: Mail,
-    group: "account",
-  },
-  {
-    id: "learner-settings",
-    labelKey: "settings",
-    fallbackLabel: "Settings",
-    path: "/dashboard/settings",
-    icon: Settings,
-    group: "account",
-  },
 ];
 
 export const adminGroups = [
@@ -415,14 +441,24 @@ export const learnerGroups = [
 
 const normalizeRole = (role: string | undefined) => role?.toLowerCase().trim();
 
-export function visibleDashboardNavItems(role: string | undefined) {
+export function visibleDashboardNavItems(
+  role: string | undefined,
+  portals: string[] = []
+) {
   const normalizedRole = normalizeRole(role);
   if (normalizedRole === "admin") return adminNavItems;
   if (normalizedRole === "staff") return staffNavItems;
+
+  // User role — scope by portal
+  if (portals.includes("junior")) return juniorNavItems;
+  if (portals.includes("senior")) return seniorNavItems;
   return learnerNavItems;
 }
 
-export function visibleDashboardNavGroups(role: string | undefined) {
+export function visibleDashboardNavGroups(
+  role: string | undefined,
+  portals: string[] = []
+) {
   const normalizedRole = normalizeRole(role);
   if (normalizedRole === "admin") return adminGroups;
   if (normalizedRole === "staff") return staffGroups;
@@ -450,7 +486,7 @@ export function paginateDashboardItems<T>(
     items: items.slice((safePage - 1) * safePageSize, safePage * safePageSize),
     page: safePage,
     pageCount,
-    pageSize: safePageSize,
+    pageSize,
     totalItems: items.length,
   };
 }

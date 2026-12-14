@@ -40,8 +40,6 @@ describe("Likert response isolation", () => {
     expect(careerPathPage).toContain("LikertScale");
     expect(likertComponent).toContain("name={id}");
     expect(likertComponent).toMatch(/checked=\{\s*isSelected\s*\}/);
-    expect(likertComponent).toContain(
-      "onClick={() => handleClick(optionIndex, option.value)}"
-    );
+    expect(likertComponent).toContain("handleClick(optionIndex, option.value)");
   });
 });

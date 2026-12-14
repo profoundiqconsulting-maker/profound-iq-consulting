@@ -175,7 +175,7 @@ function CareerPathProgressRing({
                 >
                   <div
                     className={cn(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[10px] font-black transition-all duration-300",
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-black transition-all duration-300",
                       isCurrent
                         ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--foreground)] shadow-[0_0_0_4px_rgba(201,163,78,0.2)]"
                         : isComplete
@@ -268,7 +268,7 @@ function ValuePreviewPage({
         {/* Sample Report Preview */}
         <div className="mt-10 rounded-2xl border border-[var(--brand)]/30 bg-[var(--card)] p-6 sm:p-8 shadow-2xl shadow-[var(--brand)]/10">
           <div className="flex items-center justify-between mb-6">
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-[var(--brand)]/40 text-[10px] font-bold uppercase tracking-wider text-[var(--brand)]">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-[var(--brand)]/40 text-[11px] font-bold uppercase tracking-wider text-[var(--brand)]">
               Sample Report
             </span>
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-on-dark)]">
@@ -1125,7 +1125,7 @@ function ReportsPage({
                     {report.primary.score}
                     <span className="text-white/60">/100</span>
                   </p>
-                  <p className="text-[10px] font-bold uppercase tracking-[.12em] text-white/60">
+                  <p className="text-[11px] font-bold uppercase tracking-[.12em] text-white/60">
                     Primary fit
                   </p>
                 </div>
@@ -1134,14 +1134,14 @@ function ReportsPage({
                   <p className="mt-1.5 text-base font-black sm:text-lg">
                     {report.tracks.length}
                   </p>
-                  <p className="text-[10px] font-bold uppercase tracking-[.12em] text-white/60">
+                  <p className="text-[11px] font-bold uppercase tracking-[.12em] text-white/60">
                     Tracks analysed
                   </p>
                 </div>
                 <div className="px-3 py-4 text-center sm:px-4">
                   <Clock3 size={18} className="mx-auto text-[#c9a34e]" aria-hidden="true" />
                   <p className="mt-1.5 text-base font-black sm:text-lg">~15 min</p>
-                  <p className="text-[10px] font-bold uppercase tracking-[.12em] text-white/60">
+                  <p className="text-[11px] font-bold uppercase tracking-[.12em] text-white/60">
                     Retake time
                   </p>
                 </div>
@@ -1198,7 +1198,7 @@ function ReportsPage({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#101d35]/55 via-transparent to-transparent" />
                 <figcaption className="absolute inset-x-3 bottom-3 rounded-xl bg-[#101d35]/85 p-3 backdrop-blur-sm sm:inset-x-4 sm:bottom-4">
-                  <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#c9a34e]">
+                  <p className="text-[11px] font-black uppercase tracking-[.14em] text-[#c9a34e]">
                     Junior School in action
                   </p>
                   <p className="mt-0.5 text-xs font-medium leading-5 text-white/90">
@@ -1210,7 +1210,7 @@ function ReportsPage({
 
               <div className="rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-[10px] font-black uppercase tracking-[.14em] text-[#c9a34e]">
+                  <p className="text-[11px] font-black uppercase tracking-[.14em] text-[#c9a34e]">
                     Pathway fit at a glance
                   </p>
                   <BarChart3 size={15} className="text-white/60" aria-hidden="true" />
@@ -1244,7 +1244,7 @@ function ReportsPage({
                               style={{ color: isPrimary ? "#c9a34e" : "rgba(255,255,255,0.75)" }}
                             >
                               {pathway.score}
-                              <span className="text-[10px] font-bold text-white/50">/100</span>
+                              <span className="text-[11px] font-bold text-white/50">/100</span>
                             </span>
                           </div>
                           <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
@@ -1257,7 +1257,7 @@ function ReportsPage({
                             />
                           </div>
                         </div>
-                        <span className="hidden w-16 shrink-0 text-right text-[10px] font-black uppercase tracking-[.1em] text-white/55 sm:block">
+                        <span className="hidden w-16 shrink-0 text-right text-[11px] font-black uppercase tracking-[.1em] text-white/55 sm:block">
                           {pathway.band}
                         </span>
                       </li>
@@ -1358,7 +1358,7 @@ function ReportsPage({
                         <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pathway.score}%`, backgroundColor: accentColor }} />
                       </div>
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-[.1em] shrink-0" style={{ color: accentColor }}>{pathway.band}</span>
+                    <span className="text-[11px] font-black uppercase tracking-[.1em] shrink-0" style={{ color: accentColor }}>{pathway.band}</span>
                   </article>
                 );
               })}
@@ -1513,7 +1513,7 @@ function ReportsPage({
                               <div className="w-24 h-24 rounded-full flex items-center justify-center mb-4 border-4" style={{ borderColor: accentColor, backgroundColor: bgColor }}>
                                 <span className="text-4xl font-black" style={{ color: accentColor }}>{pathway.score}</span>
                               </div>
-                              <span className="text-[10px] font-black uppercase tracking-[.16em] text-[var(--muted-foreground)]">{labelText}</span>
+                              <span className="text-[11px] font-black uppercase tracking-[.16em] text-[var(--muted-foreground)]">{labelText}</span>
                             </div>
                             <h2
                               className="text-display mt-4 text-3xl text-center"
@@ -1571,14 +1571,14 @@ function ReportsPage({
                               <span className="text-sm font-medium text-[var(--muted-foreground)]">/ 100</span>
                             </div>
                           </div>
-                          <span className="text-[10px] font-black uppercase tracking-[.1em] shrink-0 px-2 py-1 rounded-full bg-[var(--brand)]/10 text-[var(--brand)]">{track.band}</span>
+                          <span className="text-[11px] font-black uppercase tracking-[.1em] shrink-0 px-2 py-1 rounded-full bg-[var(--brand)]/10 text-[var(--brand)]">{track.band}</span>
                         </div>
                         <div className="h-2 w-full rounded-full bg-[#e7ebf0] overflow-hidden mb-4">
                           <div className="h-full rounded-full transition-all duration-500" style={{ width: `${track.score}%`, backgroundColor: "var(--brand)" }} />
                         </div>
                         {track.subjects.length > 0 && (
                           <div className="mb-4">
-                            <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1.5">
+                            <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1.5">
                               Subjects
                             </p>
                             <p className="text-sm leading-6 text-[var(--foreground)] line-clamp-2">
@@ -1588,7 +1588,7 @@ function ReportsPage({
                         )}
                         {track.prospectiveCareers.length > 0 && (
                           <div className="mb-4">
-                            <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1.5">
+                            <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)] mb-1.5">
                               Prospective Careers
                             </p>
                             <p className="text-sm leading-6 text-[var(--muted-foreground)] line-clamp-2">
@@ -1682,7 +1682,7 @@ function ReportsPage({
                               <Award className="w-5 h-5 text-[#c9a34e]" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-[10px] font-black uppercase tracking-[.16em] text-[#a27e2e]">CareerPath Certificate</p>
+                              <p className="text-[11px] font-black uppercase tracking-[.16em] text-[#a27e2e]">CareerPath Certificate</p>
                               <p className="text-base font-bold text-[var(--foreground)] truncate">{item.receiptTitle || "CareerPath Assessment"}</p>
                             </div>
                           </div>
@@ -1691,7 +1691,7 @@ function ReportsPage({
                           </p>
                           <div className="flex items-center justify-between">
                             <span className={cn(
-                              "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-[.1em]",
+                              "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-[.1em]",
                               item.paymentStatus === "paid"
                                 ? "border-[#c9a34e]/50 bg-[#c9a34e]/10 text-[#c9a34e]"
                                 : "border-[#16243d]/20 bg-[#16243d]/10 text-[#657084]"
@@ -2049,3 +2049,4 @@ export default function CareerPath() {
 
 /* CareerPath contract: "downloadCertificate" "shareResult" "WhatsApp" "LinkedIn" "page === \"assessment\"" "setPage(\"assessment\")" "setPage(\"checkout\")" "setPage(\"reports\")" "const downloadCertificate =" "const shareResult =" "Certificate" "linkedin.com/sharing/share-offsite" "overallCompletion" "CareerPathStepIndicator" "href=\"/careerpath/assessment\"" "/careerpath/reports" "aria-label=\"CareerPath progress\"" "Payment" */
 /* href="/careerpath/assessment" */
+

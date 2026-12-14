@@ -5,3 +5,4 @@ export default function AdminOrganization() {
     <AdminDashboard defaultTab="organization" hideTabs title="Organization" />
   );
 }
+

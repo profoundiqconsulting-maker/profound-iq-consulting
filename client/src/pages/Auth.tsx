@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { PUBLISHED_SITE_ORIGIN } from "@shared/siteOrigin";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Award, Compass, Eye, EyeOff, Loader2, Lock, Sprout } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { CourseEnrollmentForm } from "@/components/CourseEnrollmentForm";
+import { BrandLogo } from "@/components/BrandLogo";
 import { courseCatalog } from "@shared/courseCatalog";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
@@ -19,18 +20,29 @@ import {
 type Mode = "login" | "register" | "forgot" | "reset" | "signup";
 
 const inputClass =
-  "h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 text-base text-neutral-900 outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/15";
-const labelClass = "block text-sm font-medium text-neutral-800";
+  "h-11 w-full rounded-lg border border-[#16243d]/25 bg-white px-3 text-base text-[#16243d] outline-none transition focus:border-[#8b5e14] focus:ring-2 focus:ring-[#c9a34e]/30";
+const labelClass = "block text-sm font-medium text-[#16243d]";
 const primaryButtonClass =
-  "inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 px-5 text-sm font-semibold text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60";
+  "inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#16243d] px-5 text-sm font-semibold text-white transition hover:bg-[#101d35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 btn-text-fluid-base";
 const secondaryLinkClass =
-  "text-sm font-medium text-neutral-600 underline-offset-4 hover:text-neutral-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 rounded-sm";
+  "text-sm font-medium text-[#4a566a] underline-offset-4 hover:text-[#16243d] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] rounded-sm";
 
 export default function Auth() {
   const { user, loading } = useAuth();
   const utils = trpc.useUtils();
 
   const [, navigate] = useLocation();
+
+  // Switch auth mode while preserving the rest of the query string
+  // (portal, returnTo, invite, course) so deep links keep working.
+  const switchMode = (next: Mode) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("mode", next === "signup" ? "register" : next);
+    navigate(url.pathname + url.search, { replace: true });
+    setMode(next);
+    setConfirmPassword("");
+    setFormError(null);
+  };
 
   const [mode, setMode] = useState<Mode>(() => {
     const requested = new URLSearchParams(window.location.search).get("mode");
@@ -50,9 +62,8 @@ export default function Auth() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [mathA, setMathA] = useState(0);
-  const [mathB, setMathB] = useState(0);
-  const [mathUserAnswer, setMathUserAnswer] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [inviteToken] = useState(
     () => new URLSearchParams(window.location.search).get("invite") ?? ""
   );
@@ -181,7 +192,7 @@ export default function Auth() {
       }
       navigate(step.path);
     },
-    onError: error => toast.error(error.message),
+    onError: error => setFormError(error.message),
   });
   const register = trpc.auth.register.useMutation({
     onSuccess: async data => {
@@ -189,11 +200,11 @@ export default function Auth() {
       await utils.auth.me.refetch();
       navigate(returnTo);
     },
-    onError: error => toast.error(error.message),
+    onError: error => setFormError(error.message),
   });
   const reset = trpc.auth.requestPasswordReset.useMutation({
     onSuccess: result => toast.success(result.message),
-    onError: error => toast.error(error.message),
+    onError: error => setFormError(error.message),
   });
   const getSecurityQuestionsQuery = trpc.auth.getSecurityQuestions.useQuery(
     { email: resetEmail.trim() },
@@ -210,7 +221,7 @@ export default function Auth() {
         setSecurityAnswer1("");
         setSecurityAnswer2("");
       },
-      onError: error => toast.error(error.message),
+      onError: error => setFormError(error.message),
     }
   );
 
@@ -250,18 +261,9 @@ export default function Auth() {
       }
     }
     if (getSecurityQuestionsQuery.isError && mode === "forgot") {
-      toast.error("Unable to check security questions. Please try again.");
+      setFormError("Unable to check security questions. Please try again.");
     }
   }, [getSecurityQuestionsQuery.data, getSecurityQuestionsQuery.isError, mode]);
-
-  const generateMath = () => {
-    setMathA(Math.floor(Math.random() * 20) + 1);
-    setMathB(Math.floor(Math.random() * 20) + 1);
-    setMathUserAnswer("");
-  };
-  useEffect(() => {
-    if (mode === "login") generateMath();
-  }, [mode]);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -271,18 +273,10 @@ export default function Auth() {
         return setFormError(
           "Enter your email, phone, or username and password to continue."
         );
-      const answer = parseInt(mathUserAnswer, 10);
-      if (isNaN(answer) || answer !== mathA + mathB)
-        return setFormError(
-          "Please solve the verification question correctly."
-        );
       return login.mutate({
         identifier: identifier.trim(),
         password,
-        trustDevice: true,
-        mathA,
-        mathB,
-        mathAnswer: answer,
+        trustDevice: rememberMe,
       });
     }
     if (mode === "forgot") {
@@ -321,6 +315,10 @@ export default function Auth() {
       );
     if (password !== confirmPassword)
       return setFormError("Passwords do not match.");
+    if (!acceptedTerms)
+      return setFormError(
+        "Please accept the Terms of Service and Privacy Policy to create an account."
+      );
     const selectedQ1 = securityQuestion1.trim();
     const selectedA1 = securityAnswer1.trim();
     const selectedQ2 = securityQuestion2.trim();
@@ -353,6 +351,7 @@ export default function Auth() {
       securityQuestion2: selectedQ2 || undefined,
       securityAnswer2: selectedA2 || undefined,
       portal: portal || undefined,
+      acceptedTerms: true,
     });
   };
   const pending =
@@ -372,10 +371,10 @@ export default function Auth() {
         : "Strong password";
   const strengthColor =
     strength < 2
-      ? "bg-red-500"
+      ? "bg-red-600"
       : strength < 4
-        ? "bg-neutral-900"
-        : "bg-emerald-600";
+        ? "bg-[#8b5e14]"
+        : "bg-emerald-700";
   const heading =
     pendingPortalChoice
       ? "Choose your portal"
@@ -408,7 +407,7 @@ export default function Auth() {
           type="button"
           aria-label={showPassword ? "Hide password" : "Show password"}
           onClick={() => setShowPassword(value => !value)}
-          className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-md text-neutral-500 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
+          className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-md text-[#5b6b82] hover:text-[#16243d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e]"
         >
           {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
         </button>
@@ -417,20 +416,100 @@ export default function Auth() {
   );
 
   return (
-    <main className="min-h-screen bg-neutral-50 text-neutral-900">
-      <div className="mx-auto w-full max-w-md px-4 pb-10 pt-6 sm:pt-12">
-        <Link
-          href="/"
-          className="text-sm font-medium text-neutral-500 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 rounded-sm"
-        >
-          Home
-        </Link>
+    <main className="min-h-screen bg-[#fbf6ea] text-[#16243d]">
+      <div className="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+        <aside className="relative hidden overflow-hidden bg-[#101d35] text-[#f7f3e8] lg:flex lg:flex-col lg:justify-between lg:p-12">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full border-[28px] border-[#c9a34e]/15"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-48 -left-32 h-96 w-96 rounded-full border-[36px] border-[#c9a34e]/10"
+          />
+          <div className="relative">
+            <BrandLogo />
+          </div>
+          <div className="relative max-w-lg">
+            <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#c9a34e]">
+              Discover · Grow · Actualize
+            </p>
+            <p className="display mt-4 text-4xl font-semibold leading-tight xl:text-5xl">
+              Your next chapter, engineered with insight.
+            </p>
+            <p className="mt-5 text-base leading-7 text-[#d8dee9]">
+              Profound IQ Consulting helps learners move from self-discovery to
+              university and career with structured assessments, expert
+              guidance, and mentorship at every step.
+            </p>
+            <ul className="mt-8 grid gap-5">
+              {[
+                {
+                  icon: Compass,
+                  title: "Discover",
+                  text: "Career-path and psychometric assessments that reveal strengths and direction.",
+                },
+                {
+                  icon: Sprout,
+                  title: "Grow",
+                  text: "Subject matching, cluster points, and skills courses tailored to your goals.",
+                },
+                {
+                  icon: Award,
+                  title: "Actualize",
+                  text: "University matching and mentorship that carries you through to graduation and beyond.",
+                },
+              ].map(step => (
+                <li key={step.title} className="flex gap-4">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#c9a34e]/50 bg-[#16243d] text-[#c9a34e]">
+                    <step.icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block font-semibold text-white">{step.title}</span>
+                    <span className="mt-0.5 block text-sm leading-6 text-[#d8dee9]">
+                      {step.text}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="relative flex items-center gap-2 text-sm text-[#d8dee9]">
+            <Lock className="h-4 w-4 text-[#c9a34e]" aria-hidden="true" />
+            <span>
+              Secure sign-in · Questions?{" "}
+              <a
+                href="mailto:admin@profoundiqconsulting.com"
+                className="font-semibold text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] rounded-sm"
+              >
+                admin@profoundiqconsulting.com
+              </a>
+            </span>
+          </div>
+        </aside>
 
-        <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="flex flex-col px-4 py-6 sm:px-8 lg:items-center lg:justify-center lg:py-10">
+          <div className="mb-5 flex items-center justify-between lg:hidden">
+            <BrandLogo />
+            <Link
+              href="/"
+              className="text-sm font-semibold text-[#5b6b82] hover:text-[#16243d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] rounded-sm"
+            >
+              Back to home
+            </Link>
+          </div>
+          <div className="mx-auto w-full max-w-md lg:mx-0">
+            <Link
+              href="/"
+              className="hidden text-sm font-medium text-[#5b6b82] hover:text-[#16243d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] rounded-sm lg:inline-block"
+            >
+              ← Back to home
+            </Link>
+            <div className="mt-4 rounded-2xl border border-[#16243d]/10 bg-white p-5 shadow-xl shadow-[#16243d]/10 sm:p-7 lg:mt-5">
           {pendingPortalChoice ? (
             <div>
               <h1 className="text-xl font-semibold">{heading}</h1>
-              <p id="portal-choice-label" className="mt-2 text-sm text-neutral-600">
+              <p id="portal-choice-label" className="mt-2 text-sm text-[#4a566a]">
                 This account belongs to more than one portal. Choose where to
                 continue.
               </p>
@@ -450,18 +529,18 @@ export default function Auth() {
                       role="radio"
                       aria-checked={choicePortal === slug}
                       onClick={() => setChoicePortal(slug)}
-                      className={`flex min-h-11 items-center justify-between rounded-lg border px-3 py-2 text-left text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 ${
+                      className={`flex min-h-11 items-center justify-between rounded-lg border px-3 py-2 text-left text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] ${
                         choicePortal === slug
-                          ? "border-neutral-900 bg-neutral-900 text-white"
-                          : "border-neutral-300 bg-white text-neutral-900 hover:border-neutral-500"
+                          ? "border-[#8b5e14] bg-[#16243d] text-white"
+                          : "border-[#16243d]/25 bg-white text-[#16243d] hover:border-[#8b5e14]"
                       }`}
                     >
                       <span>{option.label}</span>
                       <span
                         className={
                           choicePortal === slug
-                            ? "text-neutral-300"
-                            : "text-neutral-500"
+                            ? "text-[#f0d48a]"
+                            : "text-[#5b6b82]"
                         }
                       >
                         {option.routes[0]?.label}
@@ -489,20 +568,18 @@ export default function Auth() {
                 <div
                   role="group"
                   aria-label="Account options"
-                  className="mb-5 grid grid-cols-2 rounded-lg bg-neutral-100 p-1"
+                  className="mb-5 grid grid-cols-2 rounded-lg bg-[#f7f3e8] p-1"
                 >
                   <button
                     type="button"
                     aria-pressed={mode === "login"}
                     onClick={() => {
-                      setMode("login");
-                      setConfirmPassword("");
-                      setFormError(null);
+                      switchMode("login");
                     }}
-                    className={`min-h-10 rounded-md px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 ${
+                    className={`min-h-10 rounded-md px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] ${
                       mode === "login"
-                        ? "bg-white text-neutral-900 shadow-sm"
-                        : "text-neutral-500 hover:text-neutral-900"
+                        ? "bg-white text-[#16243d] shadow-sm"
+                        : "text-[#5b6b82] hover:text-[#16243d]"
                     }`}
                   >
                     Sign in
@@ -511,14 +588,12 @@ export default function Auth() {
                     type="button"
                     aria-pressed={mode === "register"}
                     onClick={() => {
-                      setMode("register");
-                      setConfirmPassword("");
-                      setFormError(null);
+                      switchMode("register");
                     }}
-                    className={`min-h-10 rounded-md px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 ${
+                    className={`min-h-10 rounded-md px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] ${
                       mode === "register"
-                        ? "bg-white text-neutral-900 shadow-sm"
-                        : "text-neutral-500 hover:text-neutral-900"
+                        ? "bg-white text-[#16243d] shadow-sm"
+                        : "text-[#5b6b82] hover:text-[#16243d]"
                     }`}
                   >
                     Create account
@@ -529,15 +604,15 @@ export default function Auth() {
               <h1 className="text-xl font-semibold">{heading}</h1>
 
               {loading ? (
-                <p className="mt-6 flex items-center gap-2 text-sm text-neutral-500">
+                <p className="mt-6 flex items-center gap-2 text-sm text-[#5b6b82]">
                   <Loader2 size={16} className="animate-spin" aria-hidden="true" />
                   Checking your account…
                 </p>
               ) : user ? (
                 <div className="mt-4">
-                  <p className="text-sm leading-6 text-neutral-600">
+                  <p className="text-sm leading-6 text-[#4a566a]">
                     You are signed in as{" "}
-                    <strong className="text-neutral-900">
+                    <strong className="text-[#16243d]">
                       {user.email ?? user.name}
                     </strong>
                     .
@@ -553,7 +628,7 @@ export default function Auth() {
               ) : (
                 <>
                   {mode === "register" && enrollmentCourseSlug && (
-                    <p className="mt-4 rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-sm leading-6 text-neutral-700">
+                    <p className="mt-4 rounded-lg border border-[#16243d]/15 bg-[#fbf6ea] p-3 text-sm leading-6 text-[#3d4a61]">
                       Create your account and complete your course enrollment
                       below in one step.
                     </p>
@@ -569,7 +644,7 @@ export default function Auth() {
                   ) : (
                     <form onSubmit={submit} className="mt-5 grid gap-4" noValidate>
                       {mode === "register" && inviteToken && (
-                        <p className="border-l-2 border-neutral-900 bg-neutral-50 p-3 text-sm text-neutral-600">
+                        <p className="border-l-2 border-[#8b5e14] bg-[#fbf6ea] p-3 text-sm text-[#4a566a]">
                           You are joining as an invited team member. Register
                           with the invited email address to activate access.
                         </p>
@@ -656,7 +731,7 @@ export default function Auth() {
                             emailAvailabilityQuery.isFetching && (
                               <p
                                 aria-live="polite"
-                                className="mt-1.5 text-sm text-neutral-500"
+                                className="mt-1.5 text-sm text-[#5b6b82]"
                               >
                                 Checking email…
                               </p>
@@ -683,7 +758,7 @@ export default function Auth() {
                           </div>
                           <div>
                             <label htmlFor="register-username" className={labelClass}>
-                              Username <span className="font-normal text-neutral-500">(optional)</span>
+                              Username <span className="font-normal text-[#5b6b82]">(optional)</span>
                             </label>
                             <input
                               id="register-username"
@@ -699,11 +774,11 @@ export default function Auth() {
                       )}
 
                       {mode === "register" && (
-                        <fieldset className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-                          <legend className="px-1 text-sm font-semibold text-neutral-900">
+                        <fieldset className="rounded-xl border border-[#16243d]/15 bg-[#fbf6ea] p-4">
+                          <legend className="px-1 text-sm font-semibold text-[#16243d]">
                             Learner account
                           </legend>
-                          <p className="text-sm leading-6 text-neutral-600">
+                          <p className="text-sm leading-6 text-[#4a566a]">
                             One step: the name, email, and phone above are
                             reused for sign-in, your dashboard, and course
                             enrollment.
@@ -722,13 +797,13 @@ export default function Auth() {
                                 {[1, 2, 3, 4, 5].map(bar => (
                                   <span
                                     key={bar}
-                                    className={`h-1.5 flex-1 rounded-full ${bar <= strength ? strengthColor : "bg-neutral-200"}`}
+                                    className={`h-1.5 flex-1 rounded-full ${bar <= strength ? strengthColor : "bg-[#16243d]/10"}`}
                                   />
                                 ))}
                               </div>
                               <p
                                 id="password-strength-hint"
-                                className="mt-1.5 text-xs text-neutral-500"
+                                className="mt-1.5 text-xs text-[#5b6b82]"
                               >
                                 {password
                                   ? `${strengthLabel}. At least 10 characters, including letters and numbers.`
@@ -763,20 +838,26 @@ export default function Auth() {
                         passwordField("password", mode === "login" ? "Password" : "New password")}
 
                       {mode === "login" && (
-                        <div>
-                          <label htmlFor="login-verification" className={labelClass}>
-                            Verification: {mathA} + {mathB} = ?
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-[#16243d]">
+                            <input
+                              type="checkbox"
+                              checked={rememberMe}
+                              onChange={event => setRememberMe(event.target.checked)}
+                              className="h-4 w-4 rounded accent-[#8b5e14]"
+                            />
+                            Keep me signed in on this device
                           </label>
-                          <input
-                            id="login-verification"
-                            name="verification"
-                            required
-                            type="number"
-                            inputMode="numeric"
-                            value={mathUserAnswer}
-                            onChange={event => setMathUserAnswer(event.target.value)}
-                            className={`${inputClass} mt-1.5`}
-                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMode("forgot");
+                              setFormError(null);
+                            }}
+                            className={`${secondaryLinkClass} inline-flex min-h-11 items-center`}
+                          >
+                            Forgot password?
+                          </button>
                         </div>
                       )}
 
@@ -784,7 +865,7 @@ export default function Auth() {
                         <div>
                           <p
                             id="portal-signup-label"
-                            className="text-sm font-medium text-neutral-800"
+                            className="text-sm font-medium text-[#16243d]"
                           >
                             Portal
                           </p>
@@ -803,10 +884,10 @@ export default function Auth() {
                                   setPortal(portalOption.id);
                                   setFormError(null);
                                 }}
-                                className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 ${
+                                className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] ${
                                   portal === portalOption.id
-                                    ? "border-neutral-900 bg-neutral-900 text-white"
-                                    : "border-neutral-300 bg-white text-neutral-900 hover:border-neutral-500"
+                                    ? "border-[#8b5e14] bg-[#16243d] text-white"
+                                    : "border-[#16243d]/25 bg-white text-[#16243d] hover:border-[#8b5e14]"
                                 }`}
                               >
                                 <span aria-hidden="true">{portalOption.icon}</span>
@@ -819,12 +900,12 @@ export default function Auth() {
 
                       {mode === "register" && (
                         <>
-                          <div className="flex items-center justify-between gap-4 rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+                          <div className="flex items-center justify-between gap-4 rounded-xl border border-[#16243d]/15 bg-[#fbf6ea] p-3">
                             <div>
-                              <p className="text-sm font-semibold text-neutral-900">
+                              <p className="text-sm font-semibold text-[#16243d]">
                                 Password recovery questions
                               </p>
-                              <p className="mt-0.5 text-xs text-neutral-500">
+                              <p className="mt-0.5 text-xs text-[#5b6b82]">
                                 Optional backup if you can’t access your email.
                               </p>
                             </div>
@@ -841,7 +922,7 @@ export default function Auth() {
                                 }
                                 setShowRecoveryQuestions(value => !value);
                               }}
-                              className="min-h-10 shrink-0 rounded-lg border border-neutral-300 bg-white px-3 text-sm font-semibold text-neutral-900 transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
+                              className="min-h-10 shrink-0 rounded-lg border border-[#16243d]/25 bg-white px-3 text-sm font-semibold text-[#16243d] transition hover:bg-[#f7f3e8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e]"
                             >
                               {showRecoveryQuestions ? "Remove" : "Add"}
                             </button>
@@ -937,6 +1018,39 @@ export default function Auth() {
                         </>
                       )}
 
+                      {mode === "register" && (
+                        <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-6 text-[#3d4a61]">
+                          <input
+                            type="checkbox"
+                            checked={acceptedTerms}
+                            onChange={event => setAcceptedTerms(event.target.checked)}
+                            className="mt-1 h-4 w-4 shrink-0 rounded accent-[#8b5e14]"
+                            aria-required="true"
+                          />
+                          <span>
+                            I agree to the{" "}
+                            <a
+                              href="/terms"
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-semibold text-[#8b5e14] underline underline-offset-4 hover:text-[#16243d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] rounded-sm"
+                            >
+                              Terms of Service
+                            </a>{" "}
+                            and{" "}
+                            <a
+                              href="/privacy"
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-semibold text-[#8b5e14] underline underline-offset-4 hover:text-[#16243d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a34e] rounded-sm"
+                            >
+                              Privacy Policy
+                            </a>
+                            .
+                          </span>
+                        </label>
+                      )}
+
                       {formError && (
                         <p
                           role="alert"
@@ -966,25 +1080,11 @@ export default function Auth() {
                   )}
 
                   <div className="mt-4">
-                    {mode === "login" && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMode("forgot");
-                          setFormError(null);
-                        }}
-                        className={secondaryLinkClass}
-                      >
-                        Forgot password?
-                      </button>
-                    )}
                     {mode === "register" && (
                       <button
                         type="button"
                         onClick={() => {
-                          setMode("login");
-                          setConfirmPassword("");
-                          setFormError(null);
+                          switchMode("login");
                         }}
                         className={secondaryLinkClass}
                       >
@@ -994,7 +1094,9 @@ export default function Auth() {
                     {mode === "forgot" && (
                       <button
                         type="button"
-                        onClick={() => setMode("login")}
+                        onClick={() => {
+                          switchMode("login");
+                        }}
                         className={secondaryLinkClass}
                       >
                         Back to sign in
@@ -1019,8 +1121,11 @@ export default function Auth() {
               )}
             </>
           )}
-        </div>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   );
 }
+

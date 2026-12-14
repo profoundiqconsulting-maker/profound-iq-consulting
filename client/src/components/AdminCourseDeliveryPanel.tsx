@@ -52,7 +52,7 @@ export default function AdminCourseDeliveryPanel() {
         />
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <label className="relative text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+        <label className="relative text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
           <Search
             size={14}
             className="absolute bottom-3 left-3 text-[var(--brand)]"
@@ -67,7 +67,7 @@ export default function AdminCourseDeliveryPanel() {
             placeholder="Search email or organization"
           />
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
           Step
           <select
             id="delivery-step"
@@ -82,7 +82,7 @@ export default function AdminCourseDeliveryPanel() {
             <option value="social">Social image</option>
           </select>
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
           Status
           <select
             id="delivery-status"
@@ -112,7 +112,7 @@ export default function AdminCourseDeliveryPanel() {
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-xs">
             <thead>
-              <tr className="border-b border-[#16243d]/15 text-[10px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
+              <tr className="border-b border-[#16243d]/15 text-[11px] font-black uppercase tracking-[.12em] text-[var(--fg-muted)]">
                 <th className="px-3 py-3">Step</th>
                 <th className="px-3 py-3">Status</th>
                 <th className="px-3 py-3">Recipient</th>
@@ -141,3 +141,4 @@ export default function AdminCourseDeliveryPanel() {
     </section>
   );
 }
+

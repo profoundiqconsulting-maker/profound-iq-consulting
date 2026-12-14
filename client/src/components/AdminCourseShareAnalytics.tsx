@@ -226,7 +226,7 @@ export default function AdminCourseShareAnalytics() {
             type="button"
             onClick={() => void downloadCsv()}
             disabled={csvExport.isFetching}
-            className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+            className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
           >
             <Download size={13} /> CSV (filtered range)
           </button>
@@ -234,14 +234,14 @@ export default function AdminCourseShareAnalytics() {
             type="button"
             onClick={() => void downloadPdf()}
             disabled={pdfExport.isPending}
-            className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+            className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
           >
             <Download size={13} /> PDF
           </button>
           <button
             type="button"
             onClick={() => void analytics.refetch()}
-            className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+            className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
           >
             <RefreshCw
               size={13}
@@ -256,21 +256,21 @@ export default function AdminCourseShareAnalytics() {
           <button
             type="button"
             onClick={() => applyPreset(7)}
-            className="border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+            className="border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
           >
             Last 7 days
           </button>
           <button
             type="button"
             onClick={() => applyPreset(30)}
-            className="border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+            className="border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
           >
             Last 30 days
           </button>
           <button
             type="button"
             onClick={applyThisMonth}
-            className="border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+            className="border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
           >
             This month
           </button>
@@ -280,12 +280,12 @@ export default function AdminCourseShareAnalytics() {
               setFromDate("");
               setToDate("");
             }}
-            className="border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+            className="border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
           >
             All time
           </button>
         </div>
-        <label className="flex items-center gap-2 self-end px-2 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="flex items-center gap-2 self-end px-2 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           <input
             type="checkbox"
             checked={excludeAdminShares}
@@ -294,7 +294,7 @@ export default function AdminCourseShareAnalytics() {
           />{" "}
           Public shares only
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           Date range · From
           <input
             type="date"
@@ -303,7 +303,7 @@ export default function AdminCourseShareAnalytics() {
             className="ml-2 border border-[#16243d]/20 bg-[#f7f3e8] px-3 py-2 text-sm font-normal tracking-normal text-[var(--fg)]"
           />
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           To
           <input
             type="date"
@@ -315,7 +315,7 @@ export default function AdminCourseShareAnalytics() {
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         <div className="border border-[#16243d]/10 bg-[#fffaf0] p-4">
-          <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+          <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
             Total shares
           </p>
           <p className="mt-2 text-2xl font-semibold">
@@ -331,7 +331,7 @@ export default function AdminCourseShareAnalytics() {
           )}
         </div>
         <div className="border border-[#16243d]/10 bg-[#fffaf0] p-4">
-          <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+          <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
             Top course
           </p>
           <p className="mt-2 truncate text-sm font-bold">
@@ -339,7 +339,7 @@ export default function AdminCourseShareAnalytics() {
           </p>
         </div>
         <div className="border border-[#16243d]/10 bg-[#fffaf0] p-4">
-          <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+          <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
             Top platform
           </p>
           <p className="mt-2 text-sm font-bold">
@@ -350,7 +350,7 @@ export default function AdminCourseShareAnalytics() {
       <div className="mt-6 border-t border-[#16243d]/10 pt-6">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+            <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
               Comparison momentum
             </p>
             <h3 className="mt-1 text-xl font-semibold">
@@ -374,7 +374,7 @@ export default function AdminCourseShareAnalytics() {
                 className="border border-[#16243d]/10 bg-[#fffaf0] p-4"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
+                  <span className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--brand)]">
                     #{index + 1}
                   </span>
                   <span className="text-xs font-bold text-[var(--brand)]">
@@ -397,7 +397,7 @@ export default function AdminCourseShareAnalytics() {
       <div className="mt-8 border-t border-[#16243d]/10 pt-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+            <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
               Preview lab
             </p>
             <h3 className="mt-1 text-xl font-semibold">
@@ -408,7 +408,7 @@ export default function AdminCourseShareAnalytics() {
               major social platforms.
             </p>
           </div>
-          <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+          <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
             Course
             <select
               value={previewSlug || selectedCourse?.slug || ""}
@@ -438,7 +438,7 @@ export default function AdminCourseShareAnalytics() {
                 alt={`Twitter preview for ${selectedCourse.title}`}
               />
               <div className="p-4">
-                <p className="text-[10px] uppercase tracking-[.12em] text-[var(--fg-muted)]">
+                <p className="text-[11px] uppercase tracking-[.12em] text-[var(--fg-muted)]">
                   {PUBLISHED_SITE_ORIGIN.replace(/^https?:\/\//, "")}
                 </p>
                 <p className="mt-1 font-bold">{selectedCourse.title}</p>
@@ -449,7 +449,7 @@ export default function AdminCourseShareAnalytics() {
             </article>
             <article className="overflow-hidden border border-[#16243d]/15 bg-white shadow-sm">
               <div className="flex items-center gap-2 border-b border-[#16243d]/10 px-4 py-3 text-xs font-bold">
-                <span className="grid size-6 place-items-center rounded-full bg-[#1877f2] text-[10px] font-black text-white">
+                <span className="grid size-6 place-items-center rounded-full bg-[#1877f2] text-[11px] font-black text-white">
                   f
                 </span>{" "}
                 Facebook · link preview
@@ -459,7 +459,7 @@ export default function AdminCourseShareAnalytics() {
                 alt={`Facebook preview for ${selectedCourse.title}`}
               />
               <div className="p-4">
-                <p className="text-[10px] uppercase tracking-[.12em] text-[var(--fg-muted)]">
+                <p className="text-[11px] uppercase tracking-[.12em] text-[var(--fg-muted)]">
                   PROFOUND IQ CONSULTING
                 </p>
                 <p className="mt-1 font-bold">{selectedCourse.title}</p>
@@ -481,11 +481,11 @@ export default function AdminCourseShareAnalytics() {
           <button
             type="button"
             onClick={downloadPreviewCard}
-            className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em]"
+            className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em]"
           >
             <Download size={13} /> Download generated card
           </button>
-          <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+          <span className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
             <Share2 size={13} /> Quick share
           </span>
           <button
@@ -527,7 +527,7 @@ export default function AdminCourseShareAnalytics() {
         </div>
       )}
       <div className="mt-8 border-t border-[#16243d]/10 pt-6">
-        <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+        <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
           Comparison shares over time
         </p>
         <h3 className="mt-1 text-xl font-semibold">Shortlist sharing trend</h3>
@@ -572,7 +572,7 @@ export default function AdminCourseShareAnalytics() {
       </div>
       {trendData.length > 1 && (
         <div className="mt-8 border-t border-[#16243d]/10 pt-6">
-          <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+          <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
             Performance over time
           </p>
           <h3 className="mt-1 text-xl font-semibold">
@@ -677,3 +677,4 @@ export default function AdminCourseShareAnalytics() {
 }
 
 /* Admin share analytics contract: "eventName: \"course_shared\"" "byComparison" "Most shared comparisons." "comparisonShareTrendData" "Comparison shares over time" "applyThisMonth" "This month" */
+

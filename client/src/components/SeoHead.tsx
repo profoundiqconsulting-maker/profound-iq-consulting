@@ -327,9 +327,10 @@ function getSeo(pathname: string): SeoConfig {
         isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_ORIGIN },
       },
     };
-  if (cleanPath === "/privacy-policy")
+  if (cleanPath === "/privacy" || cleanPath === "/privacy-policy")
     return {
       ...common,
+      canonical: "/privacy",
       title: `Privacy Policy | ${SITE_NAME}`,
       description:
         "Read how Profound IQ Consulting handles account, learning, assessment, payment, communication, and sharing information.",
@@ -338,7 +339,7 @@ function getSeo(pathname: string): SeoConfig {
         "@type": "WebPage",
         name: "Privacy Policy",
         description: "Privacy practices for Profound IQ Consulting.",
-        url: `${SITE_ORIGIN}/privacy-policy`,
+        url: `${SITE_ORIGIN}/privacy`,
         publisher: {
           "@type": "Organization",
           name: SITE_NAME,
@@ -346,9 +347,10 @@ function getSeo(pathname: string): SeoConfig {
         },
       },
     };
-  if (cleanPath === "/terms-of-service")
+  if (cleanPath === "/terms" || cleanPath === "/terms-of-service")
     return {
       ...common,
+      canonical: "/terms",
       title: `Terms of Service | ${SITE_NAME}`,
       description:
         "Read the terms governing Profound IQ Consulting courses, assessments, reports, certificates, payments, and support services.",
@@ -357,7 +359,125 @@ function getSeo(pathname: string): SeoConfig {
         "@type": "WebPage",
         name: "Terms of Service",
         description: "Terms governing the Profound IQ Consulting platform.",
-        url: `${SITE_ORIGIN}/terms-of-service`,
+        url: `${SITE_ORIGIN}/terms`,
+        publisher: {
+          "@type": "Organization",
+          name: SITE_NAME,
+          url: SITE_ORIGIN,
+        },
+      },
+    };
+  if (cleanPath === "/cookies")
+    return {
+      ...common,
+      title: `Cookie Policy | ${SITE_NAME}`,
+      description:
+        "What cookies and browser storage Profound IQ Consulting uses, why, and how to control them — essential session storage, drafts and progress, and optional first-party analytics.",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: "Cookie Policy",
+        description: "Cookie and browser storage practices for Profound IQ Consulting.",
+        url: `${SITE_ORIGIN}/cookies`,
+        publisher: {
+          "@type": "Organization",
+          name: SITE_NAME,
+          url: SITE_ORIGIN,
+        },
+      },
+    };
+  if (cleanPath === "/accessibility")
+    return {
+      ...common,
+      title: `Accessibility Statement | ${SITE_NAME}`,
+      description:
+        "How Profound IQ Consulting makes its website and learner journeys accessible, our WCAG 2.2 AA aim, known limitations, and how to report a barrier.",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: "Accessibility Statement",
+        description: "Accessibility commitment for Profound IQ Consulting.",
+        url: `${SITE_ORIGIN}/accessibility`,
+        publisher: {
+          "@type": "Organization",
+          name: SITE_NAME,
+          url: SITE_ORIGIN,
+        },
+      },
+    };
+  if (cleanPath === "/academy")
+    return {
+      ...common,
+      title: `Profound IQ Academy | Learning Pathways & Professional Courses`,
+      description:
+        "Discover Profound IQ Academy. Explore Junior, Senior and Professional learning pathways offering practical education, personal development and professional skills for every stage of life.",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: "Profound IQ Academy",
+        description:
+          "Learning division of Profound IQ Consulting offering Junior, Senior and Professional learning pathways.",
+        url: `${SITE_ORIGIN}/academy`,
+        publisher: {
+          "@type": "Organization",
+          name: SITE_NAME,
+          url: SITE_ORIGIN,
+        },
+      },
+    };
+  if (cleanPath === "/academy/junior")
+    return {
+      ...common,
+      title: `Junior Academy | Profound IQ Academy`,
+      description:
+        "Foundational learning for Junior School learners. Discover, explore and build with age-appropriate courses in digital literacy, creative thinking, communication and personal development.",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: "Junior Academy",
+        description:
+          "Junior Academy — foundational learning for Junior School learners.",
+        url: `${SITE_ORIGIN}/academy/junior`,
+        publisher: {
+          "@type": "Organization",
+          name: SITE_NAME,
+          url: SITE_ORIGIN,
+        },
+      },
+    };
+  if (cleanPath === "/academy/senior")
+    return {
+      ...common,
+      title: `Senior Academy | Profound IQ Academy`,
+      description:
+        "Career-oriented learning for Senior School learners. Discover your strengths and prepare for your future with career exploration, leadership, communication and university preparation courses.",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: "Senior Academy",
+        description:
+          "Senior Academy — career-oriented learning for Senior School learners.",
+        url: `${SITE_ORIGIN}/academy/senior`,
+        publisher: {
+          "@type": "Organization",
+          name: SITE_NAME,
+          url: SITE_ORIGIN,
+        },
+      },
+    };
+  if (cleanPath === "/academy/professional")
+    return {
+      ...common,
+      title: `Professional Academy | Profound IQ Academy`,
+      description:
+        "Professional development for working life. Leadership, business, project and financial management, data analytics, communication and strategic thinking courses with staged payments and certificates.",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: "Professional Academy",
+        description:
+          "Professional Academy — professional development courses for working life.",
+        url: `${SITE_ORIGIN}/academy/professional`,
         publisher: {
           "@type": "Organization",
           name: SITE_NAME,
@@ -457,3 +577,4 @@ export function SeoHead() {
 }
 
 export { getSeo, DEFAULT_IMAGE, courseSocialImageUrl };
+

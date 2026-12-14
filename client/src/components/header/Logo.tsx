@@ -15,3 +15,4 @@ export function Logo({ compactOnMobile, className, context = "public page" }: Lo
     />
   );
 }
+

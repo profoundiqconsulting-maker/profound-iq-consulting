@@ -174,7 +174,7 @@ export default function AdminUserProfile(
           <Link href="/admin/users">
             <button
               type="button"
-              className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] hover:border-[var(--brand)]"
+              className="inline-flex items-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] hover:border-[var(--brand)]"
             >
               <ArrowLeft size={13} /> Back to users
             </button>
@@ -183,7 +183,7 @@ export default function AdminUserProfile(
 
         <div className="exec-card">
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               Full name
               <input
                 value={form.name}
@@ -193,7 +193,7 @@ export default function AdminUserProfile(
                 className="mt-2 w-full border border-[#16243d]/20 bg-[#f7f3e8] px-3 py-2 text-sm"
               />
             </label>
-            <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               Email
               <input
                 value={form.email}
@@ -201,7 +201,7 @@ export default function AdminUserProfile(
                 className="mt-2 w-full border border-[#16243d]/20 bg-[#f7f3e8] px-3 py-2 text-sm text-[#64748b]"
               />
             </label>
-            <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               Timezone
               <input
                 value={form.timezone}
@@ -211,7 +211,7 @@ export default function AdminUserProfile(
                 className="mt-2 w-full border border-[#16243d]/20 bg-[#f7f3e8] px-3 py-2 text-sm"
               />
             </label>
-            <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               Role
               <select
                 value={form.role}
@@ -228,7 +228,7 @@ export default function AdminUserProfile(
                 <option value="admin">Admin</option>
               </select>
             </label>
-            <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               Learning goals (comma-separated)
               <textarea
                 value={form.learningGoals}
@@ -242,7 +242,7 @@ export default function AdminUserProfile(
                 className="mt-2 w-full border border-[#16243d]/20 bg-[#f7f3e8] px-3 py-2 text-sm"
               />
             </label>
-            <label className="text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               Leaderboard display name
               <input
                 value={form.leaderboardDisplayName}
@@ -255,7 +255,7 @@ export default function AdminUserProfile(
                 className="mt-2 w-full border border-[#16243d]/20 bg-[#f7f3e8] px-3 py-2 text-sm"
               />
             </label>
-            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               <input
                 type="checkbox"
                 checked={form.leaderboardOptIn}
@@ -268,7 +268,7 @@ export default function AdminUserProfile(
               />
               Leaderboard opt-in
             </label>
-            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               <input
                 type="checkbox"
                 checked={form.notificationEmail}
@@ -281,7 +281,7 @@ export default function AdminUserProfile(
               />
               Email notifications
             </label>
-            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               <input
                 type="checkbox"
                 checked={form.notificationPush}
@@ -294,7 +294,7 @@ export default function AdminUserProfile(
               />
               Push notifications
             </label>
-            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               <input
                 type="checkbox"
                 checked={form.notificationSms}
@@ -307,7 +307,7 @@ export default function AdminUserProfile(
               />
               SMS notifications
             </label>
-            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               <input
                 type="checkbox"
                 checked={form.notificationAssessmentUpdates}
@@ -320,7 +320,7 @@ export default function AdminUserProfile(
               />
               Assessment updates
             </label>
-            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               <input
                 type="checkbox"
                 checked={form.notificationCourseAnnouncements}
@@ -333,7 +333,7 @@ export default function AdminUserProfile(
               />
               Course announcements
             </label>
-            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               <input
                 type="checkbox"
                 checked={form.notificationMonthlyInsights}
@@ -346,7 +346,7 @@ export default function AdminUserProfile(
               />
               Monthly insights
             </label>
-            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.12em] text-[#475569]">
+            <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.12em] text-[#475569]">
               <input
                 type="checkbox"
                 checked={form.notificationShowAvatar}
@@ -368,7 +368,7 @@ export default function AdminUserProfile(
               disabled={
                 saving || updateProfile.isPending || updateRole.isPending
               }
-              className="inline-flex items-center gap-2 bg-[#16243d] px-4 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8] hover:bg-[#16243d]/90 disabled:opacity-60"
+              className="inline-flex items-center gap-2 bg-[#16243d] px-4 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8] hover:bg-[#16243d]/90 disabled:opacity-60"
             >
               <Save size={13} /> Save changes
             </button>
@@ -378,3 +378,4 @@ export default function AdminUserProfile(
     </DashboardLayout>
   );
 }
+

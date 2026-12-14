@@ -10,12 +10,17 @@ import {
   MessageSquareText,
   Search,
   UserRound,
+  X,
 } from "lucide-react";
 import { Link } from "wouter";
 import { PublicPageShell } from "@/components/PublicPageShell";
 import { ScrollReveal, ScrollRevealGroup } from "@/components/ScrollReveal";
 import { trpc } from "@/lib/trpc";
 import { insightArticles } from "@shared/insightsArticles";
+import { cn } from "@/lib/utils";
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffaf0]";
 
 const themes = [
   {
@@ -113,6 +118,11 @@ export default function Blog() {
     filteredArticles,
     articleLimit
   );
+  const isUnfiltered = !query.trim() && category === "All topics";
+  const featuredArticle = isUnfiltered ? visibleArticles[0] : undefined;
+  const gridArticles = isUnfiltered
+    ? visibleArticles.slice(1)
+    : visibleArticles;
   const newsletterEmailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
     newsletterEmail.trim()
   );
@@ -211,48 +221,72 @@ export default function Blog() {
                   Useful ideas, presented with room to think.
                 </h2>
               </div>
-              <span className="inline-flex shrink-0 border border-[var(--brand)]/60 px-3 py-2 text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
+              <span className="inline-flex shrink-0 border border-[var(--brand)]/60 px-3 py-2 text-[11px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
                 Preview only
               </span>
             </div>
           </ScrollReveal>
-          <div className="mt-12 grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
-            <label className="grid gap-2 text-sm font-semibold text-[var(--fg)]">
+          <div className="mt-12">
+            <label htmlFor="blog-search" className="grid gap-2 text-sm font-semibold text-[var(--fg)]">
               <span className="sr-only">Search Insights previews</span>
-              <span className="flex items-center gap-2 border border-[#16243d]/15 bg-white/75 px-4">
-                <Search size={17} className="text-[var(--brand)]" />
+              <span className="flex items-center gap-2 border border-[#16243d]/15 bg-white/75 px-4 transition-colors focus-within:border-[var(--brand)]">
+                <Search size={17} className="shrink-0 text-[var(--brand)]" aria-hidden="true" />
                 <input
                   id="blog-search"
                   name="search"
+                  type="search"
                   value={query}
                   onChange={event => {
                     setQuery(event.target.value);
                     setArticleLimit(3);
                   }}
-                  placeholder="Search preview topics"
-                  className="min-h-12 w-full bg-transparent text-base font-normal outline-none placeholder:text-muted-foreground focus:outline-none"
+                  placeholder="Search topics, titles, or keywords"
+                  className="min-h-12 w-full bg-transparent text-base font-normal outline-none placeholder:text-muted-foreground"
                 />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label="Clear search"
+                    className={cn(
+                      "grid h-11 w-11 shrink-0 place-items-center text-muted-foreground transition-colors hover:text-[var(--fg)]",
+                      focusRing
+                    )}
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                )}
               </span>
             </label>
-            <label className="grid gap-2 text-sm font-semibold text-[var(--fg)]">
-              <span className="sr-only">Filter Insights by category</span>
-              <select
-                id="blog-category"
-                name="category"
-                value={category}
-                onChange={event => {
-                  setCategory(event.target.value);
-                  setArticleLimit(3);
-                }}
-                className="min-h-12 border border-[#16243d]/15 bg-white/75 px-4 text-base font-normal outline-none focus:border-[var(--brand)]"
-              >
-                {categories.map(item => (
-                  <option key={item} value={item}>
+            <div
+              role="group"
+              aria-label="Filter Insights by category"
+              className="mt-4 flex flex-wrap gap-2"
+            >
+              {categories.map(item => {
+                const active = category === item;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setCategory(item);
+                      setArticleLimit(3);
+                    }}
+                    className={cn(
+                      "inline-flex min-h-11 items-center border px-4 text-[11px] font-black uppercase tracking-[.12em] transition-colors",
+                      active
+                        ? "border-[#16243d] bg-[#16243d] text-[#f7f3e8]"
+                        : "border-[#16243d]/25 bg-white/75 text-[var(--fg)] hover:border-[var(--brand)]",
+                      focusRing
+                    )}
+                  >
                     {item}
-                  </option>
-                ))}
-              </select>
-            </label>
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
             <span>
@@ -267,7 +301,10 @@ export default function Blog() {
                   setCategory("All topics");
                   setArticleLimit(3);
                 }}
-                className="font-bold text-[var(--brand)] underline underline-offset-4"
+                className={cn(
+                  "inline-flex min-h-11 items-center font-bold text-[var(--brand)] underline underline-offset-4",
+                  focusRing
+                )}
               >
                 Clear filters
               </button>
@@ -293,15 +330,64 @@ export default function Blog() {
               </p>
             </div>
           ) : (
-            <ScrollRevealGroup className="mt-8 grid gap-4 lg:grid-cols-3">
-              {visibleArticles.map(article => (
-                <Link key={article.slug} href={`/blog/${article.slug}`}>
+            <>
+              {featuredArticle && (
+                <Link
+                  href={`/blog/${featuredArticle.slug}`}
+                  aria-label={`Read featured insight: ${featuredArticle.title}`}
+                  className={cn(
+                    "group mt-8 grid overflow-hidden border border-[#16243d]/15 bg-white/80 transition-all hover:border-[var(--brand)] hover:shadow-lg lg:grid-cols-[1.15fr_.85fr]",
+                    focusRing
+                  )}
+                >
+                  <article className="flex flex-col p-8 sm:p-10">
+                    <p className="eyebrow text-[var(--brand)]">
+                      {featuredArticle.category} · Featured insight
+                    </p>
+                    <h3 className="mt-5 text-3xl font-semibold leading-tight text-[var(--fg)] sm:text-4xl">
+                      {featuredArticle.title}
+                    </h3>
+                    <p className="mt-4 flex-1 text-base leading-7 text-muted-foreground">
+                      {featuredArticle.excerpt}
+                    </p>
+                    <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#16243d]/10 pt-5 text-[11px] font-black uppercase tracking-[.13em] text-muted-foreground">
+                      <span>Profound IQ Editorial</span>
+                      <span className="inline-flex items-center gap-2">
+                        <Clock3 size={14} aria-hidden="true" />
+                        {featuredArticle.readTime}
+                      </span>
+                      <span className="inline-flex items-center gap-2 text-[var(--brand)]">
+                        Read preview <ArrowUpRight size={14} aria-hidden="true" />
+                      </span>
+                    </div>
+                  </article>
+                  <div
+                    aria-hidden="true"
+                    className="relative hidden flex-col justify-between overflow-hidden bg-[#16243d] p-10 text-[#f7f3e8] lg:flex"
+                  >
+                    <span className="display text-7xl leading-none text-[var(--brand)]">
+                      {featuredArticle.index}
+                    </span>
+                    <p className="mt-16 font-[var(--font-display)] text-2xl italic leading-snug">
+                      “{featuredArticle.accent}”
+                    </p>
+                  </div>
+                </Link>
+              )}
+              <ScrollRevealGroup className="mt-6 grid gap-4 lg:grid-cols-3">
+                {gridArticles.map(article => (
+                  <Link
+                    key={article.slug}
+                    href={`/blog/${article.slug}`}
+                    aria-label={`Read insight: ${article.title}`}
+                    className={focusRing}
+                  >
                   <article className="flex min-h-[360px] flex-col border border-[#16243d]/15 bg-white/70 p-7 transition-all hover:border-[var(--brand)] hover:shadow-lg sm:p-8">
                     <div className="flex items-start justify-between">
                       <p className="eyebrow text-[var(--brand)]">
                         {article.category}
                       </p>
-                      <span className="text-[10px] font-black tracking-[.16em] text-muted-foreground">
+                      <span className="text-[11px] font-black tracking-[.16em] text-muted-foreground">
                         {article.index}
                       </span>
                     </div>
@@ -314,23 +400,24 @@ export default function Blog() {
                     <p className="mt-4 flex-1 text-base leading-7 text-muted-foreground">
                       {article.excerpt}
                     </p>
-                    <div className="mt-7 flex items-center justify-between border-t border-[#16243d]/10 pt-5 text-[10px] font-black uppercase tracking-[.13em] text-muted-foreground">
+                    <div className="mt-7 flex items-center justify-between border-t border-[#16243d]/10 pt-5 text-[11px] font-black uppercase tracking-[.13em] text-muted-foreground">
+                      <span>Profound IQ Editorial</span>
                       <span className="inline-flex items-center gap-2">
-                        <Clock3 size={14} /> {article.readTime}
+                        <Clock3 size={14} aria-hidden="true" /> {article.readTime}
                       </span>
-                      <span className="text-[var(--brand)]">Preview only</span>
                     </div>
                   </article>
-                </Link>
-              ))}
-            </ScrollRevealGroup>
+                  </Link>
+                ))}
+              </ScrollRevealGroup>
+            </>
           )}
           {filteredArticles.length > articleLimit && (
             <div className="mt-8 flex justify-center">
               <button
                 type="button"
                 onClick={() => setArticleLimit(limit => limit + 3)}
-                className="inline-flex min-h-12 items-center justify-center gap-3 border border-[#16243d]/25 px-5 text-[10px] font-black uppercase tracking-[.14em] text-[var(--fg)] transition-all hover:border-[var(--brand)] hover:bg-white"
+                className="inline-flex min-h-12 items-center justify-center gap-3 border border-[#16243d]/25 px-5 text-[11px] font-black uppercase tracking-[.14em] text-[var(--fg)] transition-all hover:border-[var(--brand)] hover:bg-white"
               >
                 Load more Insights <ArrowUpRight size={15} />
               </button>
@@ -419,12 +506,12 @@ export default function Blog() {
                       name="newsletterConsent"
                       type="checkbox"
                       required
-                      className="mt-1 h-4 w-4 accent-[#16243d]"
+                      className="mt-0.5 h-5 w-5 shrink-0 accent-[#16243d]"
                     />
                     I agree to receive the Profound IQ Insights newsletter. Read
                     the{" "}
                     <a
-                      href="/privacy-policy"
+                      href="/privacy"
                       className="font-semibold text-[var(--fg)] underline decoration-[var(--brand)] underline-offset-4"
                     >
                       Privacy Policy
@@ -453,7 +540,7 @@ export default function Blog() {
                     <button
                       type="submit"
                       disabled={newsletter.isPending}
-                      className="mt-6 inline-flex min-h-12 items-center justify-center gap-3 bg-[#16243d] px-5 text-[10px] font-black uppercase tracking-[.14em] text-[#f7f3e8] transition-all hover:bg-[var(--brand)] hover:text-[var(--brand-fg)] disabled:cursor-wait disabled:opacity-70"
+                      className="mt-6 inline-flex min-h-12 items-center justify-center gap-3 bg-[#16243d] px-5 text-[11px] font-black uppercase tracking-[.14em] text-[#f7f3e8] transition-all hover:bg-[var(--brand)] hover:text-[var(--brand-fg)] disabled:cursor-wait disabled:opacity-70"
                     >
                       {newsletter.isPending
                         ? "Saving subscription…"
@@ -509,7 +596,7 @@ export default function Blog() {
                 <p className="mt-6 text-sm leading-7 text-[var(--fg-muted)]">
                   {contributor.bio}
                 </p>
-                <span className="mt-7 inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand-light)]">
+                <span className="mt-7 inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.14em] text-[var(--brand-light)]">
                   Profile details to be added <ArrowUpRight size={14} />
                 </span>
               </article>
@@ -543,11 +630,11 @@ export default function Blog() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <Icon size={26} className="text-[var(--brand)]" />
-                  <span className="text-[10px] font-black tracking-[.16em] text-muted-foreground">
+                  <span className="text-[11px] font-black tracking-[.16em] text-muted-foreground">
                     0{index + 1}
                   </span>
                 </div>
-                <p className="mt-8 text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
+                <p className="mt-8 text-[11px] font-black uppercase tracking-[.14em] text-[var(--brand)]">
                   {label} · Coming soon
                 </p>
                 <h3 className="mt-4 text-xl font-semibold leading-tight">
@@ -558,7 +645,7 @@ export default function Blog() {
                 </p>
                 <Link
                   href="/contact"
-                  className="mt-8 inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.14em] text-[var(--fg)] transition-colors group-hover:text-[var(--brand)]"
+                  className="mt-8 inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.14em] text-[var(--fg)] transition-colors group-hover:text-[var(--brand)]"
                 >
                   Request an update <ArrowUpRight size={14} />
                 </Link>
@@ -578,7 +665,7 @@ export default function Blog() {
             </div>
             <Link
               href="/courses"
-              className="inline-flex shrink-0 items-center justify-center gap-3 border border-[var(--brand)] px-6 py-4 text-[10px] font-black uppercase tracking-[.14em] text-[var(--fg)] transition-all hover:bg-[var(--brand)] hover:text-[var(--brand-fg)]"
+              className="inline-flex shrink-0 items-center justify-center gap-3 border border-[var(--brand)] px-6 py-4 text-[11px] font-black uppercase tracking-[.14em] text-[var(--fg)] transition-all hover:bg-[var(--brand)] hover:text-[var(--brand-fg)]"
             >
               Explore courses <ArrowUpRight size={15} />
             </Link>
@@ -588,3 +675,4 @@ export default function Blog() {
     </PublicPageShell>
   );
 }
+

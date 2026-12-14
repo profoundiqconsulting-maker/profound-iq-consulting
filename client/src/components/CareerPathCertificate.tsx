@@ -204,7 +204,7 @@ export function CareerPathCertificate({
                 </p>
               </div>
             </div>
-            <p className="hidden shrink-0 pt-1 text-[10px] font-black tracking-[0.18em] text-[#101d35] uppercase sm:block print:block print:text-[#101d35]">
+            <p className="hidden shrink-0 pt-1 text-[11px] font-black tracking-[0.18em] text-[#101d35] uppercase sm:block print:block print:text-[#101d35]">
               Official Document
             </p>
           </div>
@@ -314,7 +314,7 @@ export function CareerPathCertificate({
                   className="h-[112px] w-[112px] print:block"
                 />
               ) : (
-                <div className="flex h-[112px] w-[112px] items-center justify-center bg-[#e7ebf0] text-[10px] text-[#657084]">
+                <div className="flex h-[112px] w-[112px] items-center justify-center bg-[#e7ebf0] text-[11px] text-[#657084]">
                   QR
                 </div>
               )}
@@ -352,7 +352,7 @@ export function CareerPathCertificate({
                 navigator.clipboard.writeText(verificationUrl);
                 toast.success("Certificate link copied");
               }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#101d35]/50 px-3 py-2 text-[10px] font-black text-[#101d35] transition-colors hover:bg-[#c9a34e]/60 hover:text-[#101d35]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#101d35]/50 px-3 py-2 text-[11px] font-black text-[#101d35] transition-colors hover:bg-[#c9a34e]/60 hover:text-[#101d35]"
               title="Copy verification link"
             >
               <Copy size={13} />
@@ -370,7 +370,7 @@ export function CareerPathCertificate({
                     /* User cancelled sharing. */
                   }
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#101d35]/50 px-3 py-2 text-[10px] font-black text-[#101d35] transition-colors hover:bg-[#c9a34e]/60 hover:text-[#101d35]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#101d35]/50 px-3 py-2 text-[11px] font-black text-[#101d35] transition-colors hover:bg-[#c9a34e]/60 hover:text-[#101d35]"
                 title="Share certificate"
               >
                 <Share2 size={13} />
@@ -382,3 +382,4 @@ export function CareerPathCertificate({
     </section>
   );
 }
+

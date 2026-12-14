@@ -24,7 +24,7 @@ export function ReportSectionTabs({
           <TabsTrigger
             key={section.id}
             value={section.id}
-            className="shrink-0 rounded-none border-transparent px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#657084] data-[state=active]:border-[#c9a34e] data-[state=active]:bg-[#16243d] data-[state=active]:text-[#f7f3e8] data-[state=active]:shadow-none"
+            className="shrink-0 rounded-none border-transparent px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#657084] data-[state=active]:border-[#c9a34e] data-[state=active]:bg-[#16243d] data-[state=active]:text-[#f7f3e8] data-[state=active]:shadow-none"
           >
             {section.label}
           </TabsTrigger>
@@ -38,3 +38,4 @@ export function ReportSectionTabs({
     </Tabs>
   );
 }
+

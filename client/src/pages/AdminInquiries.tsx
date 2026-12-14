@@ -70,7 +70,7 @@ export default function AdminInquiries() {
                       </td>
                       <td>
                         <span
-                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
                             inquiry.status === "new"
                               ? "bg-[#fef3c7] text-[#92400e]"
                               : inquiry.status === "read"
@@ -95,3 +95,4 @@ export default function AdminInquiries() {
     </DashboardLayout>
   );
 }
+

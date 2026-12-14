@@ -64,7 +64,7 @@ function InquiryAuditHistory({
   if (!open) return null;
   return (
     <div className="mt-3 border-t border-[#16243d]/10 pt-3">
-      <p className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+      <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
         Change history
       </p>
       {audit.isLoading ? (
@@ -338,7 +338,7 @@ export default function AdminInquiryPanel() {
             </option>
           ))}
         </select>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           From
           <input
             type="date"
@@ -348,7 +348,7 @@ export default function AdminInquiryPanel() {
             className="mt-1 w-full border border-[#16243d]/20 bg-[#f7f3e8] px-2 py-2 text-xs font-normal tracking-normal text-[var(--fg)]"
           />
         </label>
-        <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+        <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
           To
           <input
             type="date"
@@ -392,7 +392,7 @@ export default function AdminInquiryPanel() {
           type="button"
           onClick={handleExport}
           disabled={exportInquiries.isFetching}
-          className="inline-flex items-center justify-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 border border-[#16243d]/25 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] disabled:opacity-50"
         >
           {exportInquiries.isFetching ? (
             <RefreshCw size={13} className="animate-spin" />
@@ -408,7 +408,7 @@ export default function AdminInquiryPanel() {
             type="button"
             onClick={toggleAll}
             disabled={!rows.length}
-            className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em] disabled:opacity-40"
+            className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em] disabled:opacity-40"
           >
             {allVisibleSelected ? (
               <CheckSquare size={15} />
@@ -438,7 +438,7 @@ export default function AdminInquiryPanel() {
             type="button"
             onClick={handleBulkUpdate}
             disabled={!state.selected.length || bulkUpdate.isPending}
-            className="inline-flex items-center gap-2 bg-[#16243d] px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:opacity-40"
+            className="inline-flex items-center gap-2 bg-[#16243d] px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] text-[#f7f3e8] disabled:opacity-40"
           >
             {bulkUpdate.isPending && (
               <RefreshCw size={13} className="animate-spin" />
@@ -477,14 +477,14 @@ export default function AdminInquiryPanel() {
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-bold">{inquiry.name}</h3>
                       {inquiry.ticketNumber && (
-                        <span className="font-mono text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+                        <span className="font-mono text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
                           #{inquiry.ticketNumber}
                         </span>
                       )}
-                      <span className="border border-[var(--brand)]/60 px-2 py-1 text-[10px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
+                      <span className="border border-[var(--brand)]/60 px-2 py-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
                         {subjectLabel(inquiry.category)}
                       </span>
-                      <span className="border border-[#16243d]/15 px-2 py-1 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                      <span className="border border-[#16243d]/15 px-2 py-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                         {inquiry.status}
                       </span>
                     </div>
@@ -586,7 +586,7 @@ export default function AdminInquiryPanel() {
                   </div>
                 </div>
                 <div className="border-l-2 border-[var(--brand)]/60 bg-[#f7f3e8] p-3">
-                  <label className="text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                  <label className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
                     Internal team notes
                     <textarea
                       rows={2}
@@ -612,7 +612,7 @@ export default function AdminInquiryPanel() {
                         })
                       }
                       disabled={updateNotes.isPending}
-                      className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] disabled:opacity-50"
+                      className="inline-flex items-center gap-2 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] disabled:opacity-50"
                     >
                       {updateNotes.isPending && (
                         <RefreshCw size={12} className="animate-spin" />
@@ -629,7 +629,7 @@ export default function AdminInquiryPanel() {
                         current === inquiry.id ? null : inquiry.id
                       )
                     }
-                    className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]"
+                    className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]"
                   >
                     <ClipboardList size={13} />{" "}
                     {auditOpen === inquiry.id ? "Hide history" : "View history"}
@@ -653,7 +653,7 @@ export default function AdminInquiryPanel() {
           type="button"
           onClick={() => setPage(value => Math.max(1, value - 1))}
           disabled={state.page <= 1 || inquiries.isLoading}
-          className="inline-flex items-center gap-1 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] disabled:opacity-40"
+          className="inline-flex items-center gap-1 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] disabled:opacity-40"
         >
           <ChevronLeft size={13} /> Previous
         </button>
@@ -672,7 +672,7 @@ export default function AdminInquiryPanel() {
             state.page >= (inquiries.data?.totalPages ?? 1) ||
             inquiries.isLoading
           }
-          className="inline-flex items-center gap-1 border border-[#16243d]/20 px-3 py-2 text-[10px] font-black uppercase tracking-[.1em] disabled:opacity-40"
+          className="inline-flex items-center gap-1 border border-[#16243d]/20 px-3 py-2 text-[11px] font-black uppercase tracking-[.1em] disabled:opacity-40"
         >
           Next <ChevronRight size={13} />
         </button>
@@ -722,3 +722,4 @@ export default function AdminInquiryPanel() {
     </section>
   );
 }
+
