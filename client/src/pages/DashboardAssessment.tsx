@@ -1,3 +1,5 @@
+"use client";
+
 import DashboardLayout from "@/components/DashboardLayout";
 import { trpc } from "@/lib/trpc";
 import { useMemo } from "react";
@@ -7,6 +9,8 @@ import { toast } from "sonner";
 import { DashboardHero, Section, StatCard } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 
 type AssessmentReportRef = {
   reference: string;
@@ -40,7 +44,7 @@ export default function DashboardAssessment() {
     return (
       <DashboardLayout role="user" title="Assessment Reports">
         <div className="flex items-center justify-center py-20">
-          <RefreshCw className="animate-spin text-accent" />
+          <RefreshCw className="animate-spin text-[var(--brand)]" />
         </div>
       </DashboardLayout>
     );
@@ -90,35 +94,31 @@ export default function DashboardAssessment() {
             return (
               <Card
                 key={attempt.id}
-                className="border border-border bg-card p-5"
+                className="border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-sm hover:shadow-lg hover:border-[var(--brand)]/30 transition-colors"
               >
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-semibold text-foreground">
+                      <h3 className="text-base font-semibold text-[var(--fg)]">
                         Assessment #{attempt.id}
                       </h3>
                       <span
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[.1em] ${
-                          attempt.paymentStatus === "paid"
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "border border-border text-muted-foreground"
-                        }`}
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[.1em] ${attempt.paymentStatus === "paid" ? "bg-emerald-100 text-emerald-700" : "border border-[var(--border)] text-[var(--muted-foreground)]"}`}
                       >
                         {attempt.paymentStatus}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-foreground">
+                    <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                       {new Date(attempt.createdAt).toLocaleString()}
                     </p>
                   </div>
                   <div className="flex items-center gap-4">
                     {attempt.overallScore !== null && (
                       <div className="text-center">
-                        <p className="display text-2xl text-foreground">
+                        <p className="display text-2xl text-[var(--fg)]">
                           {attempt.overallScore}
                         </p>
-                        <p className="text-[11px] uppercase tracking-[.1em] text-muted-foreground">
+                        <p className="text-[11px] uppercase tracking-[.1em] text-[var(--muted-foreground)]">
                           Score
                         </p>
                       </div>
@@ -213,9 +213,9 @@ export default function DashboardAssessment() {
             );
           })}
           {(history.data ?? []).length === 0 && (
-            <div className="py-12 text-center text-sm text-foreground">
+            <div className="py-12 text-center text-sm text-[var(--muted-foreground)]">
               No assessments yet.{" "}
-              <a href="/assessment" className="text-accent underline">
+              <a href="/assessment" className="text-[var(--brand)] underline">
                 Take your first assessment
               </a>
             </div>
@@ -225,4 +225,3 @@ export default function DashboardAssessment() {
     </DashboardLayout>
   );
 }
-

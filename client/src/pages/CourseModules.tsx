@@ -44,6 +44,7 @@ import {
   lessonRefKey,
   parseLessonRef,
 } from "@shared/courseProgressIds";
+import { isAssessmentComplete } from "@shared/assessmentPrerequisite";
 
 const storageKey = (slug: string) => `piq-course-progress-${slug}`;
 
@@ -272,6 +273,39 @@ export default function CourseModules() {
             >
               <ArrowLeft size={14} /> Browse all courses
             </Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  /* Professional pathway prerequisite: the /assessment must be complete
+     before a learner can undertake a professional pathway course. */
+  if (course.pathway === "professional" && !isAssessmentComplete()) {
+    return (
+      <div className="min-h-screen bg-[#f7f3e8] text-[#16243d]">
+        <main className="container py-20">
+          <div className="mx-auto max-w-2xl">
+            <div className="rounded-3xl border border-[var(--brand)]/40 bg-[#fffaf0]/60 p-8 sm:p-12 text-center shadow-sm">
+              <Lock className="mx-auto mb-6 h-14 w-14 text-[var(--brand)]" />
+              <h2 className="display mt-2 text-3xl tracking-tight text-[#16243d] sm:text-4xl">
+                Complete the assessment first
+              </h2>
+              <p className="mt-5 max-w-md text-lg leading-8 text-[#4a566a] mx-auto">
+                {course.title} is a professional pathway course. Before you
+                begin, complete the free 100-question self-assessment so your
+                results can shape your learning path.
+              </p>
+              <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <Link
+                  href="/assessment"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#16243d] px-8 py-4 text-[11px] font-black uppercase tracking-[.14em] text-[#f7f3e8] transition hover:bg-[#243c60]"
+                >
+                  <ArrowRight size={14} aria-hidden="true" />
+                  Go to assessment
+                </Link>
+              </div>
+            </div>
           </div>
         </main>
       </div>

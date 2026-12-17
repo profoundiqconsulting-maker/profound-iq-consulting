@@ -1,15 +1,16 @@
-import { useMemo, useState } from "react";
+"use client";
+
+import { useMemo } from "react";
 import { Link } from "wouter";
 import DashboardLayout from "@/components/DashboardLayout";
 import { DashboardHero, Section, StatCard } from "@/components/dashboard";
 import { DashboardSectionContent } from "@/components/DashboardSection";
 import { courseCatalog } from "@shared/courseCatalog";
-import { CourseEnrollmentForm } from "@/components/CourseEnrollmentForm";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 
-import { BookOpen, ChevronRight, Layers3, ListChecks } from "lucide-react";
+import { BookOpen, ArrowRight, ChevronRight, Layers3, ListChecks } from "lucide-react";
 
 type WorkspaceRecord = {
   enrollment: {
@@ -27,8 +28,6 @@ type WorkspaceRecord = {
 export default function DashboardMyWorkspaces() {
   const { isAuthenticated } = useAuth();
   const utils = trpc.useUtils();
-  const [enrollOpen, setEnrollOpen] = useState(false);
-  const [enrollCourseSlug, setEnrollCourseSlug] = useState("");
 
   const courseState = trpc.course.state.useQuery(undefined, {
     enabled: isAuthenticated,
@@ -47,10 +46,7 @@ export default function DashboardMyWorkspaces() {
   const lessonCount = courses.reduce(
     (total, course) =>
       total +
-      course.modules.reduce(
-        (moduleTotal, module) => moduleTotal + module.lessons.length,
-        0
-      ),
+      course.modules.reduce((moduleTotal, module) => moduleTotal + module.lessons.length, 0),
     0
   );
   const enrolledCount = enrollments.length;
@@ -60,7 +56,7 @@ export default function DashboardMyWorkspaces() {
       <DashboardHero
         showWelcome={false}
         eyebrow="Learning"
-        title="Course workspaces"
+        title="Course Workspaces"
         description="Browse available learning spaces. Your enrolled courses page focuses on courses you have already joined."
         stats={[
           {
@@ -104,20 +100,20 @@ export default function DashboardMyWorkspaces() {
               return (
                 <div
                   key={course.slug}
-                  className="group border border-[var(--border)] bg-[var(--bg-card)] p-5 transition-all hover:border-[var(--brand)]/40 hover:shadow-md"
+                  className="group border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-sm hover:shadow-md hover:border-[var(--brand)]/30 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3 mb-4">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                      <p className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)]">
                         {course.duration}
                       </p>
-                      <h3 className="mt-1 display text-xl leading-tight text-[var(--fg)]">
+                      <h3 className="mt-1 text-lg font-bold text-[var(--fg)] leading-tight">
                         {course.title}
                       </h3>
-                      <p className="mt-2 text-xs leading-5 text-[var(--fg-muted)]">
+                      <p className="mt-2 text-xs leading-5 text-[var(--muted-foreground)]">
                         {course.description}
                       </p>
-                      <div className="mt-3 flex flex-wrap gap-2 gap-y-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
+                      <div className="mt-3 flex flex-wrap gap-2 gap-y-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--muted-foreground)]">
                         <span>{course.modules.length} modules</span>
                         <span>
                           {course.modules.reduce(
@@ -139,7 +135,7 @@ export default function DashboardMyWorkspaces() {
                     </div>
                     <Link
                       href={`/courses/${course.slug}?workspace=1`}
-                      className="mt-1 shrink-0 text-[var(--fg-muted)] transition-transform group-hover:translate-x-1"
+                      className="mt-1 shrink-0 text-[var(--muted-foreground)] transition-transform group-hover:translate-x-1"
                     >
                       <ChevronRight size={18} />
                     </Link>
@@ -150,7 +146,7 @@ export default function DashboardMyWorkspaces() {
                         href={`/courses/${course.slug}?workspace=1`}
                         className="w-full"
                       >
-                        <Button size="sm" variant="brand">
+                        <Button variant="brand" className="w-full">
                           Continue
                         </Button>
                       </Link>
@@ -159,8 +155,11 @@ export default function DashboardMyWorkspaces() {
                         size="sm"
                         variant="outline"
                         onClick={() => {
-                          setEnrollCourseSlug(course.slug);
-                          setEnrollOpen(true);
+                          if (isAuthenticated) {
+                            window.location.href = `/courses/${course.slug}?workspace=1`;
+                          } else {
+                            window.location.href = `/auth?mode=register&course=${course.slug}`;
+                          }
                         }}
                       >
                         Enroll
@@ -173,14 +172,6 @@ export default function DashboardMyWorkspaces() {
           </div>
         </DashboardSectionContent>
       </Section>
-
-      <CourseEnrollmentForm
-        courseSlug={enrollCourseSlug}
-        open={enrollOpen}
-        onOpenChange={setEnrollOpen}
-        className="mt-0 !whitespace-nowrap !text-xs !leading-none !tracking-normal"
-      />
     </DashboardLayout>
   );
 }
-

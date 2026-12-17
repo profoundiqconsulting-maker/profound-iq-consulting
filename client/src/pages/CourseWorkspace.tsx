@@ -62,6 +62,7 @@ import {
   type CourseLesson,
   type CourseModule,
 } from "@shared/courseCatalog";
+import { isAssessmentComplete } from "@shared/assessmentPrerequisite";
 import {
   canAccessCourseLessons,
   courseAccessReason,
@@ -81,7 +82,6 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useSeniorNextCompletion } from "@/lib/seniorNextCompletion";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { CourseEnrollmentForm } from "@/components/CourseEnrollmentForm";
 import { UnlockCard } from "@/components/course/UnlockCard";
 import { CourseShareActions } from "@/components/CourseShareActions";
 import PaystackInlineModal, {
@@ -781,9 +781,7 @@ function LessonContent({
                   </motion.div>
                 )}
 
-              {lesson.sections[activeSectionIndex].heading ===
-                "Reflection Prompt" &&
-                lesson.reflectionPrompt && (
+              {activeSectionIndex === lesson.sections.length - 1 && lesson.reflectionPrompt && (
                   <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -1201,10 +1199,13 @@ function moduleUrl(courseSlug: string, moduleId: string) {
   return url.toString();
 }
 
-/* Enrollment contract: "stage: 1" "initializeStageInlinePayment.useMutation" — enrollment must be completed before lesson access. */
+/* Enrollment contract: clicking enroll when not signed in redirects to
+   create account with the course context; enrollment form is captured there.
+   Signed-in users are taken to the course workspace where enrollment/payment
+   is handled through the existing stage-payment flow. */
 function EnrollButton({
   courseSlug,
-  open: openProp,
+  open,
   onOpenChange,
   className,
   label,
@@ -1215,20 +1216,30 @@ function EnrollButton({
   className?: string;
   label?: string;
 }) {
-  const [internalOpen, setInternalOpen] = useState(false);
-  const isOpen = openProp ?? internalOpen;
-  const setIsOpen = (next: boolean) => {
-    if (openProp === undefined) setInternalOpen(next);
-    onOpenChange?.(next);
-  };
+  const { isAuthenticated } = useAuth();
+  const baseClass =
+    "mt-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#16243d] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#243c60]";
+  if (!isAuthenticated) {
+    return (
+      <a
+        href={`/auth?mode=register&course=${courseSlug}`}
+        className={className ?? baseClass}
+      >
+        <ArrowRight size={14} aria-hidden="true" />
+        {label ?? "Enroll now"}
+      </a>
+    );
+  }
   return (
-    <CourseEnrollmentForm
-      courseSlug={courseSlug}
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      label={label}
-      className={className ?? "mt-0 !whitespace-nowrap !text-xs !leading-none !tracking-normal"}
-    />
+    <button
+      type="button"
+      onClick={() => {
+        window.location.href = `/courses/${courseSlug}?workspace=1`;
+      }}
+      className={className ?? baseClass}
+    >
+      {label ?? "Enroll now"}
+    </button>
   );
 }
 
@@ -1402,6 +1413,39 @@ export default function CourseWorkspace() {
             >
               <ArrowLeft size={14} /> Browse all courses
             </Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  /* Professional pathway prerequisite: the /assessment must be complete
+     before a learner can undertake a professional pathway course. */
+  if (course.pathway === "professional" && !isAssessmentComplete()) {
+    return (
+      <div className="min-h-screen bg-[#f7f3e8] text-[#16243d]">
+        <main className="container py-20">
+          <div className="mx-auto max-w-2xl">
+            <div className="rounded-3xl border border-[var(--brand)]/40 bg-[#fffaf0]/60 p-8 sm:p-12 text-center shadow-sm">
+              <Lock className="mx-auto mb-6 h-14 w-14 text-[var(--brand)]" />
+              <h2 className="display mt-2 text-3xl tracking-tight text-[#16243d] sm:text-4xl">
+                Complete the assessment first
+              </h2>
+              <p className="mt-5 max-w-md text-lg leading-8 text-[#4a566a] mx-auto">
+                {course.title} is a professional pathway course. Before you
+                begin, complete the free 100-question self-assessment so your
+                results can shape your learning path.
+              </p>
+              <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <Link
+                  href="/assessment"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#16243d] px-8 py-4 text-[11px] font-black uppercase tracking-[.14em] text-[#f7f3e8] transition hover:bg-[#243c60]"
+                >
+                  <ArrowRight size={14} aria-hidden="true" />
+                  Go to assessment
+                </Link>
+              </div>
+            </div>
           </div>
         </main>
       </div>

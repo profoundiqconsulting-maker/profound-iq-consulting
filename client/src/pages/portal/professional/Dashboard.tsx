@@ -6,30 +6,57 @@
  * tRPC course data. Falls back to honest empty states when no data exists —
  * no invented statistics.
  */
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
   ArrowRight,
   BookOpen,
+  BrainCircuit,
   Clock,
   GraduationCap,
   Layers,
+  Lock,
   Play,
+  Plus,
+  Target,
   Trophy,
+  Users,
+  CheckCircle2,
+  X,
 } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { courseCatalog } from "@shared/courseCatalog";
 import { formatStageModuleRange } from "@shared/courseAccess";
 import { requiredPaymentStageForModule } from "@shared/courseAccess";
+import {
+  mergeProfessionalMilestones,
+  professionalMilestoneStatusLabel,
+  professionalMilestoneLockReason,
+  customMilestoneDef,
+  categoryLabel,
+  categoryIcon,
+  customMilestoneIcon,
+  type MergedProfessionalMilestone,
+} from "@shared/professionalMilestones";
 import DashboardLayout from "@/components/DashboardLayout";
 import { DashboardHero } from "@/components/dashboard/DashboardHero";
 import { Section } from "@/components/dashboard/Section";
 import { StatCard } from "@/components/dashboard/StatCard";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
 
 interface CourseLessonProgress {
   lessonId: string;
@@ -133,6 +160,48 @@ export default function ProfessionalDashboard() {
   const paymentHistory = trpc.course.paymentHistory.useQuery(
     { page: 1, pageSize: 5, sort: "date-desc" },
     { enabled: Boolean(user), retry: false }
+  );
+
+  const milestones = trpc.professionalMilestones.list.useQuery(undefined, {
+    enabled: Boolean(user),
+    retry: false,
+  });
+  const initializeMilestones = trpc.professionalMilestones.initialize.useMutation({
+    onSuccess: () => {
+      void milestones.refetch();
+    },
+  });
+  const completeMilestone = trpc.professionalMilestones.complete.useMutation({
+    onSuccess: () => {
+      void milestones.refetch();
+    },
+  });
+  const addCustomMilestone = trpc.professionalMilestones.addCustom.useMutation({
+    onSuccess: () => {
+      void milestones.refetch();
+      setAddMilestoneOpen(false);
+    },
+  });
+  const removeCustomMilestone = trpc.professionalMilestones.removeCustom.useMutation({
+    onSuccess: () => {
+      void milestones.refetch();
+    },
+  });
+
+  // Initialize milestones on mount if not already done
+  useEffect(() => {
+    if (user && milestones.data?.totalMilestones === 0) {
+      void initializeMilestones.mutateAsync();
+    }
+  }, [user, milestones.data?.totalMilestones, initializeMilestones]);
+
+  const [addMilestoneOpen, setAddMilestoneOpen] = useState(false);
+  const [selectedCourseForMilestone, setSelectedCourseForMilestone] = useState<
+    string | null
+  >(null);
+
+  const professionalCourses = courseCatalog.filter(
+    c => c.pathway === "professional"
   );
 
   const enrollments: EnrollmentState[] = (courseState.data ?? []) as EnrollmentState[];
@@ -468,6 +537,184 @@ export default function ProfessionalDashboard() {
             )}
           </Section>
 
+          {/* Professional milestones */}
+          <Section
+            id="professional-milestones"
+            eyebrow="Personalized milestones"
+            title="Your development milestones"
+            description="Track your progress across courses, psychometrics, and consulting. Milestones unlock sequentially after completing your assessment."
+            actions={
+              <>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setAddMilestoneOpen(true)}
+                  disabled={!milestones.data || milestones.data.totalMilestones === 0}
+                >
+                  <Plus size={14} aria-hidden="true" />
+                  Add milestone
+                </Button>
+              </>
+            }
+          >
+            {milestones.isLoading ? (
+              <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--brand)] border-t-transparent" />
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
+                  Loading milestones…
+                </p>
+              </div>
+            ) : milestones.data?.milestones.length === 0 ? (
+              <div className="rounded-2xl border border-[#16243d]/15 bg-white p-12 sm:p-16 text-center">
+                <Target size={32} className="mx-auto mb-4 text-[#16243d]/10" aria-hidden="true" />
+                <h3 className="font-serif text-2xl font-bold tracking-tight text-[#16243d]">
+                  Initialize milestones
+                </h3>
+                <p className="mt-3 max-w-xs mx-auto text-sm leading-7 text-[#4a566a]">
+                  Complete your assessment to unlock personalized development
+                  milestones.
+                </p>
+                <Button
+                  asChild
+                  className="mt-6 rounded-xl border border-[var(--brand)] bg-[#16243d] px-6 py-3 text-[11px] font-black uppercase tracking-[.12em] text-[#f7f3e8] transition hover:bg-[#243c60]"
+                >
+                  <Link href="/assessment">
+                    <Target size={15} aria-hidden="true" />
+                    Take assessment
+                  </Link>
+                </Button>
+              </div>
+            ) : (
+              <>
+                <div className="mb-6 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="h-8 w-8 rounded-full bg-[var(--brand-muted)] flex items-center justify-center">
+                      <Trophy size={16} className="text-[var(--brand)]" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-black uppercase tracking-[.12em] text-[var(--muted-foreground)]">
+                        Overall progress
+                      </p>
+                      <p className="text-xl font-bold text-[var(--foreground)]">
+                        {(milestones.data?.progressPct ?? 0)}%
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-bold uppercase tracking-[.10em] text-[var(--muted-foreground)]">
+                    {(milestones.data?.completedCount ?? 0)} of {(milestones.data?.totalMilestones ?? 0)}
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#16243d]/10 mb-8">
+                  <div
+                    className="h-full bg-gradient-to-r from-[#8b5e14] to-[#16243d] transition-all duration-500"
+                    style={{ width: `${milestones.data?.progressPct ?? 0}%` }}
+                  />
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {milestones.data?.milestones.map((m: MergedProfessionalMilestone) => {
+                    const isLocked = m.status === "locked";
+                    const isCompleted = m.status === "completed";
+                    const isCustom = m.isCustom;
+                    return (
+                      <Card
+                        key={m.id}
+                        className={`p-5 transition-all hover:border-[var(--brand)]/40 ${
+                          isCompleted
+                            ? "border-[var(--brand)]/40 bg-[#ead9ae]/40"
+                            : isLocked
+                            ? "border-[#16243d]/10 bg-[#16243d]/5 opacity-60 cursor-not-allowed"
+                            : "border-[var(--brand)]/40 bg-white/70 hover:border-[var(--brand)]/50 hover:shadow-md"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--brand)]/10 text-[var(--brand)]">
+                            {isCustom ? customMilestoneIcon(m.sourceType ?? "course") : categoryIcon(m.category)}
+                          </div>
+                          {isCompleted ? (
+                            <CheckCircle2 size={16} className="text-[var(--brand)]" />
+                          ) : (
+                            <Lock size={16} className="text-[var(--muted-foreground)]" />
+                          )}
+                          {isCustom && !isCompleted && !isLocked && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void removeCustomMilestone.mutateAsync({
+                                  milestone: m.id,
+                                });
+                              }}
+                              className="rounded-full hover:bg-[#16243d]/10 p-1 text-[var(--muted-foreground)] hover:text-[#c0392b] transition-colors"
+                              aria-label="Remove milestone"
+                            >
+                              <X size={12} />
+                            </button>
+                          )}
+                        </div>
+                        <div className="mb-2">
+                          <span
+                            className="text-[10px] font-black uppercase tracking-[.12em] text-[var(--muted-foreground)]"
+                          >
+                            {categoryLabel(m.category)}
+                          </span>
+                          <h4
+                            className={`mt-1 font-serif text-lg font-bold tracking-tight leading-7 ${
+                              isCompleted ? "text-[#8b5e14]" : "text-[#16243d]"
+                            }`}
+                          >
+                            {m.title}
+                          </h4>
+                          {isCustom && (
+                            <p className="text-[10px] font-black uppercase tracking-[.10em] text-[var(--muted-foreground)] mt-1">
+                              Custom milestone
+                            </p>
+                          )}
+                        </div>
+                        <p className="text-xs leading-6 text-[var(--muted-foreground)] mb-3">
+                          {m.description}
+                        </p>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[.08em] ${
+                              isCompleted
+                                ? "bg-[var(--brand)]/20 border border-[var(--brand)]/40 text-[#8b5e14]"
+                                : isLocked
+                                ? "bg-[#16243d]/10 border border-[#16243d]/20 text-[#4a566a]"
+                                : "bg-white border border-[var(--brand)]/40 text-[var(--brand)]"
+                            }`}
+                          >
+                            {professionalMilestoneStatusLabel(m.status)}
+                          </span>
+                          {!isLocked && !isCompleted && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                void completeMilestone.mutateAsync({
+                                  milestone: m.id,
+                                });
+                              }}
+                              className="px-2.5 py-1.5 text-[10px] font-black"
+                            >
+                              Mark complete
+                            </Button>
+                          )}
+                        </div>
+                        {isLocked && (
+                          <p className="mt-2 text-[10px] text-[var(--muted-foreground)]">
+                            {professionalMilestoneLockReason(
+                              milestones.data?.milestones ?? [],
+                              m
+                            )}
+                          </p>
+                        )}
+                      </Card>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </Section>
+
           <Separator className="my-10" />
 
           {/* Recommended courses */}
@@ -603,6 +850,76 @@ export default function ProfessionalDashboard() {
 
         </div>
       </main>
+
+      {/* Add Milestone Dialog */}
+      <Dialog open={addMilestoneOpen} onOpenChange={setAddMilestoneOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add milestone</DialogTitle>
+            <DialogDescription>
+              Select a course to add as a personalized milestone.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {professionalCourses.length === 0 ? (
+              <p className="text-sm text-[var(--muted-foreground)]">
+                No professional courses available to add.
+              </p>
+            ) : (
+              professionalCourses.map(course => {
+                const alreadyAdded = milestones.data?.milestones.some(
+                  m => m.isCustom && m.sourceSlug === course.slug
+                );
+                return (
+                  <Button
+                    key={course.slug}
+                    onClick={() => {
+                      void addCustomMilestone.mutateAsync({
+                        category: "courses",
+                        title: course.title,
+                        shortLabel: course.title,
+                        description: course.strapline ?? course.description,
+                        route: `/courses/${course.slug}`,
+                        sourceType: "course",
+                        sourceSlug: course.slug,
+                      });
+                      setSelectedCourseForMilestone(null);
+                    }}
+                    disabled={alreadyAdded}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-left border rounded-lg transition-colors ${
+                      alreadyAdded
+                        ? "border-[#16243d]/15 bg-[#16243d]/5 text-[#4a566a] cursor-not-allowed"
+                        : "border-[var(--border)] bg-white hover:border-[var(--brand)] hover:bg-[#f7f3e8]"
+                    }`}
+                  >
+                    <div className="flex-1">
+                      <p className="font-semibold text-[var(--foreground)]">
+                        {course.title}
+                      </p>
+                      <p className="text-[10px] text-[var(--muted-foreground)]">
+                        {course.strapline ?? course.description}
+                      </p>
+                    </div>
+                    {alreadyAdded ? (
+                      <span className="text-[var(--brand)] font-bold">
+                        Added
+                      </span>
+                    ) : (
+                      <Plus size={14} className="text-[var(--brand)]" />
+                    )}
+                  </Button>
+                );
+              })
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAddMilestoneOpen(false)}>
+              Cancel
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
     </DashboardLayout>
   );
 }

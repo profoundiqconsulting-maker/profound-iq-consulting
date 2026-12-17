@@ -9,6 +9,7 @@ interface ProgressRingProps extends React.SVGAttributes<SVGSVGElement> {
   showLabel?: boolean;
   label?: string;
   className?: string;
+  labelClass?: string;
 }
 
 export function ProgressRing({
@@ -19,8 +20,10 @@ export function ProgressRing({
   showLabel = true,
   label,
   className,
+  labelClass,
+  children,
   ...props
-}: ProgressRingProps) {
+}: ProgressRingProps & { labelClass?: string }) {
   const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -60,18 +63,18 @@ export function ProgressRing({
         strokeDashoffset={offset}
         style={{ transformOrigin: "center" }}
       />
-      {showLabel && (
+      {showLabel ? (
         <text
           x={size / 2}
           y={size / 2 + 4}
           textAnchor="middle"
           dominantBaseline="central"
-          className="text-[var(--foreground)] font-bold tabular-nums"
+          className={cn("font-bold tabular-nums", labelClass)}
           style={{ fontSize: size * 0.18 }}
         >
           {label ?? `${Math.round(percentage)}%`}
         </text>
-      )}
+      ) : children}
     </svg>
   );
 }

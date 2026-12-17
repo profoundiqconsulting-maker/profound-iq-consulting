@@ -665,6 +665,12 @@ export default function AssessmentResults({
                 <p className="mt-5 max-w-2xl text-base leading-7 text-white">
                   {summaryHeadline}
                 </p>
+                <div className="mt-6 flex items-end gap-2">
+                  <span className="text-display text-6xl font-bold tracking-tight text-white">
+                    {report.overallScore}
+                  </span>
+                  <span className="text-2xl font-semibold text-[#f7f3e8]">%</span>
+                </div>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <Button
                     variant="brand"
@@ -729,16 +735,10 @@ export default function AssessmentResults({
                   value={report.overallScore}
                   size={148}
                   strokeWidth={9}
+                  labelClass="text-white"
                   className="text-[#e8c97a]"
-                >
-                  <span className="text-display text-4xl font-semibold text-white">
-                    {report.overallScore}
-                  </span>
-                  <span className="text-xs font-bold uppercase tracking-[.14em] text-white">
-                    / 100 overall
-                  </span>
-                </ProgressRing>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand)]/50 bg-white/10 px-3 py-1.5 text-xs font-black uppercase tracking-[.14em] text-[#16243d]">
+                />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--muted)]/40 px-3 py-1.5 text-xs font-black uppercase tracking-[.14em] text-[var(--foreground)]">
                   <Award className="h-3.5 w-3.5" aria-hidden="true" />
                   {report.overallBand}
                 </span>

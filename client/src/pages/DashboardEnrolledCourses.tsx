@@ -1,41 +1,24 @@
+"use client";
+
 import DashboardLayout from "@/components/DashboardLayout";
 import { trpc } from "@/lib/trpc";
 import { useMemo } from "react";
-import {
-  ArrowLeft,
-  BookOpen,
-  Calendar,
-  ChevronRight,
-  Clock3,
-  Download,
-  LockKeyhole,
-  RefreshCw,
-  Share2,
-  Trophy,
-} from "lucide-react";
+import { ArrowLeft, BookOpen, Calendar, ChevronRight, Clock3, Download, LockKeyhole, RefreshCw, Share2, Trophy } from "lucide-react";
 import { Link } from "wouter";
 import { toast } from "sonner";
 
-import {
-  DashboardHero,
-  Section,
-  StatCard,
-  FilterBar,
-} from "@/components/dashboard";
-import { CourseCoverImage } from "@/components/CourseCoverImage";
+import { DashboardHero, Section, StatCard } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
-import {
-  courseCatalog,
-  type CourseDefinition,
-  type CourseModule,
-} from "@shared/courseCatalog";
+import { courseCatalog, type CourseDefinition, type CourseModule } from "@shared/courseCatalog";
 import { buildCourseModuleBadges } from "@shared/courseBadges";
 import { summarizeCourseEnrollment } from "@shared/coursePaymentRollup";
 import { buildCourseCompletionShareSvg } from "@shared/courseCompletionVisual";
 import { ModuleCompletionBadge } from "@/components/ModuleCompletionBadge";
+import { CourseCoverImage } from "@/components/CourseCoverImage";
 
 export type CourseRecord = {
   enrollment: {
@@ -81,7 +64,8 @@ type CourseStatus = "not-started" | "in-progress" | "completed" | "expired";
 function getCourseStatus(
   record: CourseRecord,
   courseModules:
-    { id: string; title: string; lessons: Array<{ id: string }> }[] | undefined
+    | { id: string; title: string; lessons: Array<{ id: string }> }[]
+    | undefined
 ): CourseStatus {
   const hasLessons = (record.lessons?.length ?? 0) > 0;
   const hasPassedQuiz = (record.quizAttempts ?? []).some(
@@ -119,7 +103,6 @@ function getCourseStatus(
   return "in-progress";
 }
 
-/** Estimated minutes remaining for a course, based on lessons not yet opened. */
 function estimateMinutesRemaining(
   course: CourseDefinition,
   completedLessonCount: number
@@ -138,7 +121,6 @@ function estimateMinutesRemaining(
   return Math.round(remainingLessons * minutesPerLesson);
 }
 
-/** Formats minutes as "Xh Ym" or "Xm". */
 function formatMinutes(minutes: number): string {
   if (minutes <= 0) return "—";
   const h = Math.floor(minutes / 60);
@@ -147,7 +129,6 @@ function formatMinutes(minutes: number): string {
   return `${m}m`;
 }
 
-/** Formats a Date-ish value as "DD MMM YYYY". */
 function formatEnrollmentDate(value: Date | string | null | undefined): string {
   if (!value) return "—";
   const d = new Date(value);
@@ -170,7 +151,7 @@ function getStatusConfig(status: CourseStatus) {
         actionLabel: "Start course",
         actionIcon: BookOpen,
         colorClass: "text-muted-foreground",
-        badgeVariant: "secondary" as const,
+        badgeVariant: "secondary",
       };
     case "in-progress":
       return {
@@ -181,7 +162,7 @@ function getStatusConfig(status: CourseStatus) {
         actionLabel: "Continue",
         actionIcon: ChevronRight,
         colorClass: "text-[var(--brand)]",
-        badgeVariant: "default" as const,
+        badgeVariant: "default",
       };
     case "completed":
       return {
@@ -192,7 +173,7 @@ function getStatusConfig(status: CourseStatus) {
         actionLabel: "Review",
         actionIcon: Trophy,
         colorClass: "text-emerald-700",
-        badgeVariant: "default" as const,
+        badgeVariant: "default",
       };
     case "expired":
       return {
@@ -203,7 +184,7 @@ function getStatusConfig(status: CourseStatus) {
         actionLabel: "Re-enroll",
         actionIcon: RefreshCw,
         colorClass: "text-red-700",
-        badgeVariant: "destructive" as const,
+        badgeVariant: "destructive",
       };
   }
 }
@@ -301,8 +282,8 @@ export default function DashboardEnrolledCourses() {
     return (
       <DashboardLayout role="user" title="Enrolled Courses">
         <div className="flex flex-col items-center justify-center gap-3 py-20">
-          <RefreshCw className="animate-spin text-accent" size={24} />
-          <p className="text-sm font-semibold text-muted-foreground">
+          <RefreshCw className="animate-spin text-[var(--brand)] size={24}" />
+          <p className="text-sm font-semibold text-[var(--muted-foreground)]">
             Loading your enrolled courses...
           </p>
         </div>
@@ -345,11 +326,9 @@ export default function DashboardEnrolledCourses() {
         ]}
       />
 
-      {(
-        ["not-started", "in-progress", "completed", "expired"] as CourseStatus[]
-      ).map(status => {
-        const records = categorized[status];
-        const config = getStatusConfig(status);
+      {["not-started", "in-progress", "completed", "expired"].map(status => {
+        const records = categorized[status as CourseStatus];
+        const config = getStatusConfig(status as CourseStatus);
         const ActionIcon = config.actionIcon;
 
         if (records.length === 0) return null;
@@ -362,7 +341,7 @@ export default function DashboardEnrolledCourses() {
             description={config.description}
             className="mb-8"
           >
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {records.map(record => {
                 const course = courseCatalog.find(
                   item => item.slug === record.enrollment.courseSlug
@@ -420,61 +399,50 @@ export default function DashboardEnrolledCourses() {
                 return (
                   <Card
                     key={record.enrollment.id}
-                    className={`overflow-hidden border transition-all duration-200 hover:shadow-lg focus-within:shadow-lg ${
-                      status === "completed"
-                        ? "border-emerald-200 bg-emerald-50/50"
-                        : status === "expired"
-                          ? "border-red-200 bg-red-50/50"
-                          : "border-[#16243d]/15 bg-white"
-                    }`}
+                    className={`overflow-hidden border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-sm hover:shadow-lg transition-colors ${status === "completed" ? "border-emerald-200 bg-emerald-50/50" : status === "expired" ? "border-red-200 bg-red-50/50" : "border-[#16243d]/15 bg-white"}`}
                   >
-                    <div className="relative h-36 overflow-hidden bg-gradient-to-br from-[#16243d] to-[#101d35]">
+                    <div className="relative h-36 overflow-hidden bg-gradient-to-br from-[#16243d] to-[#101d3d]">
                       <CourseCoverImage
                         src={course.coverImage}
                         slug={course.slug}
                         alt={course.title}
-                        title={course.title}
                         className="h-full w-full object-cover opacity-80"
                         width={480}
                         height={216}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                       <div className="absolute bottom-3 left-4 right-4">
-                        <p className="text-[9px] font-black uppercase tracking-[.14em] text-accent-on-dark">
+                        <p className="text-[9px] font-black uppercase tracking-[.1em] text-[var(--brand)]">
                           {course.category}
                         </p>
-                        <h3 className="display mt-1 text-lg leading-tight text-white">
+                        <h3 className="mt-1 text-lg font-bold tracking-tight text-white">
                           {course.title}
                         </h3>
+                        {status === "completed" && (
+                          <Badge
+                            variant="success"
+                            className="absolute top-3 right-3 bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
+                          >
+                            <Trophy size={12} className="mr-1" />
+                            Completed
+                          </Badge>
+                        )}
+                        {status === "expired" && (
+                          <Badge variant="destructive" className="absolute top-3 right-3">
+                            Expired
+                          </Badge>
+                        )}
                       </div>
-                      {status === "completed" && (
-                        <Badge
-                          variant="success"
-                          className="absolute top-3 right-3 bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
-                        >
-                          <Trophy size={12} className="mr-1" />
-                          Completed
-                        </Badge>
-                      )}
-                      {status === "expired" && (
-                        <Badge
-                          variant="destructive"
-                          className="absolute top-3 right-3"
-                        >
-                          Expired
-                        </Badge>
-                      )}
                     </div>
 
                     <div className="p-4">
                       <div className="mb-3">
                         <div className="flex items-center justify-between text-xs mb-1">
-                          <span className="font-semibold text-foreground">
+                          <span className="font-semibold text-[var(--fg)]">
                             {rollup.learningPercent}% complete
                           </span>
                           <span className="text-muted-foreground">
-                            {rollup.completedModules}/{course.modules.length}{" "}
-                            modules
+                            {rollup.completedModules}/{course.modules.length} modules
                           </span>
                         </div>
                         <Progress
@@ -483,12 +451,12 @@ export default function DashboardEnrolledCourses() {
                         />
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2 mb-4">
+                      <div className="grid gap-2 mb-4">
                         <div className="text-center p-2 bg-[#f7f3e8] rounded-lg transition-colors hover:bg-[#f0e8d0]">
                           <p className="text-[11px] font-black uppercase tracking-[.08em] text-[var(--brand)]">
                             Lessons
                           </p>
-                          <p className="mt-1 text-sm font-bold text-foreground">
+                          <p className="mt-1 text-sm font-bold text-[var(--fg)]">
                             {record.lessons?.length ?? 0}
                           </p>
                         </div>
@@ -496,7 +464,7 @@ export default function DashboardEnrolledCourses() {
                           <p className="text-[11px] font-black uppercase tracking-[.08em] text-[var(--brand)]">
                             Badges
                           </p>
-                          <p className="mt-1 text-sm font-bold text-foreground">
+                          <p className="mt-1 text-sm font-bold text-[var(--fg)]">
                             {earnedBadges}/{badges.length}
                           </p>
                         </div>
@@ -504,7 +472,7 @@ export default function DashboardEnrolledCourses() {
                           <p className="text-[11px] font-black uppercase tracking-[.08em] text-[var(--brand)]">
                             Payment
                           </p>
-                          <p className="mt-1 text-sm font-bold text-foreground">
+                          <p className="mt-1 text-sm font-bold text-[var(--fg)]">
                             {rollup.paidStages}/{rollup.totalStages}
                           </p>
                         </div>
@@ -512,40 +480,33 @@ export default function DashboardEnrolledCourses() {
                           <p className="text-[11px] font-black uppercase tracking-[.08em] text-[var(--brand)]">
                             Est. remaining
                           </p>
-                          <p className="mt-1 text-sm font-bold text-foreground">
+                          <p className="mt-1 text-sm font-bold text-[var(--fg)]">
                             {formatMinutes(minutesRemaining)}
                           </p>
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between gap-2 text-[11px] mb-4">
-                        <div className="flex items-center gap-1.5 text-[var(--fg-muted)]">
+                        <div className="flex items-center gap-1.5 text-[var(--muted-foreground)]">
                           <Calendar size={10} />
                           <span>Enrolled {enrollmentDate}</span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-[var(--fg-muted)]">
+                        <div className="flex items-center gap-1.5 text-[var(--muted-foreground)]">
                           <Clock3 size={10} />
                           <span>Updated {lastUpdated}</span>
                         </div>
                       </div>
+
                       {status === "not-started" && (
                         <p className="text-xs text-muted-foreground mb-4">
-                          You have not started this course yet. Begin your
-                          learning journey today.
+                          You have not started this course yet. Begin your learning journey today.
                         </p>
                       )}
+
                       {status === "in-progress" && latestQuiz && (
                         <div className="flex items-center gap-2 mb-3 text-xs">
-                          <span className="text-muted-foreground">
-                            Latest quiz:
-                          </span>
-                          <span
-                            className={`font-bold ${
-                              latestQuiz.passed
-                                ? "text-emerald-700"
-                                : "text-[var(--brand)]"
-                            }`}
-                          >
+                          <span className="text-muted-foreground">Latest quiz:</span>
+                          <span className={`font-bold ${latestQuiz.passed ? "text-emerald-700" : "text-[var(--brand)]"}`}>
                             {latestQuiz.score}%
                           </span>
                         </div>
@@ -603,9 +564,7 @@ export default function DashboardEnrolledCourses() {
                         )}
 
                         {status === "expired" && (
-                          <Link
-                            href={`/courses/${record.enrollment.courseSlug}`}
-                          >
+                          <Link href={`/courses/${record.enrollment.courseSlug}`}>
                             <Button
                               variant="outline"
                               size="sm"
@@ -620,78 +579,13 @@ export default function DashboardEnrolledCourses() {
                     </div>
                   </Card>
                 );
-              })}
+              })
+            }
             </div>
           </Section>
         );
-      })}
-
-      {stats.total === 0 && (
-        <Section
-          eyebrow="Growth"
-          title="No enrolled courses"
-          description="Start your first professional course to see it here."
-        >
-          <div className="flex flex-col gap-6 py-12">
-            <div className="flex flex-col items-center justify-center gap-4 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#f7f3e8] transition-shadow hover:shadow-md">
-                <BookOpen size={28} className="text-muted-foreground" />
-              </div>
-              <p className="text-sm text-foreground max-w-sm">
-                You have not enrolled in any courses yet. Explore our professional
-                courses to begin your learning journey.
-              </p>
-              <Link href="/courses">
-                <Button variant="brand">Explore courses</Button>
-              </Link>
-            </div>
-
-            <div className="border-t border-[var(--border)] pt-6">
-              <p className="mb-4 text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
-                Popular courses
-              </p>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {courseCatalog.slice(0, 3).map(course => (
-                  <Card
-                    key={course.slug}
-                    className="border border-[var(--border)] bg-[var(--bg-card)] p-4 transition-all hover:border-[var(--brand)]/40 hover:shadow-md"
-                  >
-                    <div className="h-24 rounded-lg border border-[var(--border)] overflow-hidden mb-3">
-                      <CourseCoverImage
-                        src={course.coverImage}
-                        slug={course.slug}
-                        alt={course.title}
-                        className="h-full w-full object-cover"
-                        width={320}
-                        height={144}
-                      />
-                    </div>
-                    <h3 className="mb-1 text-sm font-semibold text-[var(--fg)]">
-                      {course.title}
-                    </h3>
-                    <p className="mb-3 text-xs text-[var(--fg-muted)] leading-5">
-                      {course.description}
-                    </p>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-black uppercase tracking-[.1em] text-[var(--fg-muted)]">
-                        KES {course.priceKes.toLocaleString()}
-                      </span>
-                      <Link
-                        href={`/courses/${course.slug}`}
-                        className="inline-flex items-center gap-1 rounded border border-[var(--brand)]/20 px-2 py-1 text-[11px] font-black uppercase tracking-[.1em] text-[var(--brand)] transition-colors hover:bg-[var(--brand)]/10"
-                      >
-                        View
-                        <ChevronRight size={10} />
-                      </Link>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Section>
-      )}
-    </DashboardLayout>
-  );
-}
-
+        })
+        }
+      </DashboardLayout>
+    );
+  }

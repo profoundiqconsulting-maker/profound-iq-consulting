@@ -88,6 +88,157 @@ from app.models.ai_feedback import (
     AiModelUsage,
 )
 
+# AI Tutor — additive tables
+from app.models.ai_curriculum import (
+    AiCurriculumModule,
+    AiCurriculumLesson,
+)
+from app.models.ai_curriculum_framework import (
+    # Governance
+    AiCurriculumCountry,
+    AiCurriculumFramework,
+    AiCurriculumFrameworkVersion,
+    AiCurriculumSource,
+    AiCurriculumApprovalLog,
+    AiContentSourceClassification,
+    # CBE
+    AiCbeEducationLevel,
+    AiCbeSeniorSchoolPathway,
+    AiCbeLearningArea,
+    AiCbeStrand,
+    AiCbeSubStrand,
+    AiCbeLearningOutcome,
+    AiCbeCompetency,
+    AiCbeValue,
+    AiCbePci,
+    AiCbeLearningExperience,
+    AiCbeAssessmentApproach,
+    AiCbeRubric,
+    # CBET
+    AiCbetQualification,
+    AiCbetProgramme,
+    AiCbetCompetencyUnit,
+    AiCbetCompetencyUnitOutcome,
+    AiCbetPerformanceCriterion,
+    AiCbetKnowledgeRequirement,
+    AiCbetPracticalSkill,
+    AiCbetTrainingActivity,
+    AiCbetAssessmentEvidence,
+    AiCbetWorkplaceLearning,
+    # University
+    AiUniversityInstitution,
+    AiUniversityFaculty,
+    AiUniversityQualificationLevel,
+    AiUniversityProgramme,
+    AiUniversityCourseUnit,
+    AiUniversityCourseOutcome,
+    AiUniversityTopic,
+    AiUniversityTeachingActivity,
+    AiUniversityAssessmentMethod,
+    AiUniversityProgrammeOutcome,
+    AiUniversityGraduationRequirement,
+)
+from app.models.ai_generated_content import AiGeneratedContent
+from app.models.ai_documents import AiDocumentCollection, AiDocumentChunk
+from app.models.ai_assessment import (
+    AiAssessmentEvidence,
+    AiAssessmentQuestionBank,
+    AiAssessmentQuestion,
+    AiAssessmentTemplate,
+    AiAssessmentInstance,
+    AiAssessmentAttempt as AiAssessmentAttemptModel,
+    AiAssessmentRubric,
+    AiAssessmentRubricCriterion,
+    AiAssessmentRubricPerformanceLevel,
+    AiAdaptiveLearningPath,
+    AiRemediationRecommendation,
+    AiTeachingSchemeOfWork,
+    AiTeachingSchemeWeek,
+    AiTeachingSchemeLesson,
+    AiTeachingLessonPlan,
+    AiTeachingResource,
+    AiAuthenticAssessment,
+    AiAuthenticAssessmentSubmission,
+    AiTeachingAssessmentAnalysis,
+    AiTeachingReport,
+)
+from app.models.ai_mastery import AiLearnerMastery
+from app.models.ai_resources import AiTeacherResource
+from app.models.ai_guidance import AiGuidanceRecommendation
+from app.models.ai_institution import AiInstitutionalSetting
+from app.models.ai_gamification import AiGamificationRecord
+from app.models.ai_study_plan import AiStudyPlan, AiStudySession
+from app.models.ai_audit import AiAuditLog
+from app.models.ai_rate_limit import AiRateLimitState
+
+# AI Course Creation & Commercialization (Prompt 8 — additive tables)
+from app.models.ai_course_creation import (
+    AiCourseCreationProject,
+    AiCourseCreationModule,
+    AiCourseCreationLesson,
+    AiCourseCreationContent,
+    AiCourseLearningMaterial,
+    AiCourseQualityReview,
+    AiCourseCommercialSetting,
+    AiCoursePublishing,
+    AiCourseVersion,
+    AiCourseAnalytics,
+)
+
+# AI Pathway & Tertiary Course Guidance (Prompt 9 — additive tables)
+from app.models.ai_pathway_guidance import (
+    AiPathwayProfile,
+    AiSeniorSchoolPathway,
+    AiPathwayRecommendation,
+    AiTertiaryInstitution,
+    AiTertiaryProgramme,
+    AiProgrammeEligibility,
+    AiPreparationPlan,
+    AiGuidanceReport,
+    AiSavedProgramme,
+    AiGuardianAccess,
+)
+
+# AI Teacher Workspace & Institutional Management (Prompt 10 — additive tables)
+from app.models.ai_teacher_workspace import (
+    AiInstitution,
+    AiCampus,
+    AiDepartment,
+    AiFaculty,
+    AiSchool,
+    AiSubject,
+    AiLearningArea,
+    AiProgramme,
+    AiClass,
+    AiCohort,
+    AiClassEnrolment,
+    AiTeacherAssignment,
+    AiLearningSchedule,
+    AiInstitutionUser,
+    AiTeacherClass,
+    AiAssignment,
+    AiAssignmentSubmission,
+    AiLearnerPerformance,
+    AiInstitutionalAnalytics,
+)
+
+# AI Infrastructure — provider abstraction, RAG, document processing, governance
+from app.models.ai_infrastructure import (
+    # Provider abstraction
+    AiProvider,
+    AiModel,
+    # Prompt templates
+    AiPromptTemplate,
+    AiPromptTemplateVersion,
+    # Document processing
+    AiDocumentUpload,
+    # Access control
+    AiAccessControl,
+    # Governance
+    AiGovernanceLog,
+    AiResponseValidation,
+)
+
 # Miscellaneous
 from app.models.misc import (
     Conversation,
@@ -175,6 +326,135 @@ __all__ = [
     "AiChatFeedback",
     "AiKnowledgeIngestionLog",
     "AiModelUsage",
+    # AI Tutor — additive tables
+    "AiCurriculumModule",
+    "AiCurriculumLesson",
+    # Curriculum Framework Governance
+    "AiCurriculumCountry",
+    "AiCurriculumFramework",
+    "AiCurriculumFrameworkVersion",
+    "AiCurriculumSource",
+    "AiCurriculumApprovalLog",
+    "AiContentSourceClassification",
+    # CBE
+    "AiCbeEducationLevel",
+    "AiCbeSeniorSchoolPathway",
+    "AiCbeLearningArea",
+    "AiCbeStrand",
+    "AiCbeSubStrand",
+    "AiCbeLearningOutcome",
+    "AiCbeCompetency",
+    "AiCbeValue",
+    "AiCbePci",
+    "AiCbeLearningExperience",
+    "AiCbeAssessmentApproach",
+    "AiCbeRubric",
+    # CBET
+    "AiCbetQualification",
+    "AiCbetProgramme",
+    "AiCbetCompetencyUnit",
+    "AiCbetCompetencyUnitOutcome",
+    "AiCbetPerformanceCriterion",
+    "AiCbetKnowledgeRequirement",
+    "AiCbetPracticalSkill",
+    "AiCbetTrainingActivity",
+    "AiCbetAssessmentEvidence",
+    "AiCbetWorkplaceLearning",
+    # University
+    "AiUniversityInstitution",
+    "AiUniversityFaculty",
+    "AiUniversityQualificationLevel",
+    "AiUniversityProgramme",
+    "AiUniversityCourseUnit",
+    "AiUniversityCourseOutcome",
+    "AiUniversityTopic",
+    "AiUniversityTeachingActivity",
+    "AiUniversityAssessmentMethod",
+    "AiUniversityProgrammeOutcome",
+    "AiUniversityGraduationRequirement",
+    "AiGeneratedContent",
+    "AiDocumentCollection",
+    "AiDocumentChunk",
+    "AiAssessmentEvidence",
+    "AiAssessmentQuestionBank",
+    "AiAssessmentQuestion",
+    "AiAssessmentTemplate",
+    "AiAssessmentInstance",
+    "AiAssessmentAttemptModel",
+    "AiAssessmentRubric",
+    "AiAssessmentRubricCriterion",
+    "AiAssessmentRubricPerformanceLevel",
+    "AiAdaptiveLearningPath",
+    "AiRemediationRecommendation",
+    "AiTeachingSchemeOfWork",
+    "AiTeachingSchemeWeek",
+    "AiTeachingSchemeLesson",
+    "AiTeachingLessonPlan",
+    "AiTeachingResource",
+    "AiAuthenticAssessment",
+    "AiAuthenticAssessmentSubmission",
+    "AiTeachingAssessmentAnalysis",
+    "AiTeachingReport",
+    "AiLearnerMastery",
+    "AiTeacherResource",
+    "AiGuidanceRecommendation",
+    "AiInstitutionalSetting",
+    "AiGamificationRecord",
+    "AiStudyPlan",
+    "AiStudySession",
+    "AiAuditLog",
+    "AiRateLimitState",
+    # AI Infrastructure — provider abstraction, RAG, document processing, governance
+    "AiProvider",
+    "AiModel",
+    "AiPromptTemplate",
+    "AiPromptTemplateVersion",
+    "AiDocumentUpload",
+    "AiAccessControl",
+    "AiGovernanceLog",
+    "AiResponseValidation",
+    # AI Course Creation & Commercialization (Prompt 8)
+    "AiCourseCreationProject",
+    "AiCourseCreationModule",
+    "AiCourseCreationLesson",
+    "AiCourseCreationContent",
+    "AiCourseLearningMaterial",
+    "AiCourseQualityReview",
+    "AiCourseCommercialSetting",
+    "AiCoursePublishing",
+    "AiCourseVersion",
+    "AiCourseAnalytics",
+    # AI Pathway & Tertiary Course Guidance (Prompt 9)
+    "AiPathwayProfile",
+    "AiSeniorSchoolPathway",
+    "AiPathwayRecommendation",
+    "AiTertiaryInstitution",
+    "AiTertiaryProgramme",
+    "AiProgrammeEligibility",
+    "AiPreparationPlan",
+    "AiGuidanceReport",
+    "AiSavedProgramme",
+    "AiGuardianAccess",
+    # AI Teacher Workspace & Institutional Management (Prompt 10)
+    "AiInstitution",
+    "AiCampus",
+    "AiDepartment",
+    "AiFaculty",
+    "AiSchool",
+    "AiSubject",
+    "AiLearningArea",
+    "AiProgramme",
+    "AiClass",
+    "AiCohort",
+    "AiClassEnrolment",
+    "AiTeacherAssignment",
+    "AiLearningSchedule",
+    "AiInstitutionUser",
+    "AiTeacherClass",
+    "AiAssignment",
+    "AiAssignmentSubmission",
+    "AiLearnerPerformance",
+    "AiInstitutionalAnalytics",
     # Misc
     "Conversation",
     "Message",

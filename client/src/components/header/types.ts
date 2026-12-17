@@ -10,7 +10,11 @@ export type NavSectionKey =
   | "insights"
   | "resources"
   | "contact"
-  | "portals";
+  | "portals"
+  | "ai-learning"
+  | "ai-teaching"
+  | "course-studio"
+  | "pathway-guidance";
 
 export type MegaMenuSection = NavSectionKey;
 
@@ -25,6 +29,7 @@ export interface NavSection {
   key: NavSectionKey;
   label: string;
   href?: string;
+  description?: string;
   links: NavLink[];
   promo?: {
     label: string;

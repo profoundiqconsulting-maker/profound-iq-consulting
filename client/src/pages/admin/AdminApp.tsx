@@ -16,6 +16,7 @@ const AdminStaff = lazy(() => import("./AdminStaff"));
 const AdminCommunications = lazy(() => import("./AdminCommunications"));
 const AdminSurveys = lazy(() => import("./AdminSurveys"));
 const AdminSecurity = lazy(() => import("./AdminSecurity"));
+const AdminAuthoring = lazy(() => import("./AdminAuthoring"));
 const AdminOrganization = lazy(() => import("./AdminOrganization"));
 const AdminResources = lazy(() => import("./AdminResources"));
 const AdminReports = lazy(() => import("./AdminReports"));
@@ -64,6 +65,7 @@ function AdminApp() {
         <Route path="/admin/communications" component={AdminCommunications} />
         <Route path="/admin/surveys" component={AdminSurveys} />
         <Route path="/admin/security" component={AdminSecurity} />
+        <Route path="/admin/authoring" component={AdminAuthoring} />
         <Route path="/admin/organization" component={AdminOrganization} />
         <Route path="/admin/resources" component={AdminResources} />
         <Route path="/admin/reports" component={AdminReports} />

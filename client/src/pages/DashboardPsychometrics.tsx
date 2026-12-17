@@ -1,3 +1,5 @@
+"use client";
+
 import DashboardLayout from "@/components/DashboardLayout";
 import { trpc } from "@/lib/trpc";
 import { useMemo } from "react";
@@ -24,6 +26,8 @@ import {
 import { DashboardHero, Section } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 
 type ReportSummary = {
   overallScore: number;
@@ -136,7 +140,7 @@ export default function DashboardPsychometrics() {
     return (
       <DashboardLayout role="user" title="Psychometric Reports">
         <div className="flex items-center justify-center py-20">
-          <RefreshCw className="animate-spin text-accent" />
+          <RefreshCw className="animate-spin text-[var(--brand)]" />
         </div>
       </DashboardLayout>
     );
@@ -167,7 +171,7 @@ export default function DashboardPsychometrics() {
       <DashboardHero
         showWelcome={false}
         eyebrow="Transformation"
-        title="Psychometric reports"
+        title="Psychometric Reports"
         description="Review your psychometric test results and report delivery status."
         stats={[
           { label: "Total attempts", value: stats.total },
@@ -193,18 +197,20 @@ export default function DashboardPsychometrics() {
               return (
                 <Card
                   key={profile.testSlug}
-                  className="overflow-hidden border border-border bg-card p-5"
+                  className="overflow-hidden border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-sm hover:shadow-lg hover:border-[var(--brand)]/30 transition-colors"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[11px] font-bold uppercase tracking-[.14em] text-muted-foreground">
+                      <p className="text-[9px] font-black uppercase tracking-[.14em] text-[var(--muted-foreground)]">
                         Repeat profile
                       </p>
-                      <h3 className="mt-1 text-base font-semibold text-foreground">
+                      <h3 className="mt-1 text-base font-semibold text-[var(--fg)]">
                         {profile.title}
                       </h3>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1.5 text-xs font-semibold text-foreground">
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[#f7f3e8] px-3 py-1.5 text-[9px] font-semibold text-[var(--fg)]"
+                    >
                       <MovementIcon size={14} aria-hidden="true" />
                       {profile.movement > 0 ? "+" : ""}
                       {profile.movement} points
@@ -240,7 +246,8 @@ export default function DashboardPsychometrics() {
                         />
                         <Tooltip
                           labelFormatter={(_label, payload) =>
-                            payload?.[0]?.payload.date ?? "Assessment attempt"
+                            payload?.[0]?.payload.date ??
+                            "Assessment attempt"
                           }
                           formatter={value => [`${value}/100`, "Profile score"]}
                         />
@@ -260,7 +267,7 @@ export default function DashboardPsychometrics() {
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
-                  <div className="flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
+                  <div className="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--muted-foreground)]">
                     <span>{profile.points.length} completed attempts</span>
                     <span>
                       {latest
@@ -273,49 +280,49 @@ export default function DashboardPsychometrics() {
             })}
           </div>
         ) : (
-          <Card className="mt-5 overflow-hidden border border-dashed border-border bg-card p-5 sm:p-6">
+          <Card
+            className="mt-5 overflow-hidden border border-[var(--border)] bg-[var(--bg-card)] p-6 sm:p-6"
+          >
             <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
               <div className="flex items-start gap-4">
-                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent">
+                <div className="h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--brand)]/10 text-[var(--brand)]">
                   <BrainCircuit size={21} aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[.14em] text-accent">
+                  <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[var(--brand)]">
                     Your baseline comes first
                   </p>
-                  <h3 className="mt-1 text-base font-semibold text-foreground">
+                  <h3 className="mt-1 text-base font-semibold text-[var(--fg)]">
                     Repeat a profile to see score movement
                   </h3>
-                  <p className="mt-1 max-w-xl text-sm leading-6 text-muted-foreground">
-                    Once you complete the same assessment more than once, this
-                    space will chart your recorded scores over time. No trend is
-                    inferred from a single result.
+                  <p className="mt-1 max-w-xl text-sm leading-6 text-[var(--muted-foreground)]">
+                    Once you complete the same assessment more than once, this space will chart your recorded scores over time. No trend is inferred from a single result.
                   </p>
                 </div>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 180 56"
+                  className="h-14 w-44 shrink-0 text-accent/70"
+                >
+                  <path
+                    d="M4 45H176M4 28H176M4 11H176"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeDasharray="3 5"
+                    strokeWidth="1"
+                  />
+                  <path
+                    d="M8 40C32 40 34 31 58 31S82 38 102 26 132 25 148 15 163 16 172 9"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeDasharray="5 6"
+                    strokeLinecap="round"
+                    strokeWidth="2"
+                  />
+                  <circle cx="8" cy="40" r="3" fill="currentColor" />
+                  <circle cx="172" cy="9" r="3" fill="currentColor" />
+                </svg>
               </div>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 180 56"
-                className="h-14 w-44 shrink-0 text-accent/70"
-              >
-                <path
-                  d="M4 45H176M4 28H176M4 11H176"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeDasharray="3 5"
-                  strokeWidth="1"
-                />
-                <path
-                  d="M8 40C32 40 34 31 58 31S82 38 102 26 132 25 148 15 163 16 172 9"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeDasharray="5 6"
-                  strokeLinecap="round"
-                  strokeWidth="2"
-                />
-                <circle cx="8" cy="40" r="3" fill="currentColor" />
-                <circle cx="172" cy="9" r="3" fill="currentColor" />
-              </svg>
             </div>
           </Card>
         )}
@@ -331,40 +338,28 @@ export default function DashboardPsychometrics() {
             return (
               <Card
                 key={attempt.id}
-                className="border border-border bg-card p-5"
+                className="border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-sm hover:shadow-lg hover:border-[var(--brand)]/30 transition-colors"
               >
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-semibold text-foreground">
-                        {report?.title ?? attempt.testSlug.replaceAll("-", " ")}
+                      <h3 className="text-base font-semibold text-[var(--fg)]">
+                        {report?.title ??
+                        attempt.testSlug.replaceAll("-", " ")}
                       </h3>
                       <span
                         className={`rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[.1em] ${
                           attempt.paymentStatus === "paid"
                             ? "bg-emerald-100 text-emerald-700"
-                            : "border border-border text-muted-foreground"
+                            : "border border-[var(--border)] text-[var(--muted-foreground)]"
                         }`}
                       >
                         {attempt.paymentStatus}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-foreground">
+                    <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                       {new Date(attempt.createdAt).toLocaleString()}
                     </p>
-                    {report && (
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <span className="text-2xl font-semibold tracking-tight text-foreground">
-                          {report.overallScore}
-                          <span className="ml-1 text-xs font-medium text-muted-foreground">
-                            /100
-                          </span>
-                        </span>
-                        <span className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-[11px] font-semibold text-foreground">
-                          {report.overallBand}
-                        </span>
-                      </div>
-                    )}
                   </div>
                   <div className="flex gap-2">
                     {attempt.paymentStatus === "paid" && (
@@ -424,9 +419,9 @@ export default function DashboardPsychometrics() {
             );
           })}
           {(history.data ?? []).length === 0 && (
-            <div className="py-12 text-center text-sm text-foreground">
+            <div className="py-12 text-center text-sm text-[var(--muted-foreground)]">
               No psychometric tests yet.{" "}
-              <a href="/psychometrics" className="text-accent underline">
+              <a href="/psychometrics" className="text-[var(--brand)] underline">
                 Start a psychometric assessment
               </a>
             </div>
@@ -436,4 +431,3 @@ export default function DashboardPsychometrics() {
     </DashboardLayout>
   );
 }
-

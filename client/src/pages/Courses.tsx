@@ -23,7 +23,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { CourseEnrollmentForm } from "@/components/CourseEnrollmentForm";
 import { CourseCoverImage } from "@/components/CourseCoverImage";
 import { CTABand } from "@/components/CTABand";
 import { cn } from "@/lib/utils";
@@ -421,8 +420,8 @@ export default function Courses() {
                 <span className="text-[#d5b45f]">a skilled one.</span>
               </h1>
               <p className="mt-6 max-w-2xl text-base leading-7 text-white/70 sm:text-lg sm:leading-8">
-                Practical learning for the moments that matter at work. Find a
-                course, practise the capability, and put it to use.
+                Practical learning for the moments that matter at work. Enrol
+                in a course, pay by stage, and put the capability to use.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button
@@ -717,6 +716,11 @@ export default function Courses() {
                           <span className="text-xs text-[var(--fg-muted)]">
                             {course.format}
                           </span>
+                          {course.stagedHint && (
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-[#16243d]/10 bg-[#ead9ae]/30 text-[#8b5e14]">
+                              Pay by stage
+                            </span>
+                          )}
                         </div>
                         <h3 className="mt-4 font-display text-[1.55rem] leading-tight tracking-[-0.02em] text-[#16243d]">
                           <a
@@ -785,7 +789,9 @@ export default function Courses() {
                                         variant="primary"
                                         size="default"
                                         disabled={initializeStagePayment.isPending}
-                                        onClick={() => handlePayCourseStage(course.slug)}
+                                        onClick={() => {
+                                          window.location.href = `/courses/${course.slug}/enroll`;
+                                        }}
                                         className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none"
                                       >
                                         {initializeStagePayment.isPending ? (
@@ -793,7 +799,7 @@ export default function Courses() {
                                         ) : null}
                                         Pay KES{" "}
                                         {nextStageForCourse(course.slug)!.amountKes.toLocaleString()}
-                                        to unlock
+                                        to continue
                                       </Button>
                                     ) : (
                                       <Button
@@ -817,10 +823,17 @@ export default function Courses() {
                               </>
                             ) : (
                               <>
-                                <CourseEnrollmentForm
-                                  courseSlug={course.slug}
+                                <Button
+                                  type="button"
+                                  variant="primary"
+                                  size="default"
+                                  onClick={() => {
+                                    window.location.href = `/courses/${course.slug}/enroll`;
+                                  }}
                                   className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none !tracking-normal"
-                                />
+                                >
+                                  Enrol now
+                                </Button>
                                 <Button
                                   type="button"
                                   variant="outline"
@@ -1034,10 +1047,17 @@ export default function Courses() {
                           ) : null}
                         </div>
                         {!isAuthenticated || !enrolledSlugs.has(course.slug) ? (
-                          <CourseEnrollmentForm
-                            courseSlug={course.slug}
+                          <Button
+                            type="button"
+                            variant="primary"
+                            size="default"
+                            onClick={() => {
+                              window.location.href = `/courses/${course.slug}/enroll`;
+                            }}
                             className="mt-0 shrink-0 !whitespace-nowrap !text-xs !leading-none !tracking-normal"
-                          />
+                          >
+                            Enrol now
+                          </Button>
                         ) : null}
                       </div>
                     ))}
@@ -1127,39 +1147,12 @@ export default function Courses() {
                                 {course.stagedHint}
                               </span>
                             )}
-                            {isAuthenticated && enrolledSlugs.has(course.slug) ? (
-                              <Button
-                                type="button"
-                                variant={
-                                  courseStatus.get(course.slug) === "completed"
-                                    ? "outline"
-                                    : "primary"
-                                }
-                                size="default"
-                                onClick={() =>
-                                  courseStatus.get(course.slug) === "completed"
-                                    ? (window.location.href = `/courses/${course.slug}?workspace=1`)
-                                    : (window.location.href = `/courses/${course.slug}`)
-                                }
-                                aria-label={
-                                  courseStatus.get(course.slug) === "completed"
-                                    ? `Review completed course ${course.title}`
-                                    : undefined
-                                }
-                                className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none border-[#16243d]/15 bg-[#ead9ae]/40 text-[#8b5e14] hover:bg-[#ead9ae]/60"
-                              >
-                                {courseStatus.get(course.slug) === "completed"
-                                  ? "Review course"
-                                  : courseStatus.get(course.slug) === "in-progress"
-                                    ? "Resume"
-                                    : "Start"}
-                              </Button>
-                            ) : (
-                              <CourseEnrollmentForm
-                                courseSlug={course.slug}
-                                className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none !tracking-normal"
-                              />
-                            )}
+                            {isAuthenticated && enrolledSlugs.has(course.slug)
+                              ? courseStatus.get(course.slug) === "completed"
+                                ? <Button type="button" variant="outline" size="default" onClick={() => { window.location.href = `/courses/${course.slug}?workspace=1`; }} aria-label={`Review completed course ${course.title}`} className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none border-[#16243d]/15 bg-[#ead9ae]/40 text-[#8b5e14] hover:bg-[#ead9ae]/60">Review course</Button>
+                                : <Button type="button" variant="primary" size="default" onClick={() => { const next = nextStageForCourse(course.slug); if (next) { window.location.href = `/courses/${course.slug}/enroll`; } else { window.location.href = `/courses/${course.slug}`; } }} className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none border-[#16243d]/15 bg-[#ead9ae]/40 text-[#8b5e14] hover:bg-[#ead9ae]/60">{courseStatus.get(course.slug) === "in-progress" ? "Resume" : "Start"}</Button>
+                              : <Button type="button" variant="primary" size="default" onClick={() => { window.location.href = `/courses/${course.slug}/enroll`; }} className="mt-0 h-10 w-full px-3 !whitespace-nowrap !text-xs !leading-none !tracking-normal">Enrol now</Button>
+                            }
                           </div>
                         </CardContent>
                       </Card>

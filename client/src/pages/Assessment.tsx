@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Award,
   BarChart3,
+  Building,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -14,6 +15,8 @@ import {
   Clipboard,
   Compass,
   Download,
+  Edit,
+  GraduationCap,
   Loader2,
   LockKeyhole,
   Mail,
@@ -26,6 +29,8 @@ import {
   Shield,
   ShieldCheck,
   Sparkles,
+  Target,
+  Users,
   X,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
@@ -44,6 +49,9 @@ import {
 } from "@shared/assessment";
 import { trpc } from "@/lib/trpc";
 import { SocialSharing, type SocialPlatform } from "@/components/SocialSharing";
+import PaystackInlineModal from "@/components/PaystackInlineModal";
+import type { PaystackInlineProduct } from "@/components/PaystackInlineModal";
+import { ASSESSMENT_PRICE_KES } from "@shared/assessment";
 
 import {
   RadarChart,
@@ -255,8 +263,16 @@ export default function Assessment() {
   const importInputRef = useRef<HTMLInputElement>(null);
   const firstQuestionRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [paymentProduct, setPaymentProduct] = useState<PaystackInlineProduct | null>(null);
+  const [paymentReference, setPaymentReference] = useState<string | null>(null);
+  const [paymentAttemptId, setPaymentAttemptId] = useState<number | null>(null);
+  const [paymentLoading, setPaymentLoading] = useState(false);
 
   const { user, isAuthenticated } = useAuth();
+
+  const initializePayment = trpc.assessment.initializeInlinePayment.useMutation();
+  const verifyPayment = trpc.assessment.verifyPayment.useMutation();
 
   const assessmentModules = useMemo(() => {
     const modules: { key: string; label: string; questions: typeof assessmentQuestions }[] = [];
@@ -468,11 +484,56 @@ export default function Assessment() {
     }
   };
 
-  const completeAssessment = () => {
+  const completeAssessment = async () => {
     if (!assessmentComplete) return;
-    setReport(buildReport(Object.values(answers)));
-    setStage("report");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    setPaymentLoading(true);
+    try {
+      const result = await initializePayment.mutateAsync({
+        name: name.trim(),
+        email: email.trim(),
+        answers: Object.values(answers).map(a => ({
+          questionId: a.questionId,
+          value: a.value,
+        })),
+        consent: true,
+      });
+      setPaymentAttemptId(result.attemptId);
+      setPaymentReference(result.reference);
+      setPaymentProduct({
+        accessCode: result.accessCode,
+        reference: result.reference,
+        amountKes: ASSESSMENT_PRICE_KES,
+        productName: "Profound IQ Self Assessment",
+        productType: "assessment",
+      });
+      setPaymentOpen(true);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to start payment. Please try again."
+      );
+    } finally {
+      setPaymentLoading(false);
+    }
+  };
+
+  const handlePaymentSuccess = async (reference: string) => {
+    setPaymentLoading(true);
+    try {
+      const result = await verifyPayment.mutateAsync({ reference });
+      setReportReference(result.reference);
+      window.localStorage.setItem("piq-assessment-paid-reference", result.reference);
+      setReport(result.report as AssessmentReport);
+      setStage("report");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Payment verification failed. Please try again."
+      );
+      setPaymentOpen(false);
+    } finally {
+      setPaymentLoading(false);
+    }
   };
 
   const openPreviousReport = async () => {
@@ -543,25 +604,25 @@ export default function Assessment() {
 
       {/* Intro Stage */}
       {stage === "intro" && (
-        <main className="container py-12 sm:py-16 lg:py-24">
-          <div className="mx-auto max-w-5xl">
-              {pendingImport && (
-              <section className="mb-6 bg-[var(--brand)]/10 p-5 text-[var(--foreground)] rounded-xl border border-[var(--brand)]/30" role="dialog" aria-label="Review imported progress">
-                <p className="eyebrow text-[var(--brand)]">Review imported progress</p>
-                <p className="mt-2 text-sm leading-6">
+        <main className="container py-12 sm:py-20 lg:py-28">
+          <div className="mx-auto max-w-6xl">
+            {pendingImport && (
+              <section className="mb-8 bg-[var(--brand)]/10 p-5 text-[var(--foreground)] rounded-xl border border-[var(--brand)]/30" role="dialog" aria-label="Review imported progress">
+                <p className="eyebrow text-[var(--brand)] mb-2">Review imported progress</p>
+                <p className="text-sm leading-6">
                   This file contains <strong>{pendingImport.responseCount} responses</strong> and was last saved on
                   <strong>{new Date(pendingImport.draft.savedAt).toLocaleString()}</strong>.
                 </p>
-                <p className="mt-2 text-xs text-[var(--muted-foreground)]">Confirming will replace the assessment progress currently saved on this device.</p>
-                <div className="mt-4 flex flex-wrap gap-3">
+                <p className="mt-3 text-xs text-[var(--muted-foreground)]">Confirming will replace the assessment progress currently saved on this device.</p>
+                <div className="mt-5 flex flex-wrap gap-3">
                   <Button type="button" onClick={applyPendingImport} variant="brand">Use this progress</Button>
                   <Button type="button" variant="outline" onClick={() => setPendingImport(null)}>Cancel</Button>
                 </div>
               </section>
-              )}
+            )}
 
             {/* Trust Bar */}
-            <div className="mb-10 flex flex-wrap items-center gap-4 p-4 bg-[var(--brand)]/5 rounded-xl border border-[var(--brand)]/20">
+            <div className="mb-10 flex flex-wrap items-center gap-4 p-4 bg-[var(--muted)]/20 rounded-xl border border-[var(--border)]">
               <div className="flex items-center gap-2 text-xs font-medium text-[var(--brand)]">
                 <Shield size={14} />
                 <span>Secure assessment</span>
@@ -576,84 +637,157 @@ export default function Assessment() {
               </div>
               <div className="flex items-center gap-2 text-xs font-medium text-[var(--brand)]">
                 <RotateCcw size={14} />
-                <span>Satisfaction guarantee - contact us</span>
+                <span>Satisfaction guarantee</span>
               </div>
             </div>
 
-            {/* Main Content */}
-            <div className="grid gap-8 lg:grid-cols-[1fr_350px]">
-              <div>
-                <p className="eyebrow text-[var(--brand)]">Evidence-based self-reflection</p>
-                <h1 className="text-display text-4xl font-semibold leading-[1.05] tracking-tight mt-3 sm:text-5xl text-[var(--foreground)]">
-                  See the patterns behind your <em className="font-normal text-[var(--brand)]">potential.</em>
-                </h1>
-                <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--muted-foreground)]">
-                  This 100-question Self Assessment helps you reflect on the capabilities that shape how you learn, lead, communicate, and move from insight to action.
-                </p>
+            {/* Hero Section */}
+            <div className="mb-14 text-center">
+              <p className="eyebrow text-[var(--brand)] mb-3">Profound IQ Self Assessment</p>
+              <h1 className="text-display text-5xl font-semibold leading-[1.02] tracking-tight mb-5 sm:text-6xl text-[var(--foreground)]">
+                See the patterns behind your{" "}
+                <em className="font-normal text-[var(--brand)]">potential.</em>
+              </h1>
+              <p className="mt-0 max-w-2xl mx-auto text-lg leading-relaxed text-[var(--muted-foreground)]">
+                100 questions. 10 capability dimensions. 25 minutes. Free. Reflect on how you
+                learn, lead, communicate, and move from insight to action.
+              </p>
+            </div>
 
+            {/* Main Content Grid */}
+            <div className="grid gap-10 lg:grid-cols-[1fr_400px]">
+              <div className="space-y-10">
                 {/* Key Benefits */}
-                <div className="mt-7 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                  {[
-                    { icon: CheckCircle2, text: "Clarity on 10 capability dimensions" },
-                    { icon: CheckCircle2, text: "Personalized 15+ page development report" },
-                    { icon: CheckCircle2, text: "Instant certificate on completion" },
-                    { icon: CheckCircle2, text: "6-month access to your results & resources" },
-                    { icon: CheckCircle2, text: "Auto-save & resume anytime" },
-                    { icon: CheckCircle2, text: "Secure, private, no subscriptions" },
-                  ].map((item, i) => (
-                    <div key={i} className="flex items-center gap-3">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--brand)]/15">
-                        <item.icon className="h-4 w-4 text-[var(--brand)]" />
+                <section className="space-y-6">
+                  <p className="eyebrow text-[var(--brand)] font-bold uppercase tracking-wider text-xs mb-2">
+                    What you get
+                  </p>
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {[
+                      { icon: Compass, text: "Clarity on 10 capability dimensions" },
+                      { icon: Clipboard, text: "Personalized development report" },
+                      { icon: Award, text: "Instant certificate on completion" },
+                      { icon: Save, text: "Personalized Advisory on Courses & Psychometrics" },
+                      { icon: RotateCcw, text: "Auto-save & resume anytime" },
+                      { icon: ShieldCheck, text: "Secure, private, no subscriptions" },
+                    ].map((item, i) => (
+                      <div
+                        key={i}
+                        className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--muted)]/20 p-5 transition-all hover:border-[var(--brand)]/50 hover:bg-[var(--muted)]/40 hover:-translate-y-1 group"
+                      >
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand)]/10 text-[var(--brand)] group-hover:bg-[var(--brand)] group-hover:text-[var(--brand-fg)] transition-colors">
+                          <item.icon className="h-5 w-5" />
+                        </div>
+                        <span className="text-sm font-medium text-[var(--foreground)] leading-snug">
+                          {item.text}
+                        </span>
                       </div>
-                      <span className="text-sm font-medium text-[var(--foreground)]">{item.text}</span>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                </section>
 
                 {/* Social Proof */}
-                <div className="mt-6 p-4 rounded-xl bg-[var(--navy-deep)]/5 border border-[var(--brand)]/10">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--brand)] mb-3">Trusted by professionals across Kenya & beyond</p>
-                  <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--muted-foreground)]">
-                    <div className="flex -space-x-2">
-                      {[1, 2, 3, 4, 5].map(i => (
-                        <div key={i} className="h-8 w-8 rounded-full border-2 border-[var(--navy-deep)] bg-gradient-to-br from-[var(--navy-deep)] to-[var(--ivory)]" />
-                      ))}
-                    </div>
-                    <span>500+ organizations & 10,000+ assessments completed</span>
+                <section className="space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--brand)] mb-3">
+                    <Users className="size-4" />
+                    <span>Trusted by professionals</span>
                   </div>
-                </div>
+                  <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)]/20 p-5">
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--muted-foreground)]">
+                      <div className="flex -space-x-3">
+                        {[1, 2, 3, 4, 5].map(i => (
+                          <div
+                            key={i}
+                            className="h-9 w-9 rounded-full border-2 border-[var(--border)] bg-[var(--background)] shadow-sm"
+                          />
+                        ))}
+                      </div>
+                      <span>500+ organizations &amp; 10,000+ assessments completed</span>
+                    </div>
+                  </div>
+                </section>
 
                 {/* Stats */}
-                <div className="mt-8 grid grid-cols-2 gap-6 border-t border-[var(--border)] pt-6 sm:grid-cols-4">
-                  <div className="text-center">
-                    <p className="text-display text-3xl font-bold text-[var(--brand)]">40</p>
-                    <p className="mt-1 text-xs text-[var(--muted-foreground)]">Reflective prompts</p>
+                <section className="space-y-6 border-t border-[var(--border)] pt-8">
+                  <div className="grid grid-cols-2 gap-6">
+                    <div className="text-center rounded-xl border border-[var(--border)] bg-[var(--muted)]/20 p-5 transition-all hover:border-[var(--brand)]/40 hover:bg-[var(--muted)]/30 group">
+                      <div className="flex items-center justify-center gap-1 mb-1">
+                        <Edit size={14} className="text-[var(--brand)]" />
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] group-hover:text-[var(--brand)] transition-colors">Prompts</span>
+                      </div>
+                      <p className="text-display text-4xl font-bold text-[var(--brand)]">40</p>
+                      <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">Reflective prompts</p>
+                    </div>
+                    <div className="text-center rounded-xl border border-[var(--border)] bg-[var(--muted)]/20 p-5 transition-all hover:border-[var(--brand)]/40 hover:bg-[var(--muted)]/30 group">
+                      <div className="flex items-center justify-center gap-1 mb-1">
+                        <Target size={14} className="text-[var(--brand)]" />
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] group-hover:text-[var(--brand)] transition-colors">Dimensions</span>
+                      </div>
+                      <p className="text-display text-4xl font-bold text-[var(--brand)]">10</p>
+                      <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">Capability dimensions</p>
+                    </div>
                   </div>
-                  <div className="text-center">
-                    <p className="text-display text-3xl font-bold text-[var(--brand)]">10</p>
-                    <p className="mt-1 text-xs text-[var(--muted-foreground)]">Capability dimensions</p>
+                </section>
+
+                {/* Best Fit For */}
+                <section className="space-y-6">
+                  <p className="eyebrow text-[var(--brand)] font-bold uppercase tracking-wider text-xs mb-2 flex items-center gap-1.5">
+                    <Target className="size-4" /> Best fit for
+                  </p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {[
+                      {
+                        icon: Users,
+                        title: "Professionals",
+                        text: "Clarify strengths & career moves.",
+                      },
+                      {
+                        icon: Building,
+                        title: "Managers & teams",
+                        text: "Understand team dynamics.",
+                      },
+                      {
+                        icon: GraduationCap,
+                        title: "Students & graduates",
+                        text: "Choose study paths with confidence.",
+                      },
+                      {
+                        icon: Mail,
+                        title: "Coaches & consultants",
+                        text: "Ground client conversations.",
+                      },
+                    ].map((item, i) => (
+                      <div
+                        key={i}
+                        className="flex items-start gap-3 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 transition-all hover:border-[var(--brand)]/50 hover:bg-[var(--muted)]/40"
+                      >
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--brand)]/10 text-[var(--brand)]">
+                          <item.icon className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold text-[var(--foreground)] leading-snug">
+                            {item.title}
+                          </p>
+                          <p className="mt-0.5 text-xs text-[var(--muted-foreground)] leading-snug">
+                            {item.text}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <div className="text-center">
-                    <p className="text-display text-3xl font-bold text-[var(--brand)]">25 min</p>
-                    <p className="mt-1 text-xs text-[var(--muted-foreground)]">Average completion</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-display text-3xl font-bold text-[var(--brand)]">Free</p>
-                    <p className="mt-1 text-xs text-[var(--muted-foreground)]">No payment required</p>
-                  </div>
-                </div>
+                </section>
               </div>
 
               <aside className="bg-[var(--navy-deep)] p-7 text-[var(--background)] rounded-xl relative overflow-hidden">
-                <div className="relative z-10 mb-6 rounded-xl border border-[var(--brand)]/25 bg-[var(--background)]/5 p-4">
+                <div className="relative z-10 mb-6 rounded-xl border border-[var(--brand)]/40 bg-[var(--background)]/10 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="text-[10px] font-black uppercase tracking-[.14em] text-[var(--brand)]">Sample report</p>
-                      <p className="mt-1 text-3xl font-bold leading-none">78<span className="text-base font-medium text-[var(--muted-foreground)]">/100</span></p>
+                      <p className="mt-1 text-3xl font-bold leading-none">78<span className="text-base font-medium text-[var(--muted-on-dark)]">/100</span></p>
                       <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--brand)]">Proficient</p>
                     </div>
-                    <ProgressRing value={78} size={60} strokeWidth={5} className="text-[var(--brand)]">
-                      <span className="text-[9px] font-bold text-[var(--background)]">78%</span>
+                    <ProgressRing value={78} size={60} strokeWidth={5} labelClass="text-white" className="text-[var(--brand)]">
+                      78%
                     </ProgressRing>
                   </div>
                   <div className="mt-4 space-y-2">
@@ -663,11 +797,11 @@ export default function Assessment() {
                       { label: "Resilience", score: 61 },
                     ].map(dim => (
                       <div key={dim.label}>
-                        <div className="flex items-center justify-between text-[10px] text-[var(--muted-foreground)]">
+                        <div className="flex items-center justify-between text-[10px] text-[var(--muted-on-dark)]">
                           <span>{dim.label}</span>
                           <span className="font-bold text-[var(--background)]">{dim.score}</span>
                         </div>
-                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--muted-on-dark)]/20">
                           <div className="h-full rounded-full bg-[var(--brand)]" style={{ width: `${dim.score}%`, backgroundColor: progressColor(dim.score) }} />
                         </div>
                       </div>
@@ -676,7 +810,7 @@ export default function Assessment() {
                 </div>
                 <Sparkles className="text-[var(--brand)] relative z-10" size={20} />
                 <p className="eyebrow mt-7 text-[var(--brand)] relative z-10">What you'll discover</p>
-                <ul className="mt-4 space-y-3 text-sm leading-6 text-[var(--muted-foreground)] relative z-10">
+                <ul className="mt-4 space-y-3 text-sm leading-6 text-[var(--muted-on-dark)] relative z-10">
                   {[
                     "Your natural strengths across 10 capability dimensions",
                     "Growth areas with specific development suggestions",
@@ -685,7 +819,7 @@ export default function Assessment() {
                     "Stress response & resilience indicators",
                   ].map((item, i) => (
                     <li key={i} className="flex items-center gap-3">
-                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--brand)]/15">
+                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--brand)]/25 border border-[var(--brand)]/40">
                         <Check className="h-3 w-3 text-[var(--brand)]" />
                       </div>
                       <span>{item}</span>
@@ -695,94 +829,63 @@ export default function Assessment() {
               </aside>
             </div>
 
-            {/* Resume Previous Session */}
-            {localDraft && !skipResumePrompt && (
-              <section className="mt-10 p-5 bg-[var(--muted)]/30 rounded-xl border border-[var(--brand)]/30">
-                <p className="eyebrow text-[var(--brand)]">Previous session found</p>
-                <p className="mt-2 text-sm leading-6">
-                  Saved {new Date(localDraft.savedAt).toLocaleString()} with {localDraftAnsweredCount} responses in
-                  <strong>{assessmentModules[localDraft.currentModule]?.label ?? "your last module"}</strong>
-                  - {localDraftCompletion}% complete.
-                </p>
-                <div className="mt-4" aria-label={`${localDraftCompletion}% of assessment completed`}>
-                  <div className="mb-2 flex items-center justify-between text-[10px] font-black uppercase tracking-[.12em] text-[var(--muted-foreground)]">
-                    <span>Saved progress</span>
-                    <span>{localDraftCompletion}%</span>
-                  </div>
-                  <div className="h-2 bg-[var(--border)] rounded-full" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={localDraftCompletion} aria-label={`${localDraftCompletedModules} of ${totalPages} modules completed`}>
-                    <div className="h-full rounded-full" style={{ width: `${localDraftCompletion}%`, backgroundColor: progressColor(localDraftCompletion) }} />
-                  </div>
-                  <p className="mt-2 text-[10px] text-[var(--muted-foreground)]">
-                    {localDraftCompletedModules} of {totalPages} modules completed
-                  </p>
-                </div>
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <Button type="button" onClick={resumeLocalDraft} variant="brand">Resume previous session</Button>
-                  <SocialSharing
-                    url={shareUrl}
-                    title={shareTitle}
-                    text={shareMessage}
-                    onShare={handleShare}
-                    className="bg-transparent border-transparent shadow-none"
-                  />
-                </div>
-              </section>
-            )}
-
-            {/* Overall Progress Bar */}
-            <div className="mt-10 bg-[var(--muted)]/30 p-5 rounded-xl" aria-label="Self Assessment progress">
-              <div className="flex items-center justify-between gap-3 text-[10px] font-black uppercase tracking-[.12em] text-[var(--muted-foreground)]">
-                <span>Evaluation progress</span>
-                <span>{progress}%</span>
-              </div>
-              <div className="mt-3 h-2 bg-[var(--border)] rounded-full" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={`${answeredCount} of ${assessmentQuestions.length} questions answered`}>
-                <div className="h-full rounded-full transition-all" style={{ width: `${progress}%`, backgroundColor: progressColor(progress) }} />
-              </div>
-              <p className="mt-2 text-xs text-[var(--muted-foreground)]">You can save your progress and return whenever you need a pause.</p>
-            </div>
-
             {/* Start Form */}
-            <form onSubmit={beginAssessment} className="mt-8 border-t border-[var(--border)] pt-8">
-              <div className="grid gap-8 sm:grid-cols-2">
-                <label className="text-xs font-black uppercase tracking-[.14em]">
-                  Your name
+            <form onSubmit={beginAssessment} className="mt-12 border-t border-[var(--border)] pt-8">
+              <div className="max-w-xl mx-auto space-y-6">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <label className="flex items-center gap-1 text-xs font-black uppercase tracking-[.14em] text-[var(--foreground)]">
+                      Your name
+                      <span className="text-[var(--brand)] text-[10px]">required</span>
+                    </label>
+                    <input
+                      id="assessment-name"
+                      name="name"
+                      required
+                      value={name}
+                      onChange={event => setName(event.target.value)}
+                      autoComplete="name"
+                      placeholder="Your full name"
+                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-3 text-lg outline-none placeholder:text-[var(--muted-foreground)] focus:border-[var(--brand)] focus:ring-1 focus:ring-[var(--brand)] transition-colors"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="flex items-center gap-1 text-xs font-black uppercase tracking-[.14em] text-[var(--foreground)]">
+                      Email for your report
+                      <span className="text-[var(--brand)] text-[10px]">required</span>
+                    </label>
+                    <input
+                      id="assessment-email"
+                      name="email"
+                      required
+                      type="email"
+                      value={email}
+                      onChange={event => setEmail(event.target.value)}
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-3 text-lg outline-none placeholder:text-[var(--muted-foreground)] focus:border-[var(--brand)] focus:ring-1 focus:ring-[var(--brand)] transition-colors"
+                    />
+                  </div>
+                </div>
+                <label className="flex items-start gap-3 text-sm leading-6 text-[var(--muted-foreground)]">
                   <input
-                    id="assessment-name"
-                    name="name"
                     required
-                    value={name}
-                    onChange={event => setName(event.target.value)}
-                    autoComplete="name"
-                    placeholder="Name"
-                    className="mt-3 w-full border-b border-[var(--border)] bg-transparent px-0 py-3 text-lg outline-none placeholder:text-[var(--muted-foreground)] focus:border-[var(--brand)]"
+                    type="checkbox"
+                    checked={consent}
+                    onChange={event => setConsent(event.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 rounded border-[var(--border)] bg-[var(--background)] text-[var(--brand)] focus:ring-[var(--brand)] accent-[var(--brand)]"
                   />
+                  <span>
+                    I consent to Profound IQ Consulting using my name and email
+                    to deliver and follow up on this assessment report. This is
+                    an educational self-reflection tool, not a clinical, medical,
+                    psychological, or employment diagnosis.
+                  </span>
                 </label>
-                <label className="text-xs font-black uppercase tracking-[.14em]">
-                  Email for your report
-                  <input
-                    id="assessment-email"
-                    name="email"
-                    required
-                    type="email"
-                    value={email}
-                    onChange={event => setEmail(event.target.value)}
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    className="mt-3 w-full border-b border-[var(--border)] bg-transparent px-0 py-3 text-lg outline-none placeholder:text-[var(--muted-foreground)] focus:border-[var(--brand)]"
-                  />
-                </label>
+                <Button type="submit" size="lg" variant="brand" className="mt-4 w-full sm:w-auto gap-3">
+                  Begin assessment <ArrowRight size={16} />
+                </Button>
               </div>
-              <label className="mt-8 flex max-w-3xl items-start gap-3 text-sm leading-6 text-[var(--muted-foreground)]">
-                <input required type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[var(--brand)]" />
-                I consent to Profound IQ Consulting using my name and email to deliver and follow up on this assessment report. This is an educational self-reflection tool, not a clinical, medical, psychological, or employment diagnosis.
-              </label>
-              <Button type="submit" size="lg" variant="brand" className="mt-9 gap-3">
-                Begin assessment <ArrowRight size={16} />
-              </Button>
-              <p className="mt-4 max-w-3xl text-xs leading-5 text-[var(--muted-foreground)]">
-                <span className="font-bold uppercase tracking-wider text-[var(--brand)]">Satisfaction guarantee.</span>{" "}
-                If the assessment doesn't meet your expectations, reach out - we'll review your case and discuss options.
-              </p>
             </form>
           </div>
         </main>
@@ -1464,6 +1567,20 @@ export default function Assessment() {
           </div>
         </SheetContent>
       </Sheet>
+    {paymentOpen && paymentProduct && (
+      <PaystackInlineModal
+        open={paymentOpen}
+        product={paymentProduct}
+        customerEmail={email.trim()}
+        onClose={() => setPaymentOpen(false)}
+        onSuccess={handlePaymentSuccess}
+        onError={msg => {
+          setError(msg);
+          setPaymentOpen(false);
+          setPaymentLoading(false);
+        }}
+      />
+    )}
     </div>
   );
 }

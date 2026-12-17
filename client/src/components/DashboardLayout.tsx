@@ -1,5 +1,6 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { ExecutiveHeader } from "@/components/ExecutiveHeader";
+import { BrandLogo } from "@/components/BrandLogo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -252,7 +253,7 @@ function DashboardLayoutContent({
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg-sunken)] hover:text-[var(--fg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
                   aria-label="Go to home page"
                 >
-                  <Home className="h-4 w-4" />
+                  <BrandLogo compact className="h-10 w-10" />
                 </Link>
               )}
               {!isCollapsed && (

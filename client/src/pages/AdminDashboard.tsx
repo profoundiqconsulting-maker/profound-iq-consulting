@@ -122,6 +122,7 @@ const AdminAssessmentPanel = lazy(
 const AdminCareerPathPanel = lazy(
   () => import("@/components/AdminCareerPathPanel")
 );
+const AuthoringPanel = lazy(() => import("@/pages/admin/Authoring/AuthoringPanel"));
 
 function statusLabel(status: string) {
   return status === "paid" ? "Paid" : "Pending";
@@ -151,6 +152,7 @@ function isValidAdminTab(tab: string): boolean {
     "courses",
     "assessment",
     "careerPath",
+    "authoring",
   ].includes(tab);
 }
 
@@ -213,6 +215,7 @@ const adminTabTitles: Record<string, string> = {
   courses: "Courses",
   assessment: "Assessment",
   careerPath: "CareerPath",
+  authoring: "Authoring",
 };
 
 const adminTabDescriptions: Record<string, string> = {
@@ -248,6 +251,8 @@ const adminTabDescriptions: Record<string, string> = {
     "Review self-assessment activity and report availability.",
   careerPath:
     "Review career-path content and learner progress.",
+  authoring:
+    "Build and manage DB-driven course content: modules, lessons, sections, exercises, quizzes, and simulations.",
 };
 
 export default function AdminDashboard({
@@ -1571,6 +1576,14 @@ export default function AdminDashboard({
                   View public resources <ArrowUpRight size={13} />
                 </Link>
               </div>
+            </div>
+          )}
+
+          {activeTab === "authoring" && (
+            <div id="authoring" className="scroll-mt-8">
+              <Suspense fallback={<PanelLoader />}>
+                <AuthoringPanel />
+              </Suspense>
             </div>
           )}
 

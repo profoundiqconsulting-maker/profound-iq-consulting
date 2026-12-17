@@ -159,9 +159,9 @@ async function startServer() {
       "default-src 'self'",
       `script-src ${scriptSrc}`,
       ...(isDev ? [] : ["require-trusted-types-for 'script'"]),
-      "style-src 'self' 'unsafe-inline' https://paystack.com",
+      "style-src 'self' 'unsafe-inline' https://paystack.com https://fonts.googleapis.com",
       "img-src 'self' data:",
-      "font-src 'self' data:",
+      "font-src 'self' data: https://fonts.gstatic.com",
       `connect-src ${connectSrc}`,
       "worker-src 'self' blob:",
       "manifest-src 'self'",
@@ -260,7 +260,7 @@ async function startServer() {
   // Mounting at /api/v1 naturally excludes /api/trpc, /api/checkout, /api/_debug.
   const { createProxyMiddleware } = await import("http-proxy-middleware");
   const fastApiProxy = createProxyMiddleware({
-    target: "http://127.0.0.1:8002",
+    target: process.env.FASTAPI_URL || "http://127.0.0.1:8000",
     changeOrigin: true,
     pathRewrite: { "^/": "/api/v1/" },
     on: {

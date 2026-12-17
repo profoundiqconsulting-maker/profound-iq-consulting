@@ -1,13 +1,18 @@
+"use client";
+
 import DashboardLayout from "@/components/DashboardLayout";
 import { trpc } from "@/lib/trpc";
 import { useMemo } from "react";
-import { Award, Download, RefreshCw, Share2, Users } from "lucide-react";
+import { Award, Download, RefreshCw, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { DashboardHero, Section, StatCard } from "@/components/dashboard";
-import { CareerPathScoreTrends } from "@/components/CareerPathReportInsights";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+
+import { CareerPathScoreTrends } from "@/components/CareerPathReportInsights";
 import type { CareerPathReport } from "@shared/careerPath";
 
 export default function DashboardCareerPath() {
@@ -33,7 +38,7 @@ export default function DashboardCareerPath() {
     return (
       <DashboardLayout role="user" title="CareerPath Reports">
         <div className="flex items-center justify-center py-20">
-          <RefreshCw className="animate-spin text-accent" />
+          <RefreshCw className="animate-spin text-[var(--brand)]" />
         </div>
       </DashboardLayout>
     );
@@ -64,7 +69,7 @@ export default function DashboardCareerPath() {
       <DashboardHero
         showWelcome={false}
         eyebrow="Transformation"
-        title="CareerPath reports"
+        title="CareerPath Reports"
         description="Review your career pathway analyses and recommendations."
         stats={[
           { label: "Total reports", value: stats.total },
@@ -85,29 +90,29 @@ export default function DashboardCareerPath() {
             return (
               <Card
                 key={attempt.id}
-                className="border border-border bg-card p-5"
+                className="border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-sm hover:shadow-lg hover:border-[var(--brand)]/30 transition-colors"
               >
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-semibold text-foreground">
+                      <h3 className="text-base font-semibold text-[var(--fg)]">
                         {primary?.label ?? `CareerPath report #${attempt.id}`}
                       </h3>
                       <span
                         className={`rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[.1em] ${
                           attempt.paymentStatus === "paid"
                             ? "bg-emerald-100 text-emerald-700"
-                            : "border border-border text-muted-foreground"
+                            : "border border-[var(--border)] text-[var(--muted-foreground)]"
                         }`}
                       >
                         {attempt.paymentStatus}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-foreground">
+                    <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                       {new Date(attempt.createdAt).toLocaleString()}
                     </p>
                     {primary && (
-                      <p className="mt-2 text-sm font-semibold text-foreground">
+                      <p className="mt-2 text-sm font-semibold text-[var(--fg)]">
                         Primary pathway: {primary.label} ({primary.band})
                       </p>
                     )}
@@ -153,9 +158,9 @@ export default function DashboardCareerPath() {
             );
           })}
           {(history.data ?? []).length === 0 && (
-            <div className="py-12 text-center text-sm text-foreground">
+            <div className="py-12 text-center text-sm text-[var(--muted-foreground)]">
               No CareerPath reports yet.{" "}
-              <a href="/careerpath" className="text-accent underline">
+              <a href="/careerpath" className="text-[var(--brand)] underline">
                 Start your CareerPath analysis
               </a>
             </div>
@@ -165,4 +170,3 @@ export default function DashboardCareerPath() {
     </DashboardLayout>
   );
 }
-

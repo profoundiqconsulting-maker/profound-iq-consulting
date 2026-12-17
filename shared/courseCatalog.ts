@@ -36,6 +36,14 @@ import {
   DIGITAL_MARKETING_SLUG,
   enhanceDigitalMarketingModules,
 } from "./digitalMarketingCourse";
+import {
+  DIGITAL_LEARNING_SLUG,
+  enhanceDigitalLearningModules,
+} from "./digitalLearningCourse";
+import {
+  CAREER_RESILIENCE_SLUG,
+  enhanceCareerResilienceModules,
+} from "./careerResilienceCourse";
 import { getPreUniCourse } from "./preUniversityMentorshipCourse";
 
 export type LessonIllustration = {
@@ -1669,6 +1677,30 @@ const extendedModuleThemes: Record<string, readonly string[]> = {
     "ethical data practice",
     "data analytics capstone",
   ],
+  "professional-certificate-digital-learning-instructional-design": [
+    "online communication fundamentals",
+    "online learners and community",
+    "synchronous and asynchronous teaching",
+    "content creation technologies",
+    "content repurposing and adaptation",
+    "video and image production",
+    "online assessment design",
+    "authoring and interactive tools",
+    "scenario-based learning design",
+    "professional practice and growth",
+  ],
+  "professional-certificate-developing-career-resilience": [
+    "understanding career resilience",
+    "personal resilience foundations",
+    "assessing your resilience",
+    "external challenges and employer change",
+    "self-belief, goals and narrative",
+    "reframing and cognitive flexibility",
+    "internal support and wellbeing",
+    "external support and networks",
+    "skills, adaptability and control",
+    "career resilience plan",
+  ],
 };
 
 const courseSeeds = [
@@ -1791,6 +1823,29 @@ const courseSeeds = [
     priceKes: 3999,
     stageAmountsKes: [1333, 1333, 1333],
     pathway: "senior",
+  },
+  {
+    slug: "professional-certificate-digital-learning-instructional-design",
+    index: "34",
+    title: "Professional Certificate in Digital Learning & Instructional Design",
+    strapline:
+      "Design, deliver, and assess online learning with confidence.",
+    description:
+      "A practical certificate course covering online teaching design, digital content creation, facilitation, assessment, accessibility, and professional growth for educators and trainers.",
+    audience:
+      "Teachers, trainers, instructors, instructional designers, and education professionals moving into online or blended delivery.",
+    outcomes: [
+      "Design online learning experiences aligned to clear outcomes.",
+      "Create accessible, engaging digital content.",
+      "Facilitate online discussions and build learning communities.",
+      "Design fair and meaningful online assessment.",
+    ],
+    pathway: "professional",
+    priceKes: 4999,
+    stageAmountsKes: [1666, 1667, 1666],
+    coverImage: "",
+    skillLevel: "Advanced",
+    duration: "8 weeks",
   },
 ] as const;
 
@@ -2525,6 +2580,25 @@ const additionalCourseSeeds = [
       "Communicate limitations, insights, and decisions responsibly.",
     ],
   },
+  {
+    slug: "professional-certificate-developing-career-resilience",
+    index: "52",
+    title: "Professional Certificate in Developing Career Resilience",
+    strapline:
+      "Build the capabilities to sustain and progress your career through change, pressure, and transition.",
+    description:
+      "A practical professional certificate connecting career resilience concepts, self-assessment, external challenge response, self-belief, support networks, adaptability, and a personal resilience plan. Grounded in OpenLearn's Developing Career Resilience and reframed for Kenyan, African, and international professional contexts.",
+    audience:
+      "Professionals, graduates, career changers, returning professionals, and anyone navigating workplace change or uncertainty.",
+    outcomes: [
+      "Assess your own career resilience and identify strengths and gaps.",
+      "Respond constructively to external career challenges and employer change.",
+      "Build self-belief, set goals with the GROW model, and develop a career narrative.",
+      "Access internal and external support, including financial resilience and professional networks.",
+      "Create and review a personal career resilience plan.",
+    ],
+    pathway: "professional",
+  },
 ].map(course => ({
   ...course,
   duration: "10 modules · 70 lessons · 10 applied quizzes · 400 guided minutes",
@@ -2635,6 +2709,10 @@ export const courseCatalog: CourseDefinition[] = [
             : course.slug ===
               "professional-certificate-international-curriculum-pedagogy"
             ? buildIcpcModules(course)
+            : course.slug === DIGITAL_LEARNING_SLUG
+            ? enhanceDigitalLearningModules(buildModules(course))
+            : course.slug === CAREER_RESILIENCE_SLUG
+            ? enhanceCareerResilienceModules(buildModules(course))
             : buildModules(course);
   return {
     ...course,

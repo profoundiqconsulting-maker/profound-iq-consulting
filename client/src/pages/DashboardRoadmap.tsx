@@ -1,16 +1,21 @@
+"use client";
+
 import DashboardLayout from "@/components/DashboardLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
 import { toast } from "sonner";
 import { BookOpen, CheckCircle2, Trash2, TrendingUp } from "lucide-react";
-import { DashboardHero, Section, StatCard } from "@/components/dashboard";
+import {
+  DashboardHero,
+  Section,
+  StatCard,
+} from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { ProgressMotionBar } from "@/components/ProgressMotion";
-import { CourseEnrollmentForm } from "@/components/CourseEnrollmentForm";
-import { useState } from "react";
 
 type RoadmapItem = {
   courseSlug: string;
@@ -68,8 +73,6 @@ export default function DashboardRoadmap() {
   const items = (query.data?.items ?? []) as RoadmapItem[];
   const discountActive = Boolean(query.data?.discountActive);
   const enrolledCount = items.filter(item => item.enrolled).length;
-  const [enrollOpen, setEnrollOpen] = useState(false);
-  const [enrollCourseSlug, setEnrollCourseSlug] = useState("");
   const avgProgress = items.length
     ? Math.round(
         items.reduce((sum, item) => sum + item.progress, 0) / items.length
@@ -83,48 +86,16 @@ export default function DashboardRoadmap() {
         eyebrow="Personalized development"
         title="Your improvement roadmap"
         description="Courses picked from your assessment, tracked in one place. Enroll in two or more to unlock 10% off each course."
+        stats={[
+          { label: "Courses in plan", value: query.data?.items?.length ?? 0 },
+          { label: "Enrolled", value: enrolledCount },
+          { label: "Avg progress", value: `${avgProgress}%` },
+        ]}
       />
-
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <StatCard
-          label="Courses in plan"
-          value={
-            query.isError
-              ? "Unavailable"
-              : query.isLoading
-                ? "—"
-                : String(items.length)
-          }
-          icon={<BookOpen size={16} />}
-        />
-        <StatCard
-          label="Enrolled"
-          value={
-            query.isError
-              ? "Unavailable"
-              : query.isLoading
-                ? "—"
-                : String(enrolledCount)
-          }
-          icon={<CheckCircle2 size={16} />}
-        />
-        <StatCard
-          label="Avg progress"
-          value={
-            query.isError
-              ? "Unavailable"
-              : query.isLoading || !items.length
-                ? "—"
-                : `${avgProgress}%`
-          }
-          icon={<TrendingUp size={16} />}
-        />
-      </div>
 
       {discountActive && (
         <div className="mt-6 rounded-xl border border-[var(--success)]/40 bg-[var(--success)]/10 px-4 py-3 text-sm font-semibold text-[var(--success)]">
-          10% multi-course discount unlocked — applied to each course at
-          checkout.
+          10% multi-course discount unlocked — applied to each course at checkout.
         </div>
       )}
 
@@ -152,18 +123,17 @@ export default function DashboardRoadmap() {
             </Button>
           </div>
         ) : items.length === 0 ? (
-          <Card className="border-[var(--border)] bg-[var(--card)]">
+          <Card className="border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-sm">
             <CardContent className="p-8 text-center">
               <BookOpen
                 size={40}
                 className="mx-auto text-[var(--muted-foreground)]"
               />
-              <h3 className="text-display text-xl font-semibold mt-4 text-[var(--navy-deep)]">
+              <h3 className="text-base font-semibold text-[var(--fg)] mt-4">
                 Your roadmap is empty
               </h3>
               <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-                Add recommended courses from your assessment report to start
-                tracking progress.
+                Add recommended courses from your assessment report to start tracking progress.
               </p>
               <Link href="/assessment" className="mt-4 inline-block">
                 <Button variant="brand" size="sm">
@@ -177,18 +147,18 @@ export default function DashboardRoadmap() {
             {items.map(item => (
               <Card
                 key={item.courseSlug}
-                className="border-[var(--border)] bg-[var(--card)]"
+                className="border-[var(--border)] bg-[var(--bg-card)] p-5 shadow-sm hover:shadow-lg hover:border-[var(--brand)]/30 transition-colors"
               >
-                <CardContent className="p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
                       <Badge
                         variant="subtle"
                         className="text-[11px] uppercase tracking-[.1em]"
                       >
                         {item.category}
                       </Badge>
-                      <h3 className="mt-2 text-lg font-bold text-[var(--navy-deep)]">
+                      <h3 className="mt-2 text-lg font-bold text-[var(--fg)]">
                         {item.title}
                       </h3>
                     </div>
@@ -206,10 +176,8 @@ export default function DashboardRoadmap() {
                   </div>
 
                   <div className="mt-4">
-                    <div className="mb-1 flex items-center justify-between text-[11px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
-                      <span>
-                        {item.completedLessons} of {item.totalLessons} lessons
-                      </span>
+                    <div className="flex items-center justify-between gap-3 mb-1 text-[11px] font-bold uppercase tracking-[.12em] text-[var(--muted-foreground)]">
+                      <span>{item.completedLessons} of {item.totalLessons} lessons</span>
                       <span>{item.progress}%</span>
                     </div>
                     <ProgressMotionBar value={item.progress} height={8} />
@@ -219,7 +187,7 @@ export default function DashboardRoadmap() {
                     <div className="text-sm">
                       {item.discountApplied ? (
                         <span className="font-bold text-[var(--success)]">
-                          KES {item.discountedPriceKes.toLocaleString()}{" "}
+                          KES {item.discountedPriceKes.toLocaleString()}
                           <span className="text-[11px] uppercase line-through text-[var(--muted-foreground)] ml-1">
                             {item.priceKes.toLocaleString()}
                           </span>
@@ -230,42 +198,38 @@ export default function DashboardRoadmap() {
                         </span>
                       )}
                     </div>
-                    {item.enrolled ? (
-                      <Link
-                        href={`/courses/${item.courseSlug}?workspace=1`}
-                      >
-                        <Button variant="brand" size="sm">
-                          Continue
+                    <div className="flex gap-2">
+                      {item.enrolled ? (
+                        <Link
+                          href={`/courses/${item.courseSlug}?workspace=1`}
+                        >
+                          <Button variant="brand" size="sm">
+                            Continue
+                          </Button>
+                        </Link>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            if (isAuthenticated) {
+                              window.location.href = `/courses/${item.courseSlug}?workspace=1`;
+                            } else {
+                              window.location.href = `/auth?mode=register&course=${item.courseSlug}`;
+                            }
+                          }}
+                        >
+                          Enroll
                         </Button>
-                      </Link>
-                    ) : (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setEnrollCourseSlug(item.courseSlug);
-                          setEnrollOpen(true);
-                        }}
-                      >
-                        Enroll
-                      </Button>
-                    )}
+                      )}
+                    </div>
                   </div>
-                </CardContent>
+                </div>
               </Card>
             ))}
           </div>
         )}
       </Section>
-
-      <CourseEnrollmentForm
-        courseSlug={enrollCourseSlug}
-        open={enrollOpen}
-        onOpenChange={setEnrollOpen}
-        className="mt-0 !whitespace-nowrap !text-xs !leading-none !tracking-normal"
-      />
-
     </DashboardLayout>
   );
 }
-

@@ -49,6 +49,8 @@ import { PUBLISHED_SITE_ORIGIN } from "../shared/siteOrigin";
 import { checkoutAmountFromMetadata } from "../shared/paymentInit";
 import { createRequire } from "node:module";
 import { aiTutorRouter } from "./ai/router";
+import { professionalMilestonesRouter } from "./professionalMilestones/router";
+import { contentRouter } from "./contentRouter";
 import { getPreUniCourse } from "../shared/preUniversityMentorshipCourse";
 import {
   UNIPATH_MENTORSHIP_COURSE_SLUG,
@@ -698,6 +700,7 @@ async function getMentorshipCourseProgress(userOpenId: string) {
 export const appRouter = router({
   system: systemRouter,
   search: searchRouter,
+  content: contentRouter,
   kjsea: router({
     getMine: protectedProcedure.query(async ({ ctx }) => {
       const record = await getKjseaLearnerRecord(ctx.user.openId);
@@ -10879,6 +10882,7 @@ export const appRouter = router({
       return { portal };
     }),
   }),
+  professionalMilestones: professionalMilestonesRouter,
 });
 export type AppRouter = typeof appRouter;
 

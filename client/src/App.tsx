@@ -105,10 +105,17 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const NewsletterAction = lazy(() => import("./pages/NewsletterAction"));
 
 const Courses = lazy(() => import("./pages/Courses"));
-const CourseWorkspace = lazy(() => import("./pages/CourseWorkspace"));
 const CourseModules = lazy(() => import("./pages/CourseModules"));
 const CourseComplete = lazy(() => import("./pages/CourseComplete"));
 const CourseQuizPage = lazy(() => import("./pages/CourseQuizPage"));
+const CoursePlayer = lazy(() => import("./pages/CoursePlayer/CoursePlayer"));
+const CoursePlayerRedirect = lazy(() =>
+  import("./pages/CoursePlayer/CoursePlayerRedirect")
+);
+const CourseRecommendations = lazy(() =>
+  import("./pages/CourseRecommendations")
+);
+const CourseEnrollment = lazy(() => import("./pages/CourseEnrollment"));
 const StaffDashboard = lazy(() => import("./pages/StaffDashboard"));
 const AdminApp = lazy(() => import("./pages/admin/AdminApp"));
 const Academy = lazy(() => import("./pages/academy/Academy"));
@@ -117,6 +124,20 @@ const AcademySenior = lazy(() => import("./pages/academy/Senior"));
 const AcademyProfessional = lazy(() => import("./pages/academy/Professional"));
 const GuardianDashboard = lazy(() => import("./pages/GuardianDashboard"));
 const InstructorDashboard = lazy(() => import("./pages/InstructorDashboard"));
+
+// AI Tutor module pages
+const AITutorDashboard = lazy(() => import("./pages/AITutorDashboard"));
+const StudyAssistantDashboard = lazy(() => import("./pages/StudyAssistantDashboard"));
+const DocumentTutor = lazy(() => import("./pages/DocumentTutor"));
+const LessonGenerator = lazy(() => import("./pages/LessonGenerator"));
+const TeachingStudioDashboard = lazy(() => import("./pages/TeachingStudioDashboard"));
+const AIAssessment = lazy(() => import("./pages/AIAssessment"));
+const AssessmentEngineDashboard = lazy(() => import("./pages/AssessmentEngineDashboard"));
+const CourseCreationStudio = lazy(() => import("./pages/CourseCreationStudio"));
+const PathwayGuidance = lazy(() => import("./pages/PathwayGuidance"));
+const TeacherDashboard = lazy(() => import("./pages/TeacherWorkspace"));
+const InstitutionManagement = lazy(() => import("./pages/InstitutionManagement"));
+const TeachingIntelligence = lazy(() => import("./pages/TeachingIntelligence"));
 
 /** Legacy /riasec URLs redirect to their /careerpath equivalents,
  * preserving any query string (e.g. ?reference= on reports). */
@@ -324,7 +345,11 @@ function Router() {
         <Route path="/courses/:slug/complete" component={CourseComplete} />
         <Route path="/courses/:slug/quiz" component={CourseQuizPage} />
         <Route path="/courses/:slug/modules" component={CourseModules} />
-        <Route path="/courses/:slug" component={CourseWorkspace} />
+        <Route path="/courses/:slug/quiz" component={CourseQuizPage} />
+        <Route path="/courses/:slug/player" component={CoursePlayer} />
+        <Route path="/courses/:slug/enroll" component={CourseEnrollment} />
+        <Route path="/courses/recommendations" component={CourseRecommendations} />
+        <Route path="/courses/:slug" component={CoursePlayerRedirect} />
 
         {/* Academy routes */}
         <Route path="/academy" component={Academy} />
@@ -332,6 +357,20 @@ function Router() {
         <Route path="/academy/senior" component={AcademySenior} />
         <Route path="/academy/professional" component={AcademyProfessional} />
         <Route path="/academy/professional/services" component={ProfessionalServices} />
+
+        {/* AI Tutor module routes */}
+        <Route path="/AITutorDashboard" component={AITutorDashboard} />
+        <Route path="/StudyAssistantDashboard" component={StudyAssistantDashboard} />
+        <Route path="/DocumentTutor" component={DocumentTutor} />
+        <Route path="/LessonGenerator" component={LessonGenerator} />
+        <Route path="/TeachingStudioDashboard" component={TeachingStudioDashboard} />
+        <Route path="/AIAssessment" component={AIAssessment} />
+        <Route path="/AssessmentEngineDashboard" component={AssessmentEngineDashboard} />
+        <Route path="/CourseCreationStudio" component={CourseCreationStudio} />
+        <Route path="/PathwayGuidance" component={PathwayGuidance} />
+        <Route path="/TeacherDashboard" component={TeacherDashboard} />
+        <Route path="/InstitutionManagement" component={InstitutionManagement} />
+        <Route path="/TeachingIntelligence" component={TeachingIntelligence} />
 
         {/* Guardian and instructor dashboards */}
         <Route path="/guardian" component={() => (
